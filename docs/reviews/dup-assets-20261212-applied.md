@@ -25,7 +25,7 @@
 | 04 | `Motions/『プラチナ』-shin'in future Mix-__Unknown/pack_なつき` | 标题去掉 DANCEROIDver。别名为 `nac_platinaDR` 和带 DANCEROIDver 的旧标题。作者 なつき。保留父歌 ID，原有 related[0] 仍正确指向它。 |
 | 07 | `Stages/本生印/京都花火祭` | 作者键为本生印，readme 与 PMX 原文均署名 `本生印。@宮大工P`，原文写入 note。保留「红龙舟（有内室）」旧名，增加红龙舟标签及館船能单独载入的说明。 |
 | 18 | `Motions/Calabria 2007_Enur/pack__Unknown` | 标题 Calabria 2007，composer 为 Enur。唯一别名为 Calabria2008~。 |
-| 25 | `Motions/Yume Yume Live__Unknown/pack__Unknown_Yume Yume Live Motion` | Lip Only.vmd 改为 face。按指定文字写入「含口型键约 1,175 个与 4 个眨眼键，另一份曾标为 lip」。原始记录中，保留侧 Lip Only.vmd 原为 lip，归档侧同内容的 Morph0.vmd 原为 face。 |
+| 25 | `Motions/Yume Yume Live__Unknown/pack__Unknown_Yume Yume Live Motion` | Lip Only.vmd 改为 face。按指定文字写入「含口型键约 1,175 个与 4 个眨眼键，另一份曾标为 lip」。原始记录中，保留侧 Lip Only.vmd 原为 lip，归档侧同内容的 Morph0.vmd 原为 face。2026-12-12 已通过编辑事务更正 note 中写反的角色对应关系，保留原合并日期与归档 ID。 |
 | 40 | `Motions/いのちのいぶきダンス__Unknown/pack_monotama_go` | 别名 いのちのいぶき，素材作者 monotama_go，source.url 为 `https://fantia.jp/posts/1606963`。 |
 | 44 | `Motions/SexyMi__Unknown/pack__Unknown` | 保留 SexyMi，加入别名 SexiMi。 |
 | 57 | `Motions/The Zombie Song_Stephanie Mabey/pack_Sweet B.Girl` | composer 为 Stephanie Mabey，素材作者 Sweet B.Girl，收录两个旧下载名称。 |
