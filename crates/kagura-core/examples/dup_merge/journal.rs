@@ -9,7 +9,7 @@ use kagura_core::{consts::MANIFEST, naming, scan::is_reparse};
 use serde::{Deserialize, Serialize};
 use unicase::UniCase;
 
-use crate::{ensure, plan::Prepared, Result, ARCHIVE, RUN};
+use crate::{ensure, plan::Prepared, Result, ARCHIVE, REVIEWED_ARCHIVE, REVIEWED_RUN};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Kind {
@@ -125,7 +125,9 @@ impl Step {
         for path in self.paths() {
             naming::check_rel(path)?;
             let library = path.starts_with("Library/");
-            let archive = path == ARCHIVE || path.starts_with(&format!("{ARCHIVE}/"));
+            let archive = [ARCHIVE, REVIEWED_ARCHIVE]
+                .iter()
+                .any(|base| path == *base || path.starts_with(&format!("{base}/")));
             ensure(library || archive, || format!("路径超出迁移范围：{path}"))?;
             ensure(
                 naming::utf16_len(&root.join(path).to_string_lossy()) <= 240,
@@ -335,8 +337,8 @@ enum Event {
     Reverted { intent: usize },
 }
 
-pub fn check_run_paths(root: &Path) -> Result<()> {
-    for path in [ARCHIVE, RUN, &format!("{RUN}/log.jsonl"), &format!("{RUN}/lock")] {
+pub fn check_run_paths(root: &Path, run: &str, archive: &str) -> Result<()> {
+    for path in [archive, run, &format!("{run}/log.jsonl"), &format!("{run}/lock")] {
         kind(root, path)?;
     }
     Ok(())
@@ -349,8 +351,8 @@ pub struct Journal {
 }
 
 impl Journal {
-    pub fn read(root: &Path) -> Result<Self> {
-        let path = root.join(RUN).join("log.jsonl");
+    pub fn read(root: &Path, run: &str) -> Result<Self> {
+        let path = root.join(run).join("log.jsonl");
         let events = match fs::read_to_string(&path) {
             Ok(text) => {
                 ensure(text.is_empty() || text.ends_with('\n'), || {
@@ -363,6 +365,22 @@ impl Journal {
             Err(e) if e.kind() == ErrorKind::NotFound => Vec::new(),
             Err(e) => return Err(e.into()),
         };
+        let archive = if run == REVIEWED_RUN {
+            REVIEWED_ARCHIVE
+        } else {
+            ARCHIVE
+        };
+        for event in &events {
+            if let Event::Intent { step } = event {
+                step.validate_paths(root)?;
+                for path in step.paths() {
+                    ensure(
+                        path.starts_with("Library/") || tail(path, archive).is_some(),
+                        || format!("日志路径不属于本批次：{path}"),
+                    )?;
+                }
+            }
+        }
         Ok(Self {
             events,
             log: None,
@@ -370,21 +388,21 @@ impl Journal {
         })
     }
 
-    pub fn open(root: &Path) -> Result<Self> {
-        fs::create_dir_all(root.join(RUN))?;
+    pub fn open(root: &Path, run: &str) -> Result<Self> {
+        fs::create_dir_all(root.join(run))?;
         let lock = OpenOptions::new()
             .write(true)
             .create(true)
             .truncate(false)
-            .open(root.join(RUN).join("lock"))?;
+            .open(root.join(run).join("lock"))?;
         lock.try_lock()
             .map_err(|e| format!("另一个合并或撤回进程正在运行：{e}"))?;
-        let mut journal = Self::read(root)?;
+        let mut journal = Self::read(root, run)?;
         journal.log = Some(
             OpenOptions::new()
                 .create(true)
                 .append(true)
-                .open(root.join(RUN).join("log.jsonl"))?,
+                .open(root.join(run).join("log.jsonl"))?,
         );
         journal._lock = Some(lock);
         Ok(journal)

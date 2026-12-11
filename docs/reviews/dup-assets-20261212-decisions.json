@@ -1,0 +1,286 @@
+[
+  {
+    "group": 4,
+    "keep": "01M81T9MSD68VEA7QXDGJ13K43",
+    "retire": "01M81TAA643QGF712BJ94V8T0D",
+    "set": {
+      "key": {
+        "part": "pack",
+        "author": "なつき"
+      }
+    },
+    "song": {
+      "keep": "01M81T9MSDGGQ3HGZQ5M9BGHFQ",
+      "retire": "01M81TAA64B1N1G0YP0MKRTZ3S",
+      "key": {
+        "title": "『プラチナ』-shin'in future Mix-",
+        "composer": "_Unknown"
+      },
+      "title_alias": [
+        "nac_platinaDR",
+        "『プラチナ』-shin'in future Mix- DANCEROIDver"
+      ]
+    }
+  },
+  {
+    "group": 7,
+    "keep": "01M81T0BZTCA79E6M80J5EM1Y0",
+    "retire": "01M81T0ENB003DA5A0MV4Z9DEV",
+    "set": {
+      "key": {
+        "author": "本生印",
+        "name": "京都花火祭"
+      },
+      "tags": [
+        "红龙舟"
+      ]
+    },
+    "append_note": "含可单独载入的館船（红龙舟）\n原署名：本生印。@宮大工P\n合并前另一份的名称为「红龙舟（有内室）」"
+  },
+  {
+    "group": 18,
+    "keep": "01M81T96SKGKX94CJ42AR4G915",
+    "retire": "01M81TAS0PS24H5THE0NCHE0D1",
+    "set": {},
+    "song": {
+      "keep": "01M81T96SKHK9XFSX6QK3FFAWN",
+      "retire": "01M81TAS0PRKC4K7K6KZRYT14X",
+      "key": {
+        "title": "Calabria 2007",
+        "composer": "Enur"
+      },
+      "title_alias": [
+        "Calabria2008~"
+      ]
+    }
+  },
+  {
+    "group": 25,
+    "keep": "01M81TAD2HR0G99H6ASXVBT9ME",
+    "retire": "01M81T9EP1A4V1VCFRF7C1END8",
+    "set": {
+      "files": [
+        {
+          "file": "Lip Only.vmd",
+          "role": "face",
+          "made_for": "TK Edit - Append Mik"
+        },
+        {
+          "file": "YumeYume Full.vmd",
+          "role": "body",
+          "made_for": "Appearance Miku"
+        }
+      ]
+    },
+    "append_note": "含口型键约 1,175 个与 4 个眨眼键，另一份曾标为 lip"
+  },
+  {
+    "group": 40,
+    "keep": "01M81T91X225AX91261RYC453V",
+    "retire": "01M81T91WYERPHM5A7RFG3GM83",
+    "set": {
+      "source": {
+        "url": "https://fantia.jp/posts/1606963"
+      },
+      "key": {
+        "part": "pack",
+        "author": "monotama_go"
+      }
+    },
+    "song": {
+      "keep": "01M81T91X236YX26S2FYWVP9NX",
+      "retire": "01M81T91WYDFS5GBMEPSAGCN3V",
+      "key": {
+        "title": "いのちのいぶきダンス",
+        "composer": "_Unknown"
+      },
+      "title_alias": [
+        "いのちのいぶき"
+      ]
+    }
+  },
+  {
+    "group": 44,
+    "keep": "01M81TAQ4VR8HXSFDWH776HV25",
+    "retire": "01M81T9CVEY0YX800EA0GFDGQQ",
+    "set": {},
+    "song": {
+      "keep": "01M81TAQ4V6W2XEG44M60DZ6VR",
+      "retire": "01M81T9CVEDRAR9D39YYRDD8Y8",
+      "key": {
+        "title": "SexyMi",
+        "composer": "_Unknown"
+      },
+      "title_alias": [
+        "SexiMi"
+      ]
+    }
+  },
+  {
+    "group": 57,
+    "keep": "01M81T9KVV94DFQJTDHV8TDRZ7",
+    "retire": "01M81TAKBNT4RS1SF428E8HCXY",
+    "set": {
+      "key": {
+        "part": "pack",
+        "author": "Sweet B.Girl"
+      }
+    },
+    "song": {
+      "keep": "01M81T9KVV0WW6QWHJYRJDWJ80",
+      "retire": "01M81TAKBN99BR8GKX2EGG0B56",
+      "key": {
+        "title": "The Zombie Song",
+        "composer": "Stephanie Mabey"
+      },
+      "title_alias": [
+        "the_zombie_song___motion_dl",
+        "mmd__the_zombie_song___motion_dl"
+      ]
+    }
+  },
+  {
+    "group": 63,
+    "keep": "01M829XRVT0MP0KQDXYK4W97YX",
+    "retire": "01M81T99KQ57KXSBG1ZVR0E183",
+    "set": {
+      "song": "01M81T99KQH969X1S7XMAKRQFS"
+    }
+  },
+  {
+    "group": 69,
+    "keep": "01M81T6S8R5H8C0CM7V8QYWVA6",
+    "retire": "01M822G43H9VEX6W3TC1PFMWPG",
+    "set": {
+      "key": {
+        "author": "维他ViTA Shiro",
+        "name": "TDA UK Lolita Dress Stardust V3 Silver"
+      },
+      "license": {
+        "readme": "TDA UK Lolita Dress Stardust Ver3.00[Silver]Readme(维他ViTA Shiro).txt",
+        "modify": false,
+        "redistribute": false,
+        "commercial": false
+      }
+    },
+    "append_note": "合并前另一份的名称为「TDA UK Lolita Dress Stardu (星尘模型)」"
+  },
+  {
+    "group": 71,
+    "keep": "01M83SR42GSZSAG7WQFQ1SYEGJ",
+    "retire": "01M81T6SV4HYX1MWC38HQZHMQN",
+    "set": {},
+    "append_note": "合并前另一份的名称为「tdalukanude」"
+  },
+  {
+    "group": 74,
+    "keep": "01M81RK1YWZP0W8GANRYST8DQS",
+    "retire": "01M81T6V2S287XP92TWBN93R7P",
+    "set": {
+      "key": {
+        "author": "Xoriu",
+        "name": "TDA Electric Love Miku"
+      },
+      "license": {
+        "readme": "Readme (Xoriu).txt"
+      }
+    },
+    "append_note": "另一份目录名为『原画』，内容相同"
+  },
+  {
+    "group": 79,
+    "keep": "01M81T6S7MJMJ4C5ZGWV6RG3CP",
+    "retire": "01M822G41EEX0WFKT7G2GYEHAJ",
+    "set": {
+      "preview": [
+        "haku.png"
+      ],
+      "license": {
+        "modify": null,
+        "readme": "read me/ReadMe_Tda.txt"
+      }
+    },
+    "append_note": "合并前另一份的名称为「TDA Sailor Haku (弱音模型)」"
+  },
+  {
+    "group": 80,
+    "keep": "01M81T6S84PF9ZCB2ZRF28PW5J",
+    "retire": "01M822G2S64KBD0D5XDTNDN7KJ",
+    "set": {
+      "author": [
+        "Tda",
+        "WYKP",
+        "花僧逗奶",
+        "大狗头",
+        "iRon0129",
+        "DOA5"
+      ]
+    },
+    "append_note": "合并前另一份的名称为「Tda Sexy Bunny （短裤版） (初音模型)」"
+  },
+  {
+    "group": 89,
+    "keep": "01M81T0C17GQTNP3F1AHB4EDAB",
+    "retire": "01M8200KJDRDTDM5XN2SFN61EX",
+    "set": {
+      "variants": [
+        {
+          "file": "STAGE21/カスタム少女.pmd",
+          "label": "僇僗僞儉彮彈.pmd",
+          "main": true
+        }
+      ],
+      "parts": [
+        {
+          "file": "drinks/カスタム少女.pmd",
+          "role": "prop",
+          "optional": true
+        }
+      ],
+      "tags": [
+        "酒馆"
+      ]
+    },
+    "append_note": "合并前另一份的名称为「酒馆」"
+  },
+  {
+    "group": 90,
+    "keep": "01M81TA5Z87D65R425MRPSBH4Y",
+    "retire": "01M81T95E7P81K7Y63KH6ZGPF0",
+    "set": {},
+    "song": {
+      "keep": "01M81TA5Z8EJTYVV1H5SWACAFJ",
+      "retire": "01M81T95E78BF4R294TJVA2ZK2",
+      "key": {
+        "title": "AS IF IT'S YOUR LAST",
+        "composer": "_Unknown",
+        "edition": "SHORT (Cookies X Cream)"
+      },
+      "title_alias": [
+        "As if its your last SHORT (Cookies X Cream",
+        "As if its your last"
+      ]
+    }
+  },
+  {
+    "group": 93,
+    "keep": "01M81RK3KWZS25JEXSX78WXNN4",
+    "retire": "01M81TAKBJGAA2B97B720N9QB0",
+    "set": {
+      "license": {
+        "readme": "Freakum Dress_readme.txt"
+      }
+    },
+    "song": {
+      "keep": "01M81RK3KW4DG212W1RJ4AA0NY",
+      "retire": "01M81TAKBJN2A5XKCWT0DXBP1H",
+      "key": {
+        "title": "Freakum Dress",
+        "composer": "Beyoncé"
+      },
+      "title_alias": [
+        "洋楽モーション]ビヨンセFreakum Dress"
+      ]
+    }
+  }
+]

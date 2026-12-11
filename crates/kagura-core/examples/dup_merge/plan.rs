@@ -19,6 +19,9 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use unicase::UniCase;
 
+#[path = "reviewed.rs"]
+mod reviewed;
+
 use super::{
     ensure,
     journal::{self, digest, Kind, Step, View},
@@ -37,6 +40,9 @@ pub struct Group {
     assets: Vec<Asset>,
     review: Review,
     plan: Value,
+    parent_song_review: Option<reviewed::Parents>,
+    #[serde(skip)]
+    decision: Option<reviewed::Decision>,
 }
 
 #[derive(Deserialize)]
@@ -136,10 +142,13 @@ impl Report {
         let eligible: Vec<_> = self
             .groups
             .iter()
-            .filter(|g| g.review.automatic_draft && (only.is_empty() || only.contains(&g.group)))
+            .filter(|g| {
+                (g.review.automatic_draft || g.decision.is_some())
+                    && (only.is_empty() || only.contains(&g.group))
+            })
             .collect();
         ensure(only.is_empty() || eligible.len() == only.len(), || {
-            "--only 包含未知或人工确认组".into()
+            "--only 包含当前批次以外的组".into()
         })?;
         Ok(eligible)
     }
@@ -472,6 +481,9 @@ fn group_plan(
     view: &mut View,
     previously_retired: &BTreeSet<String>,
 ) -> Result<()> {
+    if let Some(decision) = &group.decision {
+        return reviewed::plan_group(root, lib, group, decision, view, previously_retired);
+    }
     ensure(matches!(group.review.category.as_str(), "A" | "C"), || {
         "只接受报告中的 A/C 自动草稿".into()
     })?;
@@ -658,40 +670,59 @@ fn group_plan(
         format!("{note}\n{line}")
     });
     changed_parents.insert(keep.clone(), d);
-    for (_, mut doc) in changed_parents {
-        doc.updated["updated"] = Value::from(DATE);
-        let issues = lib.schemas.validate_asset(&doc.updated, 8)?;
-        ensure(issues.is_empty(), || {
-            format!("schema 校验失败：{} {issues:?}", doc.path)
-        })?;
-        for id in targets(&doc.updated) {
-            ensure(
-                lib.records.contains_key(id) && !drops.contains(id) && !previously_retired.contains(id),
-                || format!("修改产生悬空引用：{} → {id}", doc.path),
-            )?;
-        }
-        for file in declared_paths(&doc.updated) {
-            let path = format!("{}/{}", doc.path, file.replace('\\', "/"));
-            naming::check_rel(&path)?;
-            ensure(view.kind(root, &path)? == Some(Kind::File), || {
-                format!("修改后的声明文件缺失：{path}")
-            })?;
-        }
-        let fmt = manifest::DocumentFormat::detect(doc.before.as_bytes());
-        let data = manifest::encode(&doc.updated, fmt)?;
-        ensure(!data.normalized_newlines, || {
-            format!("混合换行需人工确认：{}", doc.path)
-        })?;
-        let after = String::from_utf8(data.bytes)?;
-        view.add(
-            root,
-            Step::edit(format!("{}/{MANIFEST}", doc.path), doc.before, after),
-        )?;
+    for (_, doc) in changed_parents {
+        add_edit(root, lib, view, doc, DATE, &drops, previously_retired)?;
     }
     Ok(())
 }
 
+fn add_edit(
+    root: &Path,
+    lib: &Library,
+    view: &mut View,
+    mut doc: Document,
+    date: &str,
+    drops: &BTreeSet<String>,
+    previously_retired: &BTreeSet<String>,
+) -> Result<()> {
+    doc.updated["updated"] = Value::from(date);
+    let issues = lib.schemas.validate_asset(&doc.updated, 8)?;
+    ensure(issues.is_empty(), || {
+        format!("schema 校验失败：{} {issues:?}", doc.path)
+    })?;
+    for id in targets(&doc.updated) {
+        ensure(
+            lib.records.contains_key(id) && !drops.contains(id) && !previously_retired.contains(id),
+            || format!("修改产生悬空引用：{} → {id}", doc.path),
+        )?;
+    }
+    for file in declared_paths(&doc.updated) {
+        let path = format!("{}/{}", doc.path, file.replace('\\', "/"));
+        naming::check_rel(&path)?;
+        ensure(view.kind(root, &path)? == Some(Kind::File), || {
+            format!("修改后的声明文件缺失：{path}")
+        })?;
+    }
+    let fmt = manifest::DocumentFormat::detect(doc.before.as_bytes());
+    let data = manifest::encode(&doc.updated, fmt)?;
+    ensure(!data.normalized_newlines, || {
+        format!("混合换行需人工确认：{}", doc.path)
+    })?;
+    let after = String::from_utf8(data.bytes)?;
+    ensure(manifest::parse(after.as_bytes())? == doc.updated, || {
+        "manifest 写出后值发生变化".into()
+    })?;
+    view.add(
+        root,
+        Step::edit(format!("{}/{MANIFEST}", doc.path), doc.before, after),
+    )?;
+    Ok(())
+}
+
 fn check_completed(root: &Path, lib: &Library, group: &Group) -> Result<()> {
+    if let Some(decision) = &group.decision {
+        return reviewed::check_completed(root, lib, group, decision);
+    }
     let current = group.review.keep_id.as_ref().and_then(|id| lib.records.get(id));
     let expected = group.review.canonical_dir.as_ref();
     ensure(

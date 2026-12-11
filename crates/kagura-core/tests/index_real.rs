@@ -62,7 +62,7 @@ fn real_index() -> Result<(), Box<dyn Error>> {
     for (kind, expected) in unknown_author {
         assert_eq!(stats.unknown_author.get(&kind), Some(&expected), "{kind}");
     }
-    assert_eq!(stats.unknown_composer, 2206);
+    assert_eq!(stats.unknown_composer, live_baseline::unknown_composers());
     for (kind, expected) in explicit_license {
         assert_eq!(stats.explicit_license.get(&kind), Some(&expected), "{kind}");
     }

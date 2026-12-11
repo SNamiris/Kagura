@@ -1,13 +1,47 @@
-//! The Python fixture is the 2026-11-24 snapshot. Apply the audited 2026-11-26
-//! library migration to its expectations, or opt in to checking an older copy.
+//! Apply the two audited migrations to the 2026-11-24 Python snapshot.
 #![allow(dead_code)] // Each integration-test crate uses a different part of the shared baseline.
 
 use std::collections::BTreeMap;
 
+use kagura_core::layout;
 use serde_json::Value;
 
 fn legacy() -> bool {
     std::env::var("KAGURA_LIBRARY_SNAPSHOT").as_deref() == Ok("20261124")
+}
+
+fn december() -> bool {
+    !matches!(
+        std::env::var("KAGURA_LIBRARY_SNAPSHOT").as_deref(),
+        Ok("20261124" | "20261126")
+    )
+}
+
+fn reviewed() -> Vec<Value> {
+    serde_json::from_str(include_str!(
+        "../../../../docs/reviews/dup-assets-20261212-decisions.json"
+    ))
+    .expect("December decisions")
+}
+
+fn reviewed_asset<'a>(report: &'a Value, decision: &Value) -> &'a Value {
+    let g = &report["groups"][decision["group"].as_u64().unwrap() as usize - 1];
+    assert_eq!(g["group"], decision["group"]);
+    g
+}
+
+fn keep_after_review(g: &Value, decision: &Value) -> Value {
+    let mut kept = g["assets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["id"] == decision["keep"])
+        .unwrap()["manifest"]
+        .clone();
+    kept.as_object_mut()
+        .unwrap()
+        .extend(decision["set"].as_object().unwrap().clone());
+    kept
 }
 
 fn review() -> Value {
@@ -32,7 +66,47 @@ pub fn destinations() -> BTreeMap<String, (String, String)> {
                 text(&g["review"]["canonical_dir"]);
         }
     }
+    if december() {
+        let report = review();
+        let mut songs: layout::SongMap = rows
+            .iter()
+            .filter(|(_, (ty, _))| ty == "song")
+            .map(|(id, (_, dir))| (id.clone(), dir.clone()))
+            .collect();
+        for d in reviewed() {
+            let g = reviewed_asset(&report, &d);
+            let kept = keep_after_review(g, &d);
+            assert!(rows.remove(&text(&d["retire"])).is_some());
+            if let Some(song) = d.get("song") {
+                let id = text(&song["keep"]);
+                let dir = layout::song_dir(&song["key"]).unwrap();
+                assert!(rows.remove(&text(&song["retire"])).is_some());
+                rows.get_mut(&id).unwrap().1 = dir.clone();
+                songs.insert(id, dir);
+                songs.remove(&text(&song["retire"]));
+            }
+            rows.get_mut(&text(&d["keep"])).unwrap().1 = layout::destination(&kept, &songs).unwrap();
+        }
+    }
     rows
+}
+
+pub fn unknown_composers() -> usize {
+    if !december() {
+        return 2206;
+    }
+    let report = review();
+    let mut unknown = 2206;
+    for decision in reviewed() {
+        if let Some(song) = decision.get("song") {
+            let g = reviewed_asset(&report, &decision);
+            for parent in g["parent_song_review"]["parents"].as_array().unwrap() {
+                unknown -= usize::from(parent["key"]["composer"] == "_Unknown");
+            }
+            unknown += usize::from(song["key"]["composer"] == "_Unknown");
+        }
+    }
+    unknown
 }
 
 pub fn counts(rows: &BTreeMap<String, (String, String)>) -> BTreeMap<String, usize> {
@@ -91,6 +165,26 @@ pub fn author_license_counts() -> (BTreeMap<String, usize>, BTreeMap<String, usi
                         _ => (),
                     }
                 }
+            }
+        }
+    }
+    if december() {
+        let report = review();
+        for d in reviewed() {
+            let g = reviewed_asset(&report, &d);
+            let kept = keep_after_review(g, &d);
+            let ty = kept["type"].as_str().unwrap();
+            let ty_unknown = unknown.get_mut(ty).unwrap();
+            for asset in g["assets"].as_array().unwrap() {
+                let old = &asset["manifest"];
+                *ty_unknown -= usize::from(old["key"]["author"] == "_Unknown");
+                if let Some(count) = license.get_mut(ty) {
+                    *count -= usize::from(explicit(old));
+                }
+            }
+            *ty_unknown += usize::from(kept["key"]["author"] == "_Unknown");
+            if let Some(count) = license.get_mut(ty) {
+                *count += usize::from(explicit(&kept));
             }
         }
     }

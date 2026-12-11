@@ -86,11 +86,11 @@ fn fixture_merge_rekey_and_undo_restore_exact_bytes() -> Result<()> {
         "plan":{"actions":[{"step":1,"op":"add_alias"}]}
     }]));
     assert!(report.eligible(&BTreeSet::from([2])).is_err());
-    let unread = Journal::read(root)?;
+    let unread = Journal::read(root, RUN)?;
     let plans = plan::prepare(root, report.eligible(&BTreeSet::new())?, &unread.completed()?)?;
     assert_eq!(plans.len(), 1);
     assert!(!root.join(RUN).exists() && root.join(OLD).is_dir());
-    let mut journal = Journal::open(root)?;
+    let mut journal = Journal::open(root, RUN)?;
     for p in plans {
         journal.apply(root, p)?;
     }
@@ -163,7 +163,7 @@ fn planned_parent_reference_updates_and_new_references_are_rejected() -> Result<
     assert!(plan::prepare(root, report.eligible(&BTreeSet::new())?, &BTreeSet::new())?.is_empty());
     fs::write(root.join(DUP_WALK).join("walk.txt"), raw)?;
     let plans = plan::prepare(root, report.eligible(&BTreeSet::new())?, &BTreeSet::new())?;
-    let mut journal = Journal::open(root)?;
+    let mut journal = Journal::open(root, RUN)?;
     for p in plans {
         journal.apply(root, p)?;
     }

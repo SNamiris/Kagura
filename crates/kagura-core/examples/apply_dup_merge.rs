@@ -1,4 +1,5 @@
-//! Apply or undo the automatic candidates from a Kagura duplicate review.
+//! Apply or undo a Kagura duplicate review. Use --reviewed for the December decisions,
+//! including on --undo. The November automatic batch keeps its own journal.
 #[path = "dup_merge/journal.rs"]
 mod journal;
 #[path = "dup_merge/plan.rs"]
@@ -15,6 +16,8 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const DATE: &str = "2026-11-26";
 const ARCHIVE: &str = "_Duplicates/dup-assets-20261126";
 const RUN: &str = "_design/migration_runs/dup-assets-20261126";
+const REVIEWED_ARCHIVE: &str = "_Duplicates/dup-assets-20261212";
+const REVIEWED_RUN: &str = "_design/migration_runs/dup-assets-20261212";
 
 fn ensure(condition: bool, message: impl FnOnce() -> String) -> Result<()> {
     if condition {
@@ -69,11 +72,13 @@ fn main() -> Result<()> {
     let mut only = BTreeSet::new();
     let mut dry_run = false;
     let mut undo = false;
+    let mut reviewed = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--root" => root = args.next().ok_or("缺少库根路径")?.into(),
             "--dry-run" => dry_run = true,
             "--undo" => undo = true,
+            "--reviewed" => reviewed = true,
             "--only" => {
                 for group in args.next().ok_or("缺少组号")?.split(',') {
                     only.insert(group.parse::<u32>()?);
@@ -83,25 +88,32 @@ fn main() -> Result<()> {
             _ => report = Some(PathBuf::from(arg)),
         }
     }
-    let usage = "用法：apply_dup_merge <报告 JSON> [--root <库根>] [--dry-run] [--only <组号,...>]；撤回使用 --undo [--dry-run]";
+    let usage = "用法：apply_dup_merge <报告 JSON> [--reviewed] [--root <库根>] [--dry-run] [--only <组号,...>]；撤回使用 --undo [--reviewed] [--dry-run]";
     let report = if undo {
         ensure(only.is_empty(), || {
             "--undo 撤回整次迁移，不能与 --only 一起使用".into()
         })?;
         None
     } else {
-        Some(serde_json::from_slice::<plan::Report>(&fs::read(
-            report.ok_or(usage)?,
-        )?)?)
+        let mut report = serde_json::from_slice::<plan::Report>(&fs::read(report.ok_or(usage)?)?)?;
+        if reviewed {
+            report.select_reviewed()?;
+        }
+        Some(report)
     };
     let eligible = report.as_ref().map(|report| report.eligible(&only)).transpose()?;
     let root = dunce::canonicalize(root)?;
     let _desk = desktop_index_guard(&root)?;
-    journal::check_run_paths(&root)?;
-    let mut journal = if dry_run {
-        journal::Journal::read(&root)?
+    let (run, archive) = if reviewed {
+        (REVIEWED_RUN, REVIEWED_ARCHIVE)
     } else {
-        journal::Journal::open(&root)?
+        (RUN, ARCHIVE)
+    };
+    journal::check_run_paths(&root, run, archive)?;
+    let mut journal = if dry_run {
+        journal::Journal::read(&root, run)?
+    } else {
+        journal::Journal::open(&root, run)?
     };
     let Some(eligible) = eligible else {
         return journal.undo(&root, dry_run);
