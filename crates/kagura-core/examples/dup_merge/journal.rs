@@ -9,7 +9,9 @@ use kagura_core::{consts::MANIFEST, naming, scan::is_reparse};
 use serde::{Deserialize, Serialize};
 use unicase::UniCase;
 
-use crate::{ensure, plan::Prepared, Result, ARCHIVE, REVIEWED_ARCHIVE, REVIEWED_RUN};
+use crate::{
+    ensure, plan::Prepared, Result, ARCHIVE, REVIEWED_ARCHIVE, REVIEWED_RUN, SUBSET_ARCHIVE, SUBSET_RUN,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Kind {
@@ -37,7 +39,7 @@ fn same(a: &str, b: &str) -> bool {
     UniCase::new(a) == UniCase::new(b)
 }
 
-fn tail<'a>(path: &'a str, base: &str) -> Option<&'a str> {
+pub(super) fn tail<'a>(path: &'a str, base: &str) -> Option<&'a str> {
     let mut rest = path;
     for part in base.split('/') {
         let (first, next) = rest.split_once('/').unwrap_or((rest, ""));
@@ -125,7 +127,7 @@ impl Step {
         for path in self.paths() {
             naming::check_rel(path)?;
             let library = path.starts_with("Library/");
-            let archive = [ARCHIVE, REVIEWED_ARCHIVE]
+            let archive = [ARCHIVE, REVIEWED_ARCHIVE, SUBSET_ARCHIVE]
                 .iter()
                 .any(|base| path == *base || path.starts_with(&format!("{base}/")));
             ensure(library || archive, || format!("路径超出迁移范围：{path}"))?;
@@ -365,10 +367,10 @@ impl Journal {
             Err(e) if e.kind() == ErrorKind::NotFound => Vec::new(),
             Err(e) => return Err(e.into()),
         };
-        let archive = if run == REVIEWED_RUN {
-            REVIEWED_ARCHIVE
-        } else {
-            ARCHIVE
+        let archive = match run {
+            REVIEWED_RUN => REVIEWED_ARCHIVE,
+            SUBSET_RUN => SUBSET_ARCHIVE,
+            _ => ARCHIVE,
         };
         for event in &events {
             if let Event::Intent { step } = event {

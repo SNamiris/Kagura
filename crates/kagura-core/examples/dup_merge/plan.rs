@@ -21,11 +21,13 @@ use unicase::UniCase;
 
 #[path = "reviewed.rs"]
 mod reviewed;
+#[path = "subset.rs"]
+mod subset;
 
 use super::{
     ensure,
     journal::{self, digest, Kind, Step, View},
-    Result, ARCHIVE, DATE,
+    Result, ARCHIVE, DATE, SUBSET_ARCHIVE, SUBSET_DATE,
 };
 
 #[derive(Deserialize)]
@@ -43,6 +45,18 @@ pub struct Group {
     parent_song_review: Option<reviewed::Parents>,
     #[serde(skip)]
     decision: Option<reviewed::Decision>,
+    #[serde(skip)]
+    subset: bool,
+}
+
+impl Group {
+    fn archive(&self) -> &'static str {
+        if self.subset {
+            SUBSET_ARCHIVE
+        } else {
+            ARCHIVE
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -132,9 +146,11 @@ struct Incoming {
 
 impl Report {
     pub fn eligible(&self, only: &BTreeSet<u32>) -> Result<Vec<&Group>> {
-        ensure(self.format == "kagura-duplicate-asset-review/v1", || {
-            "不支持的报告格式".into()
-        })?;
+        ensure(
+            self.format == "kagura-duplicate-asset-review/v1"
+                || (self.format == subset::FORMAT && self.groups.iter().all(|g| g.subset)),
+            || "不支持的报告格式".into(),
+        )?;
         let mut seen = BTreeSet::new();
         for g in &self.groups {
             ensure(seen.insert(g.group), || format!("重复组号：{}", g.group))?;
@@ -295,7 +311,7 @@ struct Document {
 
 fn recheck(root: &Path, lib: &Library, group: &Group) -> Result<BTreeMap<String, Document>> {
     let mut docs = BTreeMap::new();
-    let mut group_hashes = None;
+    let mut group_hashes: Option<BTreeSet<String>> = None;
     let mut buffer = vec![0; 256 * 1024];
     for asset in &group.assets {
         let id = &asset.id;
@@ -325,12 +341,15 @@ fn recheck(root: &Path, lib: &Library, group: &Group) -> Result<BTreeMap<String,
         ensure(asset.payload.len() == actual.len(), || {
             format!("负载文件数量变更：{dir}")
         })?;
+        let mut paths = BTreeSet::new();
         let mut set = BTreeSet::new();
         for file in &asset.payload {
             naming::check_rel(&file.rel)?;
             let rel = format!("{dir}/{}", file.rel);
             ensure(
-                actual.get(&file.rel) == Some(&file.size) && journal::kind(root, &rel)? == Some(Kind::File),
+                paths.insert(UniCase::new(&file.rel))
+                    && actual.get(&file.rel) == Some(&file.size)
+                    && journal::kind(root, &rel)? == Some(Kind::File),
                 || format!("负载路径或大小变更：{rel}"),
             )?;
             let (size, hash) = hash_file(&root.join(&rel), &mut buffer)?;
@@ -339,10 +358,17 @@ fn recheck(root: &Path, lib: &Library, group: &Group) -> Result<BTreeMap<String,
             })?;
             set.insert(hash);
         }
-        ensure(
-            !set.is_empty() && group_hashes.as_ref().is_none_or(|previous| previous == &set),
-            || format!("组内哈希集合不相同：{dir}"),
-        )?;
+        ensure(!set.is_empty(), || format!("空负载：{dir}"))?;
+        if let Some(previous) = &group_hashes {
+            if group.subset {
+                // The subset adapter always places the retiring asset first.
+                ensure(previous.len() < set.len() && previous.is_subset(&set), || {
+                    format!("磁盘负载不满足严格子集关系：{dir}")
+                })?;
+            } else {
+                ensure(previous == &set, || format!("组内哈希集合不相同：{dir}"))?;
+            }
+        }
         group_hashes = Some(set);
         if group.review.candidate_archive_ids.contains(id) {
             let known: BTreeSet<_> = asset
@@ -484,9 +510,13 @@ fn group_plan(
     if let Some(decision) = &group.decision {
         return reviewed::plan_group(root, lib, group, decision, view, previously_retired);
     }
-    ensure(matches!(group.review.category.as_str(), "A" | "C"), || {
-        "只接受报告中的 A/C 自动草稿".into()
-    })?;
+    if group.subset {
+        subset::validate(lib, group)?;
+    } else {
+        ensure(matches!(group.review.category.as_str(), "A" | "C"), || {
+            "只接受报告中的 A/C 自动草稿".into()
+        })?;
+    }
     let mut docs = recheck(root, lib, group)?;
     let keep = group.review.keep_id.as_ref().ok_or("缺少保留 ID")?;
     let expected = group.review.canonical_dir.as_ref().ok_or("缺少保留目录")?;
@@ -589,7 +619,7 @@ fn group_plan(
                 let inside = from_dir
                     .strip_prefix("Library/")
                     .ok_or("归档来源不在 Library 下")?;
-                let to = format!("{ARCHIVE}/{inside}");
+                let to = format!("{}/{inside}", group.archive());
                 inspect_tree(root, from_dir, &to)?;
                 view.parents(root, &to)?;
                 view.add(
@@ -659,11 +689,20 @@ fn group_plan(
             format!("迁移会留下空的原父目录：{parent}")
         })?;
     }
+    let ids = drops.iter().cloned().collect::<Vec<_>>().join("、");
+    let (date, line) = if group.subset {
+        if d.updated == lib.records[keep].1 {
+            // A quarantine alone must not touch the keeper, even its timestamp.
+            return validate_document(root, lib, view, &d, &drops, previously_retired);
+        }
+        (
+            SUBSET_DATE,
+            format!("{SUBSET_DATE} 归档子集 {ids}（内容为本资产子集）"),
+        )
+    } else {
+        (DATE, format!("{DATE} 合并同内容资产 {ids}"))
+    };
     let note = d.updated["note"].as_str().unwrap_or_default();
-    let line = format!(
-        "{DATE} 合并同内容资产 {}",
-        drops.iter().cloned().collect::<Vec<_>>().join("、")
-    );
     d.updated["note"] = Value::String(if note.is_empty() {
         line
     } else {
@@ -671,21 +710,19 @@ fn group_plan(
     });
     changed_parents.insert(keep.clone(), d);
     for (_, doc) in changed_parents {
-        add_edit(root, lib, view, doc, DATE, &drops, previously_retired)?;
+        add_edit(root, lib, view, doc, date, &drops, previously_retired)?;
     }
     Ok(())
 }
 
-fn add_edit(
+fn validate_document(
     root: &Path,
     lib: &Library,
-    view: &mut View,
-    mut doc: Document,
-    date: &str,
+    view: &View,
+    doc: &Document,
     drops: &BTreeSet<String>,
     previously_retired: &BTreeSet<String>,
 ) -> Result<()> {
-    doc.updated["updated"] = Value::from(date);
     let issues = lib.schemas.validate_asset(&doc.updated, 8)?;
     ensure(issues.is_empty(), || {
         format!("schema 校验失败：{} {issues:?}", doc.path)
@@ -703,6 +740,20 @@ fn add_edit(
             format!("修改后的声明文件缺失：{path}")
         })?;
     }
+    Ok(())
+}
+
+fn add_edit(
+    root: &Path,
+    lib: &Library,
+    view: &mut View,
+    mut doc: Document,
+    date: &str,
+    drops: &BTreeSet<String>,
+    previously_retired: &BTreeSet<String>,
+) -> Result<()> {
+    doc.updated["updated"] = Value::from(date);
+    validate_document(root, lib, view, &doc, drops, previously_retired)?;
     let fmt = manifest::DocumentFormat::detect(doc.before.as_bytes());
     let data = manifest::encode(&doc.updated, fmt)?;
     ensure(!data.normalized_newlines, || {
@@ -737,7 +788,7 @@ fn check_completed(root: &Path, lib: &Library, group: &Group) -> Result<()> {
             .rel_dir
             .strip_prefix("Library/")
             .ok_or("归档来源不在 Library 下")?;
-        let path = format!("{ARCHIVE}/{inside}/{MANIFEST}");
+        let path = format!("{}/{inside}/{MANIFEST}", group.archive());
         naming::check_rel(&path)?;
         ensure(journal::kind(root, &path)? == Some(Kind::File), || {
             format!("已归档 manifest 缺失：{path}")

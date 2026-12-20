@@ -174,3 +174,141 @@ fn planned_parent_reference_updates_and_new_references_are_rejected() -> Result<
     assert!(root.join(DUP_WALK).is_dir());
     Ok(())
 }
+
+fn subset_case(root: &Path, rekey: bool) -> Result<Value> {
+    fixture(root, HALL, MANIFEST);
+    fixture(root, HALL, "stage.txt");
+    fs::create_dir(root.join(OLD))?;
+    fs::create_dir(root.join("_Duplicates"))?;
+    let mut copy = manifest::read(&root.join(HALL).join(MANIFEST))?;
+    copy["id"] = json!(DROP);
+    copy["key"]["name"] = json!("Double");
+    fs::write(
+        root.join(OLD).join(MANIFEST),
+        manifest::encode(&copy, Default::default())?.bytes,
+    )?;
+    fs::copy(
+        root.join(HALL).join("stage.txt"),
+        root.join(OLD).join("stage.txt"),
+    )?;
+    let mut original = manifest::read(&root.join(HALL).join(MANIFEST))?;
+    original["note"] = json!("保留原注");
+    let format = manifest::DocumentFormat {
+        bom: true,
+        newline: manifest::NewlineStyle::Crlf,
+    };
+    fs::write(
+        root.join(HALL).join(MANIFEST),
+        manifest::encode(&original, format)?.bytes,
+    )?;
+    fs::write(root.join(HALL).join("preview.png"), b"test image")?;
+    let mut parent = asset(root, HALL, "stage.txt", json!([]));
+    let image = asset(root, HALL, "preview.png", json!([]));
+    parent["payload"]
+        .as_array_mut()
+        .unwrap()
+        .push(image["payload"][0].clone());
+    let dir = if rekey { OLD } else { HALL };
+    let mut data = json!({
+        "format":"kagura-subset-review","version":1,"date":SUBSET_DATE,
+        "summary":{"automatic_ranks":[129]},
+        "assets":{(KEEP):parent,(DROP):asset(root,OLD,"stage.txt",json!([]))},
+        "pairs":[{"rank":129,"smaller_id":DROP,"larger_id":KEEP,"smaller_dir":OLD,"larger_dir":HALL,
+            "review":{"category":"A1","automatic_draft":true,"keep_id":KEEP,"candidate_archive_ids":[DROP]},
+            "plan":{"status":"draft_eligible","proposed_target_dir":dir,"proposed_fields":[],"actions":[
+                {"op":"merge","step":1,"scope":"asset","keep_id":KEEP,"retire_ids":[DROP],"set_fields":[],"redirects":[],"target_dir":dir},
+                {"op":"quarantine","step":2,"id":DROP,"from_dir":OLD,"to_dir":"_Duplicates/subset-review-20261220/Stages/Artist/Double"}
+            ]}
+        }]
+    });
+    if rekey {
+        let fields = json!([{"op":"replace","pointer":"/key","before":original["key"],"value":copy["key"]}]);
+        let plan = &mut data["pairs"][0]["plan"];
+        plan["proposed_fields"] = fields.clone();
+        plan["actions"].as_array_mut().unwrap().push(json!({
+            "op":"rekey","step":3,"id":KEEP,"from_dir":HALL,"to_dir":OLD,"fields":fields
+        }));
+    }
+    Ok(data)
+}
+
+#[test]
+fn subset_quarantine_optional_rekey_and_reopen_for_undo() -> Result<()> {
+    for rekey in [false, true] {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path();
+        let data = subset_case(root, rekey)?;
+        let report = plan::Report::from_subset(&serde_json::to_vec(&data)?)?;
+        let before = fs::read(root.join(HALL).join(MANIFEST))?;
+        let retired = fs::read(root.join(OLD).join(MANIFEST))?;
+        let groups = plan::prepare(root, report.eligible(&BTreeSet::new())?, &BTreeSet::new())?;
+        assert_eq!(groups.len(), 1);
+        assert!(!root.join(SUBSET_ARCHIVE).exists());
+        let mut log = Journal::open(root, SUBSET_RUN)?;
+        for group in groups {
+            log.apply(root, group)?;
+        }
+        drop(log);
+        let archive = root.join(SUBSET_ARCHIVE).join("Stages/Artist/Double");
+        assert_eq!(fs::read(archive.join(MANIFEST))?, retired);
+        let dest = root.join(if rekey { OLD } else { HALL });
+        assert_eq!(fs::read(dest.join("preview.png"))?, b"test image");
+        if rekey {
+            let doc = manifest::read_document(&dest.join(MANIFEST))?;
+            assert_eq!(doc.format, manifest::DocumentFormat::detect(&before));
+            assert_eq!(doc.value["id"], KEEP);
+            assert_eq!(doc.value["key"]["name"], "Double");
+            assert_eq!(doc.value["updated"], SUBSET_DATE);
+            assert_eq!(
+                doc.value["note"],
+                format!("保留原注\n{SUBSET_DATE} 归档子集 {DROP}（内容为本资产子集）")
+            );
+        } else {
+            assert_eq!(fs::read(dest.join(MANIFEST))?, before);
+        }
+        let mut log = Journal::open(root, SUBSET_RUN)?;
+        assert!(plan::prepare(root, report.eligible(&BTreeSet::new())?, &log.completed()?)?.is_empty());
+        log.undo(root, true)?;
+        assert!(archive.is_dir());
+        log.undo(root, false)?;
+        assert_eq!(fs::read(root.join(HALL).join(MANIFEST))?, before);
+        assert_eq!(fs::read(root.join(OLD).join(MANIFEST))?, retired);
+        assert!(!root.join(SUBSET_ARCHIVE).exists());
+    }
+    Ok(())
+}
+
+#[test]
+fn subset_rejects_equal_sets_changed_payload_incoming_refs_and_conflicts() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let root = tmp.path();
+    let data = subset_case(root, false)?;
+    let refused = |input: &Value| -> Result<()> {
+        let report = plan::Report::from_subset(&serde_json::to_vec(input)?)?;
+        assert!(plan::prepare(root, report.eligible(&BTreeSet::new())?, &BTreeSet::new())?.is_empty());
+        Ok(())
+    };
+    let image = root.join(HALL).join("preview.png");
+    fs::write(&image, b"TEST IMAGE")?;
+    refused(&data)?;
+    fs::remove_file(&image)?;
+    let mut equal = data.clone();
+    equal["assets"][KEEP]["payload"].as_array_mut().unwrap().pop();
+    refused(&equal)?;
+    fs::write(&image, b"test image")?;
+    let project = root.join("Projects");
+    fs::create_dir(&project)?;
+    fs::write(
+        project.join("test.json"),
+        serde_json::to_vec(&json!({"base_assets":[{"id":DROP}]}))?,
+    )?;
+    refused(&data)?;
+    fs::remove_file(project.join("test.json"))?;
+    fs::create_dir_all(root.join(SUBSET_ARCHIVE).join("Stages/Artist/Double"))?;
+    refused(&data)?;
+    let mut manual = data;
+    manual["pairs"][0]["review"]["category"] = json!("C");
+    assert!(plan::Report::from_subset(&serde_json::to_vec(&manual)?).is_err());
+    assert!(!root.join(SUBSET_RUN).exists());
+    Ok(())
+}

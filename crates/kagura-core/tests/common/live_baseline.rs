@@ -1,4 +1,4 @@
-//! Apply the two audited migrations to the 2026-11-24 Python snapshot.
+//! Apply the audited migrations to the 2026-11-24 Python snapshot.
 #![allow(dead_code)] // Each integration-test crate uses a different part of the shared baseline.
 
 use std::collections::BTreeMap;
@@ -49,6 +49,34 @@ fn review() -> Value {
         .expect("committed duplicate review")
 }
 
+fn archived_subsets(mut visit: impl FnMut(&Value, &Value, &Value)) {
+    if !december() || std::env::var("KAGURA_LIBRARY_SNAPSHOT").as_deref() == Ok("20261212") {
+        return;
+    }
+    let report: Value = serde_json::from_str(include_str!(
+        "../../../../docs/reviews/subset-review-20261220.json"
+    ))
+    .expect("committed subset review");
+    let mut archived = 0;
+    for pair in report["pairs"].as_array().unwrap() {
+        let review = &pair["review"];
+        if review["automatic_draft"] != true {
+            continue;
+        }
+        assert!(matches!(review["category"].as_str(), Some("A1" | "A2" | "A3")));
+        assert_eq!(review["archive_id"], pair["smaller_id"]);
+        assert_eq!(review["keep_id"], pair["larger_id"]);
+        let smaller = &report["assets"][review["archive_id"].as_str().unwrap()];
+        let larger = &report["assets"][review["keep_id"].as_str().unwrap()];
+        assert_eq!(smaller["manifest"]["id"], pair["smaller_id"]);
+        assert_eq!(larger["manifest"]["id"], pair["larger_id"]);
+        assert_eq!(smaller["manifest"]["type"], larger["manifest"]["type"]);
+        visit(smaller, larger, &pair["plan"]);
+        archived += 1;
+    }
+    assert_eq!(archived, 30);
+}
+
 pub fn destinations() -> BTreeMap<String, (String, String)> {
     let mut rows: BTreeMap<_, _> = include_str!("../golden/destination.jsonl")
         .lines()
@@ -88,6 +116,17 @@ pub fn destinations() -> BTreeMap<String, (String, String)> {
             rows.get_mut(&text(&d["keep"])).unwrap().1 = layout::destination(&kept, &songs).unwrap();
         }
     }
+    archived_subsets(|smaller, larger, plan| {
+        let removed = rows.remove(&text(&smaller["manifest"]["id"])).unwrap();
+        assert_eq!(
+            removed,
+            (text(&smaller["manifest"]["type"]), text(&smaller["rel_dir"]))
+        );
+        let kept = rows.get_mut(&text(&larger["manifest"]["id"])).unwrap();
+        assert_eq!(kept.0, text(&larger["manifest"]["type"]));
+        assert_eq!(kept.1, text(&larger["rel_dir"]));
+        kept.1 = text(&plan["proposed_target_dir"]);
+    });
     rows
 }
 
@@ -188,6 +227,24 @@ pub fn author_license_counts() -> (BTreeMap<String, usize>, BTreeMap<String, usi
             }
         }
     }
+    archived_subsets(|smaller, larger, plan| {
+        let removed = &smaller["manifest"];
+        let before = &larger["manifest"];
+        let mut kept = before.clone();
+        for edit in plan["proposed_fields"].as_array().unwrap() {
+            let field = edit["pointer"].as_str().unwrap().strip_prefix('/').unwrap();
+            assert_eq!(kept[field], edit["before"]);
+            kept[field] = edit["value"].clone();
+        }
+        let ty = removed["type"].as_str().unwrap();
+        let missing = |v: &Value| usize::from(v["key"]["author"] == "_Unknown");
+        let count = unknown.get_mut(ty).unwrap();
+        *count = *count - missing(removed) - missing(before) + missing(&kept);
+        if let Some(count) = license.get_mut(ty) {
+            let known = |v: &Value| usize::from(explicit(v));
+            *count = *count - known(removed) - known(before) + known(&kept);
+        }
+    });
     license.retain(|key, _| matches!(key.as_str(), "model" | "stage"));
     (unknown, license)
 }
