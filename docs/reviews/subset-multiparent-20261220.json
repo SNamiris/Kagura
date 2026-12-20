@@ -1,0 +1,2392 @@
+{
+  "format": "kagura-subset-multiparent-review",
+  "version": 1,
+  "date": "2026-12-20",
+  "read_only": true,
+  "executed": false,
+  "library_root": "G:\\MMD",
+  "source": {
+    "file": "docs/reviews/subset-review-20261220.json",
+    "sha256": "517035c180d540cca54a100778f7ef07fb76aca08fbf8739793acd8c13dbec8a",
+    "rank_origin": "subset-review-20261220.json / pairs[].rank"
+  },
+  "summary": {
+    "groups": 4,
+    "pairs": 9,
+    "assets": 13,
+    "assign_to_parent": 4,
+    "retain_independently": 0,
+    "needs_physical_review": 0,
+    "automatic_ranks": [],
+    "selected_ranks": [75,86,113,121],
+    "untouched_parent_ranks": [74,87,164,114,122],
+    "candidate_archive_ids": ["01M822G21S0BAN49ANCFMVSHJ1","01M81T6SXJV26P7ZJZSH1ZDE0K","01M81T6QC2SS8H1N48DYBXR7NH","01M81T6QC7GXFW1ZCQK07W9Y6J"],
+    "candidate_archive_files": 80,
+    "candidate_archive_bytes": 51526424,
+    "action_counts_if_approved": {
+      "merge": 4,
+      "quarantine": 4,
+      "rekey": 1
+    },
+    "proposed_keeper_edits": 3
+  },
+  "policy": {
+    "scope": "每组只允许建议一个承接 ID。仅 groups[].plan 提供操作草案，pairs[] 记录对比证据。未选中父集和它们的独有文件均保持原位。",
+    "manual_only": "本文件未经批准，不能交给原 --subset 自动批次。执行前需独立批次、重新预检及可撤回日志。archive 路径为建议，未创建。",
+    "write_policy": "set_fields 和 rekey 为业务字段建议。若将来批准，只有改动的保留方按执行日期更新 updated 并追加含归档 ID 的审计行。未改字段的保留方维持原字节。",
+    "paths": "目录相对库根。文件相对所属资产目录。批次 operation_index 从 0 开始，下一项 info.id 用于核对身份。mtime 只反映文件时间。",
+    "editorial_basis": "择优编目，不认定复制方向。名称、角色、系列推断和署名依据不覆盖快照。评分或字段缺失不等于许可、禁止或评分为零。",
+    "verification_limits": "引用核对覆盖当前索引 ID、其他 manifest 中的 ID 与目录文本及已解析贴图路径。未核查库外工程和动态路径。"
+  },
+  "verification": {
+    "manifests": 13,
+    "files": 273,
+    "payload_bytes": 188170991,
+    "pairs": 9,
+    "distinct_children": 4,
+    "distinct_parents": 9,
+    "model_texture_slots": 168,
+    "indexed_manifest_values_compared_with_disk": 8692,
+    "id_edges_reviewed": 2719,
+    "incoming_to_reviewed_ids": 0,
+    "external_texture_paths_to_reviewed_assets": 0,
+    "explicit_mentions_in_other_manifests": 0,
+    "projects_directory_present": false,
+    "external_projects_verified": false,
+    "payload_hash_algorithm": "BLAKE3",
+    "manifest_hash_algorithms": ["SHA-256","BLAKE3"],
+    "models_exact_across_each_group": true,
+    "additional_parents_in_current_index": 0
+  },
+  "groups": [
+    {
+      "group": 74,
+      "title": "Tda Maid Haku",
+      "ranks": [74,75],
+      "smaller_id": "01M822G21S0BAN49ANCFMVSHJ1",
+      "candidate_parent_ids": ["01M822G3HAF0NQ0T4CE0FNKBYM","01M81T6S4AEB65RXDWP7SDZHBZ"],
+      "selected_rank": 75,
+      "common_payload": {
+        "distinct_files": 26,
+        "total_bytes": 8783674,
+        "main_blake3": "304fc4af8093066183cc56a02c96826a68032f116363183a57002d2f46221ae2",
+        "intersection_equals_child": true,
+        "child_has_distinct_content": false,
+        "main_file_names": {
+          "01M822G21S0BAN49ANCFMVSHJ1": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+          "01M822G3HAF0NQ0T4CE0FNKBYM": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+          "01M81T6S4AEB65RXDWP7SDZHBZ": "Tda Maid Haku Ver.1.0 by iRon0129.pmx"
+        }
+      },
+      "review": {
+        "original_category": "D",
+        "conclusion": "归入其中一个父集",
+        "decision": "assign_to_parent",
+        "automatic_draft": false,
+        "requires_confirmation": true,
+        "confirmed": false,
+        "decision_needed": ["确认将成品说明设为主许可指针，并保留全部上游规约。"],
+        "keep_id": "01M81T6S4AEB65RXDWP7SDZHBZ",
+        "archive_id": "01M822G21S0BAN49ANCFMVSHJ1",
+        "candidate_archive_ids": ["01M822G21S0BAN49ANCFMVSHJ1"],
+        "candidate_archive_payload_bytes": 8783674,
+        "retain_ids": ["01M822G3HAF0NQ0T4CE0FNKBYM","01M81T6S4AEB65RXDWP7SDZHBZ"],
+        "recommended_key": {
+          "author": "iRon0129",
+          "name": "Tda Maid Haku Ver.1.0 by iRon0129"
+        },
+        "reason": "三条迁移前的末级目录名完全相同。#074 的目录后缀和子集一样属于角色分类，连两处 #U30fb 文件名也相同。#075 恢复了日文中点，现名完整匹配原目录、主文件名和变体标签，且声明了更大尺寸的同角色预览。按编目完整性选 #075，不能由此判断复制先后。",
+        "character_series_evidence": "Tda Maid Haku Ver.1.0，弱音 Haku 女仆装",
+        "authorship": "PMX 的 Edit 栏与 GBK 编码的 readme/iRon0129.txt 第 1–10 行均署改模 iRon0129。说明将头发、服装、身体和鞋分别归于 coa、saku、agahat 和 KXDDR。原许可指针指向 Tda 的基础模型。三包的六份说明逐份同内容。",
+        "license_review": "成品说明第 12–18、29–36 行允许改造，禁止原样再配布、商用等，改后配布另有规约及随附全部说明的要求。保留 modify=true，不新增授权布尔值。",
+        "no_independent_entry_reason": "主模型、贴图与说明全部已有，未见独立版本、独有授权、人工标注或库内入向引用。",
+        "song_context": null
+      },
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "path_refs_to_smaller": [],
+        "incoming_to_selected": [],
+        "projects_checked": false,
+        "external_paths_unverified": true,
+        "redirects": []
+      },
+      "plan": {
+        "status": "awaiting_confirmation",
+        "actions": [
+          {
+            "step": 1,
+            "op": "merge",
+            "scope": "asset",
+            "keep_id": "01M81T6S4AEB65RXDWP7SDZHBZ",
+            "retire_ids": ["01M822G21S0BAN49ANCFMVSHJ1"],
+            "target_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by iRon0129",
+            "set_fields": [
+              {
+                "op": "replace",
+                "pointer": "/license",
+                "before": {
+                  "modify": true,
+                  "readme": "readme/Tda様README改訂版.txt"
+                },
+                "value": {
+                  "modify": true,
+                  "readme": "readme/iRon0129.txt"
+                }
+              }
+            ],
+            "redirects": []
+          },
+          {
+            "step": 2,
+            "op": "quarantine",
+            "id": "01M822G21S0BAN49ANCFMVSHJ1",
+            "from_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (Haku)",
+            "to_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (Haku)"
+          }
+        ],
+        "proposed_edit_id": "01M81T6S4AEB65RXDWP7SDZHBZ",
+        "proposed_fields": [
+          {
+            "op": "replace",
+            "pointer": "/license",
+            "before": {
+              "modify": true,
+              "readme": "readme/Tda様README改訂版.txt"
+            },
+            "value": {
+              "modify": true,
+              "readme": "readme/iRon0129.txt"
+            }
+          }
+        ],
+        "proposed_target_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by iRon0129",
+        "suggested_archive_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (Haku)",
+        "archive_dir_exists": false,
+        "layout_checked": true,
+        "schema_errors": [],
+        "max_result_utf16_units": 113,
+        "max_archive_utf16_units": 145,
+        "redirects": [],
+        "write_keeper_if_fields_change": true,
+        "other_parents_untouched": ["01M822G3HAF0NQ0T4CE0FNKBYM"]
+      },
+      "author_evidence": {
+        "credited_as": "iRon0129",
+        "work_readme": "readme/iRon0129.txt",
+        "encoding": "gbk",
+        "lines": [1,2,10,14,15,16,17,18,21,32,33,34,35,36],
+        "blake3": "9f026a5e56fca06689f3f89db6df2982b6de1c6d743220652bcbfb0822f7fa98"
+      }
+    },
+    {
+      "group": 86,
+      "title": "TDA 追加单马尾",
+      "ranks": [86,87,164],
+      "smaller_id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+      "candidate_parent_ids": ["01M822G2TSGT15K5SDZ7BEYGD0","01M81T6SVS7M16CTTWTSB70SH3","01M81T6PWJ69WRX11C7BR7Z190"],
+      "selected_rank": 86,
+      "common_payload": {
+        "distinct_files": 24,
+        "total_bytes": 33371047,
+        "main_blake3": "ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e",
+        "intersection_equals_child": true,
+        "child_has_distinct_content": false,
+        "main_file_names": {
+          "01M81T6SXJV26P7ZJZSH1ZDE0K": "Tda式アペミクポニテ.pmx",
+          "01M822G2TSGT15K5SDZ7BEYGD0": "Tda式アペミクポニテ.pmx",
+          "01M81T6SVS7M16CTTWTSB70SH3": "Tda式アペミクポニテ.pmx",
+          "01M81T6PWJ69WRX11C7BR7Z190": "Tda式アペミクポニテ.pmx"
+        }
+      },
+      "review": {
+        "original_category": "D",
+        "conclusion": "归入其中一个父集",
+        "decision": "assign_to_parent",
+        "automatic_draft": false,
+        "requires_confirmation": true,
+        "confirmed": false,
+        "decision_needed": ["确认采用库内作者键「やまもと」并记下原署名「山本」。若只确认归入对象，可先保留 #086 当前 key 和目录，另行处理署名。"],
+        "keep_id": "01M822G2TSGT15K5SDZ7BEYGD0",
+        "archive_id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+        "candidate_archive_ids": ["01M81T6SXJV26P7ZJZSH1ZDE0K"],
+        "candidate_archive_payload_bytes": 33371047,
+        "retain_ids": ["01M822G2TSGT15K5SDZ7BEYGD0","01M81T6SVS7M16CTTWTSB70SH3","01M81T6PWJ69WRX11C7BR7Z190"],
+        "recommended_key": {
+          "author": "やまもと",
+          "name": "TDA追加单马尾"
+        },
+        "reason": "原目录末级名只有 #086 与子集逐字相同。它有已声明的正面预览和两份可读文件名的说明。#087 最接近 PMX 内名，但只多系统缓存。#164 与子集的文件名最接近，侧面图有独立展示价值，应原位保留。按原名、成品说明和预览综合选 #086。",
+        "character_series_evidence": "Tda 式初音ミク・アペンド的单马尾改造版",
+        "authorship": "PMX 说明以 Tda 式初音ミク・アペンド Ver1.00 改成马尾。CP932 解码的山本README.txt 第 5–7 行明确说明这项改造，第 32–37 行给出联系账号 ReYaMa090 和 2012/6/15 山本署名。四包均含这份同哈希说明，子集及 #164 的文件名显示为嶳杮README.txt。旧报告仅凭 PMX 未确认改造者，本次可按成品说明确定为山本。Tda 是基础模型作者。",
+        "license_review": "山本的说明区分视频或静画用途的改造、改造后有条件配布、禁止原样配布及部分素材移植后配布。另须阅读 Tda 原规约。保留限定条件，不简化成许可布尔值。",
+        "no_independent_entry_reason": "主模型、贴图与说明全部已有，未见独立版本、独有授权、人工标注或库内入向引用。",
+        "song_context": null
+      },
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "path_refs_to_smaller": [],
+        "incoming_to_selected": [],
+        "projects_checked": false,
+        "external_paths_unverified": true,
+        "redirects": []
+      },
+      "plan": {
+        "status": "awaiting_confirmation",
+        "actions": [
+          {
+            "step": 1,
+            "op": "merge",
+            "scope": "asset",
+            "keep_id": "01M822G2TSGT15K5SDZ7BEYGD0",
+            "retire_ids": ["01M81T6SXJV26P7ZJZSH1ZDE0K"],
+            "target_dir": "Library/Models/Characters/やまもと/TDA追加单马尾",
+            "set_fields": [
+              {
+                "op": "replace",
+                "pointer": "/license",
+                "before": {
+                  "readme": "tda様README.txt"
+                },
+                "value": {
+                  "readme": "山本README.txt"
+                }
+              },
+              {
+                "op": "add",
+                "pointer": "/note",
+                "before": null,
+                "value": "单马尾改造原署名为山本（やまもと），基础模型为 Tda 式初音ミク・アペンド Ver1.00。另见 tda様README.txt。"
+              }
+            ],
+            "redirects": []
+          },
+          {
+            "step": 2,
+            "op": "quarantine",
+            "id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+            "from_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾",
+            "to_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/_Unknown/TDA追加单马尾"
+          },
+          {
+            "step": 3,
+            "op": "rekey",
+            "id": "01M822G2TSGT15K5SDZ7BEYGD0",
+            "from_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾 (初音模型)",
+            "to_dir": "Library/Models/Characters/やまもと/TDA追加单马尾",
+            "fields": [
+              {
+                "op": "replace",
+                "pointer": "/key",
+                "before": {
+                  "author": "_Unknown",
+                  "name": "TDA追加单马尾 (初音模型)"
+                },
+                "value": {
+                  "author": "やまもと",
+                  "name": "TDA追加单马尾"
+                }
+              }
+            ]
+          }
+        ],
+        "proposed_edit_id": "01M822G2TSGT15K5SDZ7BEYGD0",
+        "proposed_fields": [
+          {
+            "op": "replace",
+            "pointer": "/license",
+            "before": {
+              "readme": "tda様README.txt"
+            },
+            "value": {
+              "readme": "山本README.txt"
+            }
+          },
+          {
+            "op": "add",
+            "pointer": "/note",
+            "before": null,
+            "value": "单马尾改造原署名为山本（やまもと），基础模型为 Tda 式初音ミク・アペンド Ver1.00。另见 tda様README.txt。"
+          },
+          {
+            "op": "replace",
+            "pointer": "/key",
+            "before": {
+              "author": "_Unknown",
+              "name": "TDA追加单马尾 (初音模型)"
+            },
+            "value": {
+              "author": "やまもと",
+              "name": "TDA追加单马尾"
+            }
+          }
+        ],
+        "proposed_target_dir": "Library/Models/Characters/やまもと/TDA追加单马尾",
+        "suggested_archive_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/_Unknown/TDA追加单马尾",
+        "archive_dir_exists": false,
+        "layout_checked": true,
+        "schema_errors": [],
+        "max_result_utf16_units": 68,
+        "max_archive_utf16_units": 104,
+        "redirects": [],
+        "write_keeper_if_fields_change": true,
+        "other_parents_untouched": ["01M81T6SVS7M16CTTWTSB70SH3","01M81T6PWJ69WRX11C7BR7Z190"]
+      },
+      "author_evidence": {
+        "credited_as": "山本",
+        "proposed_key_author": "やまもと",
+        "basis": "山本README.txt 中的账号 ReYaMa090 也出现在库内「やまもと」目录的署名表及山本的另一份说明中。建议用已有作者键「やまもと」，note 保留成品原署名「山本」。此判断只针对该模型。",
+        "account": "ReYaMa090",
+        "cross_checks": [
+          {
+            "path": "Library/Models/Characters/やまもと/TDA China Dress haku/readme/readme(kooooi).txt",
+            "encoding": "gbk",
+            "lines": [25],
+            "credit": "やまもと"
+          },
+          {
+            "path": "Library/Models/Characters/やまもと/TDA China Dress haku/readme/山本様 README.txt",
+            "encoding": "cp932",
+            "lines": [26,29],
+            "credit": "山本"
+          }
+        ],
+        "work_readme": "山本README.txt",
+        "other_filename": "嶳杮README.txt",
+        "encoding": "cp932",
+        "lines": [5,7,32,34,37],
+        "blake3": "5ee41e4fe4b4e785df02f2d26bd9489c63ffbc8b2ba021e0159acb4044f3ba56"
+      }
+    },
+    {
+      "group": 113,
+      "title": "Nendoroid Momo",
+      "ranks": [113,114],
+      "smaller_id": "01M81T6QC2SS8H1N48DYBXR7NH",
+      "candidate_parent_ids": ["01M81T6QCAH03H0BXQ5270W0B9","01M822G26KW9WA35HSFNYNEKBE"],
+      "selected_rank": 113,
+      "common_payload": {
+        "distinct_files": 16,
+        "total_bytes": 5955625,
+        "main_blake3": "e0690c4ab40c6e59cbf582c34fa69b540edd69d786c2f111bb4bc16b41321679",
+        "intersection_equals_child": true,
+        "child_has_distinct_content": false,
+        "main_file_names": {
+          "01M81T6QC2SS8H1N48DYBXR7NH": "Nnndoro_Momo.pmd",
+          "01M81T6QCAH03H0BXQ5270W0B9": "Nnndoro_Momo.pmd",
+          "01M822G26KW9WA35HSFNYNEKBE": "Nnndoro_Momo.pmd"
+        }
+      },
+      "review": {
+        "original_category": "D",
+        "conclusion": "归入其中一个父集",
+        "decision": "assign_to_parent",
+        "automatic_draft": false,
+        "requires_confirmation": true,
+        "confirmed": false,
+        "decision_needed": ["确认以无分类后缀的 #113 承接。无需修改保留方字段。"],
+        "keep_id": "01M81T6QCAH03H0BXQ5270W0B9",
+        "archive_id": "01M81T6QC2SS8H1N48DYBXR7NH",
+        "candidate_archive_ids": ["01M81T6QC2SS8H1N48DYBXR7NH"],
+        "candidate_archive_payload_bytes": 5955625,
+        "retain_ids": ["01M81T6QCAH03H0BXQ5270W0B9","01M822G26KW9WA35HSFNYNEKBE"],
+        "recommended_key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "nendoroid_Momo"
+        },
+        "reason": "忽略空格、下划线和大小写，#113 与子集同名，二者原先并列在模型根层，收入同一迁移批次。#114 多了泛分类后缀。两份父集都修正了贴图文件名的大小写，#113 的已声明预览尺寸更大，优先用它作编目入口。",
+        "character_series_evidence": "ねんどろいど風・桃音モモ Ver.1.01，Nendoro Momo",
+        "authorship": "三份 PMD 内名均为ねんモモ，日英文注释指向桃音モモ Ver.1.01。建模为エナメル（ハッチ）さん，转换为 suttoko，版权栏列藤本萌々子。三包均无独立 readme，不能由署名推断使用权限。",
+        "license_review": "三方均未填 license，授权未知。",
+        "no_independent_entry_reason": "主模型、贴图与说明全部已有，未见独立版本、独有授权、人工标注或库内入向引用。",
+        "song_context": null
+      },
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "path_refs_to_smaller": [],
+        "incoming_to_selected": [],
+        "projects_checked": false,
+        "external_paths_unverified": true,
+        "redirects": []
+      },
+      "plan": {
+        "status": "awaiting_confirmation",
+        "actions": [
+          {
+            "step": 1,
+            "op": "merge",
+            "scope": "asset",
+            "keep_id": "01M81T6QCAH03H0BXQ5270W0B9",
+            "retire_ids": ["01M81T6QC2SS8H1N48DYBXR7NH"],
+            "target_dir": "Library/Models/Characters/エナメル（ハッチ）さん/nendoroid_Momo",
+            "set_fields": [],
+            "redirects": []
+          },
+          {
+            "step": 2,
+            "op": "quarantine",
+            "id": "01M81T6QC2SS8H1N48DYBXR7NH",
+            "from_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Momo",
+            "to_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/エナメル（ハッチ）さん/Nendoroid Momo"
+          }
+        ],
+        "proposed_edit_id": null,
+        "proposed_fields": [],
+        "proposed_target_dir": "Library/Models/Characters/エナメル（ハッチ）さん/nendoroid_Momo",
+        "suggested_archive_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/エナメル（ハッチ）さん/Nendoroid Momo",
+        "archive_dir_exists": false,
+        "layout_checked": true,
+        "schema_errors": [],
+        "max_result_utf16_units": 80,
+        "max_archive_utf16_units": 112,
+        "redirects": [],
+        "write_keeper_if_fields_change": false,
+        "other_parents_untouched": ["01M822G26KW9WA35HSFNYNEKBE"]
+      }
+    },
+    {
+      "group": 121,
+      "title": "Nendoroid Teto",
+      "ranks": [121,122],
+      "smaller_id": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+      "candidate_parent_ids": ["01M81T6QC5VQE07SEX1VDY9ZQG","01M822G4488G71DD263HYADNC5"],
+      "selected_rank": 121,
+      "common_payload": {
+        "distinct_files": 14,
+        "total_bytes": 3416078,
+        "main_blake3": "1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7",
+        "intersection_equals_child": true,
+        "child_has_distinct_content": false,
+        "main_file_names": {
+          "01M81T6QC7GXFW1ZCQK07W9Y6J": "Nendoro_FT_Teto_3.pmd",
+          "01M81T6QC5VQE07SEX1VDY9ZQG": "teto.pmd",
+          "01M822G4488G71DD263HYADNC5": "teto.pmd"
+        }
+      },
+      "review": {
+        "original_category": "D",
+        "conclusion": "归入其中一个父集",
+        "decision": "assign_to_parent",
+        "automatic_draft": false,
+        "requires_confirmation": true,
+        "confirmed": false,
+        "decision_needed": ["如有库外旧工程，先查是否按 Nendoro_FT_Teto_3.pmd 或旧目录载入。若有，先处理路径再归档。"],
+        "keep_id": "01M81T6QC5VQE07SEX1VDY9ZQG",
+        "archive_id": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+        "candidate_archive_ids": ["01M81T6QC7GXFW1ZCQK07W9Y6J"],
+        "candidate_archive_payload_bytes": 3416078,
+        "retain_ids": ["01M81T6QC5VQE07SEX1VDY9ZQG","01M822G4488G71DD263HYADNC5"],
+        "recommended_key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "Nendoroid teto"
+        },
+        "reason": "两份父集的角色和版本同样匹配。#121 与子集同为原模型根层目录，同批迁移，名称没有分类后缀，预览尺寸更大。子集目录的 Version 2 和文件名末尾的 3 均不能证明独立版本。两份父集都将同一模型称为 teto.pmd，保留旧入口的文本线索便于追查外部工程。",
+        "character_series_evidence": "ねんどろいど風・重音テト（テクスチャ版）V1.02，Nendoro FT Teto",
+        "authorship": "三份 PMD 内名均为ねんどテト，注释写重音テト贴图版 V1.02。建模为エナメル（ハッチ）さん，转换为 suttoko，版权栏列線与小山乃舞世。三包均无独立 readme。与 Momo 同属一套风格，角色和模型不同，组间不合并。",
+        "license_review": "三方均未填 license，授权未知。",
+        "no_independent_entry_reason": "主模型、贴图与说明全部已有，未见独立版本、独有授权、人工标注或库内入向引用。",
+        "song_context": null
+      },
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "path_refs_to_smaller": [],
+        "incoming_to_selected": [],
+        "projects_checked": false,
+        "external_paths_unverified": true,
+        "redirects": []
+      },
+      "plan": {
+        "status": "awaiting_confirmation",
+        "actions": [
+          {
+            "step": 1,
+            "op": "merge",
+            "scope": "asset",
+            "keep_id": "01M81T6QC5VQE07SEX1VDY9ZQG",
+            "retire_ids": ["01M81T6QC7GXFW1ZCQK07W9Y6J"],
+            "target_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid teto",
+            "set_fields": [
+              {
+                "op": "add",
+                "pointer": "/note",
+                "before": null,
+                "value": "归档子集原目录名为「Nendoroid Teto Version 2」，原入口 Nendoro_FT_Teto_3.pmd 与 teto.pmd 内容相同，PMD 注释标为贴图版 V1.02。"
+              }
+            ],
+            "redirects": []
+          },
+          {
+            "step": 2,
+            "op": "quarantine",
+            "id": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+            "from_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2",
+            "to_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2"
+          }
+        ],
+        "proposed_edit_id": "01M81T6QC5VQE07SEX1VDY9ZQG",
+        "proposed_fields": [
+          {
+            "op": "add",
+            "pointer": "/note",
+            "before": null,
+            "value": "归档子集原目录名为「Nendoroid Teto Version 2」，原入口 Nendoro_FT_Teto_3.pmd 与 teto.pmd 内容相同，PMD 注释标为贴图版 V1.02。"
+          }
+        ],
+        "proposed_target_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid teto",
+        "suggested_archive_dir": "_Duplicates/subset-multiparent-20261220/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2",
+        "archive_dir_exists": false,
+        "layout_checked": true,
+        "schema_errors": [],
+        "max_result_utf16_units": 80,
+        "max_archive_utf16_units": 123,
+        "redirects": [],
+        "write_keeper_if_fields_change": true,
+        "other_parents_untouched": ["01M822G4488G71DD263HYADNC5"]
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "rank": 74,
+      "smaller_id": "01M822G21S0BAN49ANCFMVSHJ1",
+      "larger_id": "01M822G3HAF0NQ0T4CE0FNKBYM",
+      "smaller_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (Haku)",
+      "larger_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (弱音模型)",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 26,
+        "larger_paths": 27,
+        "smaller_distinct": 26,
+        "larger_distinct": 27,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 26,
+        "smaller_paths_without_identical_path_match": 0,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["Tda Maid Haku Ver.1.0 by i (Haku)","Tda Maid Haku Ver.1.0 by i (弱音模型)"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [75],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 74,
+      "old_category": "D",
+      "selected": false,
+      "extra_files": [
+        {"rel":"预览.jpg","blake3":"6bb2a975fb5dc161da74d58d27f2fc21811ba871c2c3c0d46d402970fe4afa05","size":17944,"kind":"preview","uses":["preview"],"dimensions_px":[339,519],"observed_usage":"model_preview","observation":"正面全身女仆装，银发红眸，与 #075 的服装、姿势相符。","declared_preview":true,"referenced_as_model_texture":false,"mtime":"2019-04-14T12:25:48+08:00"}
+      ],
+      "common_files_with_same_mtime": 26,
+      "common_hash_path_changes": [],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": true,
+      "key_and_source_match": "同一 Haku，旧分类「弱音模型」与 Haku 相符。26 个共同文件连路径都相同，但现名只保留到 by i。",
+      "role_and_series_match": "Tda Maid Haku Ver.1.0，弱音 Haku 女仆装",
+      "authorship_matches": true,
+      "group_plan_pointer": null,
+      "reported_extra_profile": "preview_only"
+    },
+    {
+      "rank": 75,
+      "smaller_id": "01M822G21S0BAN49ANCFMVSHJ1",
+      "larger_id": "01M81T6S4AEB65RXDWP7SDZHBZ",
+      "smaller_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (Haku)",
+      "larger_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by iRon0129",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 26,
+        "larger_paths": 27,
+        "smaller_distinct": 26,
+        "larger_distinct": 27,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 24,
+        "smaller_paths_without_identical_path_match": 2,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["Tda Maid Haku Ver.1.0 by i (Haku)","Tda Maid Haku Ver.1.0 by iRon0129"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [74],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 74,
+      "old_category": "D",
+      "selected": true,
+      "extra_files": [
+        {"rel":"预览.jpg","blake3":"4b1f546f02fbaf52940775550135e40e39ea50480f1078a9aa0b9460feb72ef8","size":33154,"kind":"preview","uses":["preview"],"dimensions_px":[559,872],"observed_usage":"model_preview","observation":"同一角色的正面全身图，尺寸大于 #074。两张 JPEG 的字节不同。","declared_preview":true,"referenced_as_model_texture":false,"mtime":"2019-02-13T15:51:48+08:00"}
+      ],
+      "common_files_with_same_mtime": 26,
+      "common_hash_path_changes": [
+        {"smaller_rel":"readme/Tda#U30fbreadme.txt","larger_rel":"readme/Tda・readme.txt","blake3":"f32be0d808cb36b187dc0d3d654c5e49dd143d998ab76f106402b3f8cc86b2df","case_only":false},
+        {"smaller_rel":"readme/モデル説明やチラ裏ハク#U30fbワンピ1.01.txt","larger_rel":"readme/モデル説明やチラ裏ハク・ワンピ1.01.txt","blake3":"de0636e572e29dbf23c64dfe2e2c764f054b911b59d92e8ac9d43839b83e9ef1","case_only":false}
+      ],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": true,
+      "key_and_source_match": "与迁移前原名、PMX 文件名及标签一致，两份说明使用正常的日文中点。",
+      "role_and_series_match": "Tda Maid Haku Ver.1.0，弱音 Haku 女仆装",
+      "authorship_matches": true,
+      "group_plan_pointer": "/groups/0/plan",
+      "reported_extra_profile": "preview_only"
+    },
+    {
+      "rank": 86,
+      "smaller_id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+      "larger_id": "01M822G2TSGT15K5SDZ7BEYGD0",
+      "smaller_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾",
+      "larger_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾 (初音模型)",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 24,
+        "larger_paths": 25,
+        "smaller_distinct": 24,
+        "larger_distinct": 25,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 22,
+        "smaller_paths_without_identical_path_match": 2,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["TDA追加单马尾","TDA追加单马尾 (初音模型)"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [87,164],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 86,
+      "old_category": "D",
+      "selected": true,
+      "extra_files": [
+        {"rel":"预览.jpg","blake3":"c514eb260b296d4ebb5f8d8e6e35659d29910c753c070506372a7c42711396d1","size":24450,"kind":"preview","uses":["preview"],"dimensions_px":[365,514],"observed_usage":"model_preview","observation":"初音 Append 正面全身图，已登记预览。","declared_preview":true,"referenced_as_model_texture":false,"mtime":"2019-04-14T17:41:22+08:00"}
+      ],
+      "common_files_with_same_mtime": 24,
+      "common_hash_path_changes": [
+        {"smaller_rel":"tda條README.txt","larger_rel":"tda様README.txt","blake3":"34037377a59969fd694e16819f3e8da299ff9ba78b1a14772477b3576949e143","case_only":false},
+        {"smaller_rel":"嶳杮README.txt","larger_rel":"山本README.txt","blake3":"5ee41e4fe4b4e785df02f2d26bd9489c63ffbc8b2ba021e0159acb4044f3ba56","case_only":false}
+      ],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": true,
+      "key_and_source_match": "原名与子集相同，分类「初音模型」符合 PMX 所述角色。两份说明的日文文件名可读。",
+      "role_and_series_match": "Tda 式初音ミク・アペンド的单马尾改造版",
+      "authorship_matches": true,
+      "group_plan_pointer": "/groups/1/plan",
+      "reported_extra_profile": "preview_only"
+    },
+    {
+      "rank": 87,
+      "smaller_id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+      "larger_id": "01M81T6SVS7M16CTTWTSB70SH3",
+      "smaller_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾",
+      "larger_dir": "Library/Models/Characters/_Unknown/Tda式アペミクポニテ",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 24,
+        "larger_paths": 25,
+        "smaller_distinct": 24,
+        "larger_distinct": 25,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 22,
+        "smaller_paths_without_identical_path_match": 2,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["TDA追加单马尾","Tda式アペミクポニテ"]
+      },
+      "extra_by_type": {
+        "os_cache": 1
+      },
+      "extra_profile": "cache_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [86,164],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 86,
+      "old_category": "D",
+      "selected": false,
+      "extra_files": [
+        {"rel":"sph/Thumbs.db","blake3":"e206f8d4b846915e413d5e4a95e9ea783e6f293b42ee483ecd0422af21cad4d6","size":14848,"kind":"os_cache","uses":[],"observed_usage":"windows_thumbnail_cache","observation":"Windows 缩略图缓存。目录含四个已有 BMP 的缩略图和一条文件夹缩略图，无新增独立贴图或人物预览。","declared_preview":false,"referenced_as_model_texture":false,"mtime":"2012-06-15T21:11:08+08:00","catalog":{"existing_images":["skin_s.bmp","hair_s.bmp","body00_s.bmp","body01_s.bmp"],"folder_thumbnail_count":1}}
+      ],
+      "common_files_with_same_mtime": 16,
+      "common_hash_path_changes": [
+        {"smaller_rel":"tda條README.txt","larger_rel":"tda様README.txt","blake3":"34037377a59969fd694e16819f3e8da299ff9ba78b1a14772477b3576949e143","case_only":false},
+        {"smaller_rel":"嶳杮README.txt","larger_rel":"山本README.txt","blake3":"5ee41e4fe4b4e785df02f2d26bd9489c63ffbc8b2ba021e0159acb4044f3ba56","case_only":false}
+      ],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": true,
+      "key_and_source_match": "日文名与 PMX 内名完全相同，角色相符。新增缓存不足以让它成为首选。",
+      "role_and_series_match": "Tda 式初音ミク・アペンド的单马尾改造版",
+      "authorship_matches": true,
+      "group_plan_pointer": null,
+      "reported_extra_profile": "cache_only"
+    },
+    {
+      "rank": 164,
+      "smaller_id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+      "larger_id": "01M81T6PWJ69WRX11C7BR7Z190",
+      "smaller_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾",
+      "larger_dir": "Library/Models/Characters/_Unknown/miku，单马尾",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 24,
+        "larger_paths": 25,
+        "smaller_distinct": 24,
+        "larger_distinct": 25,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 24,
+        "smaller_paths_without_identical_path_match": 0,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["TDA追加单马尾","miku，单马尾"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [86,87],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 86,
+      "old_category": "D",
+      "selected": false,
+      "extra_files": [
+        {"rel":"miku，单马尾.jpg","blake3":"f4d3b1dbecf63bc3f15b6346f60e82debd54c1731afab3ee579251a2763b853f","size":35099,"kind":"preview","uses":[],"dimensions_px":[351,468],"observed_usage":"model_preview","observation":"同服装的侧前方全身图，可见单马尾。未登记 preview，未作为贴图引用。建议保留该视角，不移动这份父集。","declared_preview":false,"referenced_as_model_texture":false,"mtime":"2013-08-29T02:59:22+08:00","reported_kind":"unconfirmed_image"}
+      ],
+      "common_files_with_same_mtime": 24,
+      "common_hash_path_changes": [],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": true,
+      "key_and_source_match": "角色和发型符合，且保留了与子集相同的乱码文件名。目录名缺少 TDA 系列线索。",
+      "role_and_series_match": "Tda 式初音ミク・アペンド的单马尾改造版",
+      "authorship_matches": true,
+      "group_plan_pointer": null,
+      "reported_extra_profile": "unconfirmed_image"
+    },
+    {
+      "rank": 113,
+      "smaller_id": "01M81T6QC2SS8H1N48DYBXR7NH",
+      "larger_id": "01M81T6QCAH03H0BXQ5270W0B9",
+      "smaller_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Momo",
+      "larger_dir": "Library/Models/Characters/エナメル（ハッチ）さん/nendoroid_Momo",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 16,
+        "larger_paths": 17,
+        "smaller_distinct": 16,
+        "larger_distinct": 17,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 8,
+        "smaller_paths_without_identical_path_match": 8,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["Nendoroid Momo","nendoroid_Momo"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [114],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 113,
+      "old_category": "D",
+      "selected": true,
+      "extra_files": [
+        {"rel":"预览.jpg","blake3":"9c1c9cc4ba86441a1e514fdc0af6a9e9fc528e1c92dd3291339c044afd4fc741","size":26764,"kind":"preview","uses":["preview"],"dimensions_px":[332,482],"observed_usage":"model_preview","observation":"桃音モモ，粉发绿帽、白围裙，人物在画面中更大。","declared_preview":true,"referenced_as_model_texture":false,"mtime":"2018-09-26T22:59:49+08:00"}
+      ],
+      "common_files_with_same_mtime": 0,
+      "common_hash_path_changes": [
+        {"smaller_rel":"HAIR.TGA","larger_rel":"hair.tga","blake3":"6a3a454e5418e5802ed67a28903ae15e8247d3cbb87d1b7038300e5f220debb0","case_only":true},
+        {"smaller_rel":"TOON21.BMP","larger_rel":"toon21.bmp","blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3","case_only":true},
+        {"smaller_rel":"TOON22.BMP","larger_rel":"toon22.bmp","blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2","case_only":true},
+        {"smaller_rel":"TOON23.BMP","larger_rel":"toon23.bmp","blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1","case_only":true},
+        {"smaller_rel":"TOON31.BMP","larger_rel":"toon31.bmp","blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9","case_only":true},
+        {"smaller_rel":"TOON32.BMP","larger_rel":"toon32.bmp","blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b","case_only":true},
+        {"smaller_rel":"TOON33.BMP","larger_rel":"toon33.bmp","blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2","case_only":true},
+        {"smaller_rel":"TOON42.BMP","larger_rel":"toon42.bmp","blake3":"2e3de53cc9e40969d297786cca18c3bc029b63b0e0729274fc49bf303468ddf9","case_only":true}
+      ],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": null,
+      "key_and_source_match": "与子集同层同批，无分类后缀。目录名在忽略大小写和下划线后与子集吻合。",
+      "role_and_series_match": "ねんどろいど風・桃音モモ Ver.1.01，Nendoro Momo",
+      "authorship_matches": true,
+      "group_plan_pointer": "/groups/2/plan",
+      "reported_extra_profile": "preview_only"
+    },
+    {
+      "rank": 114,
+      "smaller_id": "01M81T6QC2SS8H1N48DYBXR7NH",
+      "larger_id": "01M822G26KW9WA35HSFNYNEKBE",
+      "smaller_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Momo",
+      "larger_dir": "Library/Models/Characters/エナメル（ハッチ）さん/nendoroid_Momo (其它模型)",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 16,
+        "larger_paths": 17,
+        "smaller_distinct": 16,
+        "larger_distinct": 17,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 8,
+        "smaller_paths_without_identical_path_match": 8,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["Nendoroid Momo","nendoroid_Momo (其它模型)"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [113],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 113,
+      "old_category": "D",
+      "selected": false,
+      "extra_files": [
+        {"rel":"预览.jpg","blake3":"ef1d6b11b1743e5d42f702eacbe42a93aea1cac754620227dd85a505fca3b31a","size":19165,"kind":"preview","uses":["preview"],"dimensions_px":[327,367],"observed_usage":"model_preview","observation":"同角色，俯角较高，与 #113 的地面网格和投影不同。","declared_preview":true,"referenced_as_model_texture":false,"mtime":"2019-04-14T12:02:07+08:00"}
+      ],
+      "common_files_with_same_mtime": 0,
+      "common_hash_path_changes": [
+        {"smaller_rel":"HAIR.TGA","larger_rel":"hair.tga","blake3":"6a3a454e5418e5802ed67a28903ae15e8247d3cbb87d1b7038300e5f220debb0","case_only":true},
+        {"smaller_rel":"TOON21.BMP","larger_rel":"toon21.bmp","blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3","case_only":true},
+        {"smaller_rel":"TOON22.BMP","larger_rel":"toon22.bmp","blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2","case_only":true},
+        {"smaller_rel":"TOON23.BMP","larger_rel":"toon23.bmp","blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1","case_only":true},
+        {"smaller_rel":"TOON31.BMP","larger_rel":"toon31.bmp","blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9","case_only":true},
+        {"smaller_rel":"TOON32.BMP","larger_rel":"toon32.bmp","blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b","case_only":true},
+        {"smaller_rel":"TOON33.BMP","larger_rel":"toon33.bmp","blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2","case_only":true},
+        {"smaller_rel":"TOON42.BMP","larger_rel":"toon42.bmp","blake3":"2e3de53cc9e40969d297786cca18c3bc029b63b0e0729274fc49bf303468ddf9","case_only":true}
+      ],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": null,
+      "key_and_source_match": "同角色同版，「其它模型」是原分类，未提供更具体的版本信息。",
+      "role_and_series_match": "ねんどろいど風・桃音モモ Ver.1.01，Nendoro Momo",
+      "authorship_matches": true,
+      "group_plan_pointer": null,
+      "reported_extra_profile": "preview_only"
+    },
+    {
+      "rank": 121,
+      "smaller_id": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+      "larger_id": "01M81T6QC5VQE07SEX1VDY9ZQG",
+      "smaller_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2",
+      "larger_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid teto",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 14,
+        "larger_paths": 15,
+        "smaller_distinct": 14,
+        "larger_distinct": 15,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 5,
+        "smaller_paths_without_identical_path_match": 9,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["Nendoroid Teto Version 2","Nendoroid teto"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [122],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 121,
+      "old_category": "D",
+      "selected": true,
+      "extra_files": [
+        {"rel":"预览.jpg","blake3":"ce81e0ec3434135b12629a089bdaa46b3625f318d45fb33021173e4525b9d7dc","size":29257,"kind":"preview","uses":["preview"],"dimensions_px":[428,483],"observed_usage":"model_preview","observation":"重音テト，红色双钻头发、深色制服，画幅较大。","declared_preview":true,"referenced_as_model_texture":false,"mtime":"2018-09-26T22:59:08+08:00"}
+      ],
+      "common_files_with_same_mtime": 0,
+      "common_hash_path_changes": [
+        {"smaller_rel":"BODY.BMP","larger_rel":"body.bmp","blake3":"a4200ad231a859122de861cfecf9528203af2e375504dc9fc6f2bffdcff28d1b","case_only":true},
+        {"smaller_rel":"FACE.BMP","larger_rel":"face.bmp","blake3":"f357c9ec9eb58f4eb981ad642545bf0b92547c061fb1f6fe9f3f8a955bd6d11a","case_only":true},
+        {"smaller_rel":"Nendoro_FT_Teto_3.pmd","larger_rel":"teto.pmd","blake3":"1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7","case_only":false},
+        {"smaller_rel":"TOON21.BMP","larger_rel":"toon21.bmp","blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3","case_only":true},
+        {"smaller_rel":"TOON22.BMP","larger_rel":"toon22.bmp","blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2","case_only":true},
+        {"smaller_rel":"TOON23.BMP","larger_rel":"toon23.bmp","blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1","case_only":true},
+        {"smaller_rel":"TOON31.BMP","larger_rel":"toon31.bmp","blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9","case_only":true},
+        {"smaller_rel":"TOON32.BMP","larger_rel":"toon32.bmp","blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b","case_only":true},
+        {"smaller_rel":"TOON33.BMP","larger_rel":"toon33.bmp","blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2","case_only":true}
+      ],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": null,
+      "key_and_source_match": "和子集同层同批，无分类后缀，角色和内嵌版本符合。",
+      "role_and_series_match": "ねんどろいど風・重音テト（テクスチャ版）V1.02，Nendoro FT Teto",
+      "authorship_matches": true,
+      "group_plan_pointer": "/groups/3/plan",
+      "reported_extra_profile": "preview_only"
+    },
+    {
+      "rank": 122,
+      "smaller_id": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+      "larger_id": "01M822G4488G71DD263HYADNC5",
+      "smaller_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2",
+      "larger_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid teto (重音模型)",
+      "type_pair": ["model","model"],
+      "membership": {
+        "smaller_paths": 14,
+        "larger_paths": 15,
+        "smaller_distinct": 14,
+        "larger_distinct": 15,
+        "all_smaller_hashes_in_larger": true,
+        "extra_distinct": 1,
+        "same_relative_path_and_hash": 5,
+        "smaller_paths_without_identical_path_match": 9,
+        "hashes_with_fewer_copies_in_larger": 0,
+        "same_path_different_hash": []
+      },
+      "key_delta": {
+        "name": ["Nendoroid Teto Version 2","Nendoroid teto (重音模型)"]
+      },
+      "extra_by_type": {
+        "preview": 1
+      },
+      "extra_profile": "preview_only",
+      "smaller_only_metadata": [],
+      "unmatched_declared_entries": [],
+      "reference_check": {
+        "incoming_to_smaller": [],
+        "incoming_to_larger": [],
+        "path_refs_to_smaller": [],
+        "path_refs_to_larger": [],
+        "other_parents_for_smaller": [121],
+        "other_subsets_for_larger": [],
+        "projects_checked": false,
+        "id_redirects_proposed": []
+      },
+      "song_context": null,
+      "group": 121,
+      "old_category": "D",
+      "selected": false,
+      "extra_files": [
+        {"rel":"预览.jpg","blake3":"ad813d61d79334f78993a05ac1449e776258471e65c6890e43a478a2147596da","size":19991,"kind":"preview","uses":["preview"],"dimensions_px":[345,375],"observed_usage":"model_preview","observation":"同角色，俯角较高，与 #121 的发梢角度、网格和投影不同。","declared_preview":true,"referenced_as_model_texture":false,"mtime":"2019-04-14T12:01:24+08:00"}
+      ],
+      "common_files_with_same_mtime": 0,
+      "common_hash_path_changes": [
+        {"smaller_rel":"BODY.BMP","larger_rel":"body.bmp","blake3":"a4200ad231a859122de861cfecf9528203af2e375504dc9fc6f2bffdcff28d1b","case_only":true},
+        {"smaller_rel":"FACE.BMP","larger_rel":"face.bmp","blake3":"f357c9ec9eb58f4eb981ad642545bf0b92547c061fb1f6fe9f3f8a955bd6d11a","case_only":true},
+        {"smaller_rel":"Nendoro_FT_Teto_3.pmd","larger_rel":"teto.pmd","blake3":"1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7","case_only":false},
+        {"smaller_rel":"TOON21.BMP","larger_rel":"toon21.bmp","blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3","case_only":true},
+        {"smaller_rel":"TOON22.BMP","larger_rel":"toon22.bmp","blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2","case_only":true},
+        {"smaller_rel":"TOON23.BMP","larger_rel":"toon23.bmp","blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1","case_only":true},
+        {"smaller_rel":"TOON31.BMP","larger_rel":"toon31.bmp","blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9","case_only":true},
+        {"smaller_rel":"TOON32.BMP","larger_rel":"toon32.bmp","blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b","case_only":true},
+        {"smaller_rel":"TOON33.BMP","larger_rel":"toon33.bmp","blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2","case_only":true}
+      ],
+      "model_byte_identical": true,
+      "same_texture_content_by_slot": true,
+      "same_readme_hash_set": null,
+      "key_and_source_match": "「重音模型」是角色分类，角色符合，未提供新的版本线索。",
+      "role_and_series_match": "ねんどろいど風・重音テト（テクスチャ版）V1.02，Nendoro FT Teto",
+      "authorship_matches": true,
+      "group_plan_pointer": null,
+      "reported_extra_profile": "preview_only"
+    }
+  ],
+  "assets": {
+    "01M822G21S0BAN49ANCFMVSHJ1": {
+      "id": "01M822G21S0BAN49ANCFMVSHJ1",
+      "rel_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (Haku)",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M822G21S0BAN49ANCFMVSHJ1",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "iRon0129",
+          "name": "Tda Maid Haku Ver.1.0 by i (Haku)"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+            "label": "Tda Maid Haku Ver.1.0 by iRon0129",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmx2.0",
+          "vertices": 45872
+        },
+        "license": {
+          "modify": true,
+          "readme": "readme/Tda様README改訂版.txt"
+        }
+      },
+      "manifest_sha256": "d5144480123becc07cd8c1c55e49113b16685251b9245f068df1d909d33e1a52",
+      "metadata_to_preserve": ["license","license.readme"],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "e4ac5ab6c3ec9418f7d70f0925babc45753afec24680f997ba5de53fdc3ebd5e",
+      "file_count": 26,
+      "distinct_hashes": 26,
+      "total_bytes": 8783674,
+      "payload": [
+        {"rel":"Tda Maid Haku Ver.1.0 by iRon0129.pmx","size":2821500,"blake3":"304fc4af8093066183cc56a02c96826a68032f116363183a57002d2f46221ae2"},
+        {"rel":"data/Apron.png","size":87576,"blake3":"164389311c6a33b9020eb7ffbd754d7e83a0e07b37ce9f995643df8a1e551809"},
+        {"rel":"data/Apron2.png","size":321254,"blake3":"26e221c2c89a95b22a4bdfb595039f5be5eb3ac3358c73d45dba80183d1bb7f3"},
+        {"rel":"data/Dress.png","size":88262,"blake3":"8adf4e614c9bc019a2947c70b16c20665a586b4de414e465a73145eecf0d8065"},
+        {"rel":"data/SP02.spa","size":49206,"blake3":"bed03f03b9695dbd4ee6d8b7f631b8f471d1ee429a23b79e3a91614ce74de882"},
+        {"rel":"data/Sho.bmp","size":111223,"blake3":"34dda7c53479e89187717f87f7305da6468556c67a23fd2c4b0f4c29b8cace6f"},
+        {"rel":"data/ashiw.png","size":4998,"blake3":"44589c296d11e388e91e9a396df40bb2cacdce05bfb1ac457ba2a1afbd5c6f65"},
+        {"rel":"data/body02_YowaneHaku.png","size":423963,"blake3":"66f6c3f0810bd7b1a85b1ab1a9fb03506be825256ea65f4a3278c6049830afd1"},
+        {"rel":"data/face_Haku_R.png","size":1165899,"blake3":"9e1d6133a73b22c354a17916336aa98027033351bd87c373456b0ef92368abc4"},
+        {"rel":"data/hair_HakuNT.png","size":1412915,"blake3":"c6f0c08e062aea8d791b376e9702b76713d540dfcd6fce237a22055ec072fda9"},
+        {"rel":"data/hair_Op.bmp","size":196664,"blake3":"868c37f56161a7baa3325bd1503a725a296d5aa8d6a16e56404ca291f06fc4ec"},
+        {"rel":"data/leathershoes.spa","size":139376,"blake3":"9d6fa3b75a2e3f031b714d6481426cd7937c681564c6a57b51025ed3582180b6"},
+        {"rel":"data/metal.bmp","size":196664,"blake3":"f1f02f2a561331a0174b3692ebf694dac2977ead6d6270ddc4a4907a437bc3ea"},
+        {"rel":"data/miku_sw.tga","size":211312,"blake3":"cff28ceba4aec7b029f5792fc9a248c47b75c7e3dad44e24f018bb004ffdc80f"},
+        {"rel":"data/skin_arms.png","size":1038954,"blake3":"c1c56077a0f4f30402ac8a6bafaf8280f098ceae9008ed58168e056eb4ad2443"},
+        {"rel":"data/skin_legs.png","size":144880,"blake3":"eb52ab498d3230b6f2c3a5769b1d4828813c80eed869ac35d926a7f2c6e23298"},
+        {"rel":"data/socks.png","size":315928,"blake3":"98e54a38f387175c3566e0b6593ac748857a7b31c19c72a1cde3c7e8eece65b5"},
+        {"rel":"data/st2.bmp","size":17462,"blake3":"9e09805cd63b7745c9c019cf6c7d6a6c950d07c5887e61f0ef990aa2226efd12"},
+        {"rel":"data/toon_defo.bmp","size":822,"blake3":"b8531f0637093640b9124ec2d2d23993b478cd635be6abb3ed47d159660580c7"},
+        {"rel":"data/toon_hair_Op.bmp","size":822,"blake3":"4eb2adfa18a1b715cc938996ab6e1958d293249a1ab53c88eeb29f84ce4ad9db"},
+        {"rel":"readme/Tda#U30fbreadme.txt","size":5407,"blake3":"f32be0d808cb36b187dc0d3d654c5e49dd143d998ab76f106402b3f8cc86b2df"},
+        {"rel":"readme/Tda様README改訂版.txt","size":7012,"blake3":"913c4aff6f58ba3481f204cb683837bfc874c15ecea3d52f73acf4fa70cdc8f9"},
+        {"rel":"readme/aga_readme.txt","size":3486,"blake3":"6a78a3e639101a4145d35831f8c07be324360b81efda1653c953a75a073964ff"},
+        {"rel":"readme/iRon0129.txt","size":1085,"blake3":"9f026a5e56fca06689f3f89db6df2982b6de1c6d743220652bcbfb0822f7fa98"},
+        {"rel":"readme/saku.txt","size":1291,"blake3":"83a0813dd39033442e9eedddd939cc91ea88ff1ac7bad1d084230011adcd44ea"},
+        {"rel":"readme/モデル説明やチラ裏ハク#U30fbワンピ1.01.txt","size":15713,"blake3":"de0636e572e29dbf23c64dfe2e2c764f054b911b59d92e8ac9d43839b83e9ef1"}
+      ],
+      "model_headers": [
+        {
+          "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+          "format": "PMX",
+          "name": "Tda Maid Haku",
+          "name_en": "Tda Maid Haku"
+        }
+      ],
+      "readme_paths": ["readme/Tda#U30fbreadme.txt","readme/Tda様README改訂版.txt","readme/aga_readme.txt","readme/iRon0129.txt","readme/saku.txt","readme/モデル説明やチラ裏ハク#U30fbワンピ1.01.txt"],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/Haku/Tda Maid Haku Ver.1.0 by iRon0129",
+        "batch": "_design/migration_runs/first/batches/review3-model-0326/batch.json",
+        "operation_index": 8
+      },
+      "metadata_review": {
+        "key_author": "iRon0129",
+        "key_name": "Tda Maid Haku Ver.1.0 by i (Haku)",
+        "license": {
+          "modify": true,
+          "readme": "readme/Tda様README改訂版.txt"
+        },
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": ["license.modify"],
+        "unique_smaller_information": []
+      },
+      "model": {
+        "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+        "format": "PMX",
+        "version": 2.0,
+        "name": "Tda Maid Haku",
+        "name_en": "Tda Maid Haku",
+        "vertices": 45872,
+        "bones": 228,
+        "morphs": 61,
+        "blake3": "304fc4af8093066183cc56a02c96826a68032f116363183a57002d2f46221ae2",
+        "texture_slots": 18,
+        "resolved_texture_slots": 18,
+        "exact_case_texture_slots": 17
+      }
+    },
+    "01M822G3HAF0NQ0T4CE0FNKBYM": {
+      "id": "01M822G3HAF0NQ0T4CE0FNKBYM",
+      "rel_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by i (弱音模型)",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M822G3HAF0NQ0T4CE0FNKBYM",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "iRon0129",
+          "name": "Tda Maid Haku Ver.1.0 by i (弱音模型)"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+            "label": "Tda Maid Haku Ver.1.0 by iRon0129",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmx2.0",
+          "vertices": 45872
+        },
+        "license": {
+          "modify": true,
+          "readme": "readme/Tda様README改訂版.txt"
+        },
+        "preview": ["预览.jpg"]
+      },
+      "manifest_sha256": "ed606504d290ba0a83e39e064be2b0dcb39cc5a210e73736b9c34f1aa994856a",
+      "metadata_to_preserve": ["license","license.readme"],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "749ab473d2d27765d39f8ca7a807ecf1540f07bae30fc7129d71571a9c4a2d3f",
+      "file_count": 27,
+      "distinct_hashes": 27,
+      "total_bytes": 8801618,
+      "payload": [
+        {"rel":"Tda Maid Haku Ver.1.0 by iRon0129.pmx","size":2821500,"blake3":"304fc4af8093066183cc56a02c96826a68032f116363183a57002d2f46221ae2"},
+        {"rel":"data/Apron.png","size":87576,"blake3":"164389311c6a33b9020eb7ffbd754d7e83a0e07b37ce9f995643df8a1e551809"},
+        {"rel":"data/Apron2.png","size":321254,"blake3":"26e221c2c89a95b22a4bdfb595039f5be5eb3ac3358c73d45dba80183d1bb7f3"},
+        {"rel":"data/Dress.png","size":88262,"blake3":"8adf4e614c9bc019a2947c70b16c20665a586b4de414e465a73145eecf0d8065"},
+        {"rel":"data/SP02.spa","size":49206,"blake3":"bed03f03b9695dbd4ee6d8b7f631b8f471d1ee429a23b79e3a91614ce74de882"},
+        {"rel":"data/Sho.bmp","size":111223,"blake3":"34dda7c53479e89187717f87f7305da6468556c67a23fd2c4b0f4c29b8cace6f"},
+        {"rel":"data/ashiw.png","size":4998,"blake3":"44589c296d11e388e91e9a396df40bb2cacdce05bfb1ac457ba2a1afbd5c6f65"},
+        {"rel":"data/body02_YowaneHaku.png","size":423963,"blake3":"66f6c3f0810bd7b1a85b1ab1a9fb03506be825256ea65f4a3278c6049830afd1"},
+        {"rel":"data/face_Haku_R.png","size":1165899,"blake3":"9e1d6133a73b22c354a17916336aa98027033351bd87c373456b0ef92368abc4"},
+        {"rel":"data/hair_HakuNT.png","size":1412915,"blake3":"c6f0c08e062aea8d791b376e9702b76713d540dfcd6fce237a22055ec072fda9"},
+        {"rel":"data/hair_Op.bmp","size":196664,"blake3":"868c37f56161a7baa3325bd1503a725a296d5aa8d6a16e56404ca291f06fc4ec"},
+        {"rel":"data/leathershoes.spa","size":139376,"blake3":"9d6fa3b75a2e3f031b714d6481426cd7937c681564c6a57b51025ed3582180b6"},
+        {"rel":"data/metal.bmp","size":196664,"blake3":"f1f02f2a561331a0174b3692ebf694dac2977ead6d6270ddc4a4907a437bc3ea"},
+        {"rel":"data/miku_sw.tga","size":211312,"blake3":"cff28ceba4aec7b029f5792fc9a248c47b75c7e3dad44e24f018bb004ffdc80f"},
+        {"rel":"data/skin_arms.png","size":1038954,"blake3":"c1c56077a0f4f30402ac8a6bafaf8280f098ceae9008ed58168e056eb4ad2443"},
+        {"rel":"data/skin_legs.png","size":144880,"blake3":"eb52ab498d3230b6f2c3a5769b1d4828813c80eed869ac35d926a7f2c6e23298"},
+        {"rel":"data/socks.png","size":315928,"blake3":"98e54a38f387175c3566e0b6593ac748857a7b31c19c72a1cde3c7e8eece65b5"},
+        {"rel":"data/st2.bmp","size":17462,"blake3":"9e09805cd63b7745c9c019cf6c7d6a6c950d07c5887e61f0ef990aa2226efd12"},
+        {"rel":"data/toon_defo.bmp","size":822,"blake3":"b8531f0637093640b9124ec2d2d23993b478cd635be6abb3ed47d159660580c7"},
+        {"rel":"data/toon_hair_Op.bmp","size":822,"blake3":"4eb2adfa18a1b715cc938996ab6e1958d293249a1ab53c88eeb29f84ce4ad9db"},
+        {"rel":"readme/Tda#U30fbreadme.txt","size":5407,"blake3":"f32be0d808cb36b187dc0d3d654c5e49dd143d998ab76f106402b3f8cc86b2df"},
+        {"rel":"readme/Tda様README改訂版.txt","size":7012,"blake3":"913c4aff6f58ba3481f204cb683837bfc874c15ecea3d52f73acf4fa70cdc8f9"},
+        {"rel":"readme/aga_readme.txt","size":3486,"blake3":"6a78a3e639101a4145d35831f8c07be324360b81efda1653c953a75a073964ff"},
+        {"rel":"readme/iRon0129.txt","size":1085,"blake3":"9f026a5e56fca06689f3f89db6df2982b6de1c6d743220652bcbfb0822f7fa98"},
+        {"rel":"readme/saku.txt","size":1291,"blake3":"83a0813dd39033442e9eedddd939cc91ea88ff1ac7bad1d084230011adcd44ea"},
+        {"rel":"readme/モデル説明やチラ裏ハク#U30fbワンピ1.01.txt","size":15713,"blake3":"de0636e572e29dbf23c64dfe2e2c764f054b911b59d92e8ac9d43839b83e9ef1"},
+        {"rel":"预览.jpg","size":17944,"blake3":"6bb2a975fb5dc161da74d58d27f2fc21811ba871c2c3c0d46d402970fe4afa05"}
+      ],
+      "model_headers": [
+        {
+          "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+          "format": "PMX",
+          "name": "Tda Maid Haku",
+          "name_en": "Tda Maid Haku"
+        }
+      ],
+      "readme_paths": ["readme/Tda#U30fbreadme.txt","readme/Tda様README改訂版.txt","readme/aga_readme.txt","readme/iRon0129.txt","readme/saku.txt","readme/モデル説明やチラ裏ハク#U30fbワンピ1.01.txt"],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/弱音模型/Tda Maid Haku Ver.1.0 by iRon0129",
+        "batch": "_design/migration_runs/first/batches/review3-model-0328/batch.json",
+        "operation_index": 56
+      },
+      "metadata_review": {
+        "key_author": "iRon0129",
+        "key_name": "Tda Maid Haku Ver.1.0 by i (弱音模型)",
+        "license": {
+          "modify": true,
+          "readme": "readme/Tda様README改訂版.txt"
+        },
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": ["license.modify"],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+        "format": "PMX",
+        "version": 2.0,
+        "name": "Tda Maid Haku",
+        "name_en": "Tda Maid Haku",
+        "vertices": 45872,
+        "bones": 228,
+        "morphs": 61,
+        "blake3": "304fc4af8093066183cc56a02c96826a68032f116363183a57002d2f46221ae2",
+        "texture_slots": 18,
+        "resolved_texture_slots": 18,
+        "exact_case_texture_slots": 17
+      }
+    },
+    "01M81T6S4AEB65RXDWP7SDZHBZ": {
+      "id": "01M81T6S4AEB65RXDWP7SDZHBZ",
+      "rel_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by iRon0129",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6S4AEB65RXDWP7SDZHBZ",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "iRon0129",
+          "name": "Tda Maid Haku Ver.1.0 by iRon0129"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+            "label": "Tda Maid Haku Ver.1.0 by iRon0129",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmx2.0",
+          "vertices": 45872
+        },
+        "license": {
+          "modify": true,
+          "readme": "readme/Tda様README改訂版.txt"
+        },
+        "preview": ["预览.jpg"]
+      },
+      "manifest_sha256": "e894b22b6573c95958ef11c12c0d7bb0d5a0491531c50cf91ddba7342dc9a2e9",
+      "metadata_to_preserve": ["license","license.readme"],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "01a510281ef18b380e4d8b73becf66a1f123e16f0eec592cc8fbdba213744aca",
+      "file_count": 27,
+      "distinct_hashes": 27,
+      "total_bytes": 8816828,
+      "payload": [
+        {"rel":"Tda Maid Haku Ver.1.0 by iRon0129.pmx","size":2821500,"blake3":"304fc4af8093066183cc56a02c96826a68032f116363183a57002d2f46221ae2"},
+        {"rel":"data/Apron.png","size":87576,"blake3":"164389311c6a33b9020eb7ffbd754d7e83a0e07b37ce9f995643df8a1e551809"},
+        {"rel":"data/Apron2.png","size":321254,"blake3":"26e221c2c89a95b22a4bdfb595039f5be5eb3ac3358c73d45dba80183d1bb7f3"},
+        {"rel":"data/Dress.png","size":88262,"blake3":"8adf4e614c9bc019a2947c70b16c20665a586b4de414e465a73145eecf0d8065"},
+        {"rel":"data/SP02.spa","size":49206,"blake3":"bed03f03b9695dbd4ee6d8b7f631b8f471d1ee429a23b79e3a91614ce74de882"},
+        {"rel":"data/Sho.bmp","size":111223,"blake3":"34dda7c53479e89187717f87f7305da6468556c67a23fd2c4b0f4c29b8cace6f"},
+        {"rel":"data/ashiw.png","size":4998,"blake3":"44589c296d11e388e91e9a396df40bb2cacdce05bfb1ac457ba2a1afbd5c6f65"},
+        {"rel":"data/body02_YowaneHaku.png","size":423963,"blake3":"66f6c3f0810bd7b1a85b1ab1a9fb03506be825256ea65f4a3278c6049830afd1"},
+        {"rel":"data/face_Haku_R.png","size":1165899,"blake3":"9e1d6133a73b22c354a17916336aa98027033351bd87c373456b0ef92368abc4"},
+        {"rel":"data/hair_HakuNT.png","size":1412915,"blake3":"c6f0c08e062aea8d791b376e9702b76713d540dfcd6fce237a22055ec072fda9"},
+        {"rel":"data/hair_Op.bmp","size":196664,"blake3":"868c37f56161a7baa3325bd1503a725a296d5aa8d6a16e56404ca291f06fc4ec"},
+        {"rel":"data/leathershoes.spa","size":139376,"blake3":"9d6fa3b75a2e3f031b714d6481426cd7937c681564c6a57b51025ed3582180b6"},
+        {"rel":"data/metal.bmp","size":196664,"blake3":"f1f02f2a561331a0174b3692ebf694dac2977ead6d6270ddc4a4907a437bc3ea"},
+        {"rel":"data/miku_sw.tga","size":211312,"blake3":"cff28ceba4aec7b029f5792fc9a248c47b75c7e3dad44e24f018bb004ffdc80f"},
+        {"rel":"data/skin_arms.png","size":1038954,"blake3":"c1c56077a0f4f30402ac8a6bafaf8280f098ceae9008ed58168e056eb4ad2443"},
+        {"rel":"data/skin_legs.png","size":144880,"blake3":"eb52ab498d3230b6f2c3a5769b1d4828813c80eed869ac35d926a7f2c6e23298"},
+        {"rel":"data/socks.png","size":315928,"blake3":"98e54a38f387175c3566e0b6593ac748857a7b31c19c72a1cde3c7e8eece65b5"},
+        {"rel":"data/st2.bmp","size":17462,"blake3":"9e09805cd63b7745c9c019cf6c7d6a6c950d07c5887e61f0ef990aa2226efd12"},
+        {"rel":"data/toon_defo.bmp","size":822,"blake3":"b8531f0637093640b9124ec2d2d23993b478cd635be6abb3ed47d159660580c7"},
+        {"rel":"data/toon_hair_Op.bmp","size":822,"blake3":"4eb2adfa18a1b715cc938996ab6e1958d293249a1ab53c88eeb29f84ce4ad9db"},
+        {"rel":"readme/Tda・readme.txt","size":5407,"blake3":"f32be0d808cb36b187dc0d3d654c5e49dd143d998ab76f106402b3f8cc86b2df"},
+        {"rel":"readme/Tda様README改訂版.txt","size":7012,"blake3":"913c4aff6f58ba3481f204cb683837bfc874c15ecea3d52f73acf4fa70cdc8f9"},
+        {"rel":"readme/aga_readme.txt","size":3486,"blake3":"6a78a3e639101a4145d35831f8c07be324360b81efda1653c953a75a073964ff"},
+        {"rel":"readme/iRon0129.txt","size":1085,"blake3":"9f026a5e56fca06689f3f89db6df2982b6de1c6d743220652bcbfb0822f7fa98"},
+        {"rel":"readme/saku.txt","size":1291,"blake3":"83a0813dd39033442e9eedddd939cc91ea88ff1ac7bad1d084230011adcd44ea"},
+        {"rel":"readme/モデル説明やチラ裏ハク・ワンピ1.01.txt","size":15713,"blake3":"de0636e572e29dbf23c64dfe2e2c764f054b911b59d92e8ac9d43839b83e9ef1"},
+        {"rel":"预览.jpg","size":33154,"blake3":"4b1f546f02fbaf52940775550135e40e39ea50480f1078a9aa0b9460feb72ef8"}
+      ],
+      "model_headers": [
+        {
+          "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+          "format": "PMX",
+          "name": "Tda Maid Haku",
+          "name_en": "Tda Maid Haku"
+        }
+      ],
+      "readme_paths": ["readme/Tda・readme.txt","readme/Tda様README改訂版.txt","readme/aga_readme.txt","readme/iRon0129.txt","readme/saku.txt","readme/モデル説明やチラ裏ハク・ワンピ1.01.txt"],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/Tda Maid Haku Ver.1.0 by iRon0129",
+        "batch": "_design/migration_runs/first/batches/final-model-0067/batch.json",
+        "operation_index": 2
+      },
+      "metadata_review": {
+        "key_author": "iRon0129",
+        "key_name": "Tda Maid Haku Ver.1.0 by iRon0129",
+        "license": {
+          "modify": true,
+          "readme": "readme/Tda様README改訂版.txt"
+        },
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": ["license.modify"],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "Tda Maid Haku Ver.1.0 by iRon0129.pmx",
+        "format": "PMX",
+        "version": 2.0,
+        "name": "Tda Maid Haku",
+        "name_en": "Tda Maid Haku",
+        "vertices": 45872,
+        "bones": 228,
+        "morphs": 61,
+        "blake3": "304fc4af8093066183cc56a02c96826a68032f116363183a57002d2f46221ae2",
+        "texture_slots": 18,
+        "resolved_texture_slots": 18,
+        "exact_case_texture_slots": 17
+      }
+    },
+    "01M81T6SXJV26P7ZJZSH1ZDE0K": {
+      "id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+      "rel_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "_Unknown",
+          "name": "TDA追加单马尾"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Tda式アペミクポニテ.pmx",
+            "label": "Tda式アペミクポニテ",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmx2.0",
+          "vertices": 22852
+        },
+        "license": {
+          "readme": "tda條README.txt"
+        }
+      },
+      "manifest_sha256": "182e2ef449edf2669310d5db155a96179eeee1baf850055e311c92c1f66adae9",
+      "metadata_to_preserve": ["license.readme"],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "3be10fc6c2b7e89b6835abfc4ff06032624ccae4029768541cedf95da2387029",
+      "file_count": 24,
+      "distinct_hashes": 24,
+      "total_bytes": 33371047,
+      "payload": [
+        {"rel":"Tda式アペミクポニテ.pmx","size":2991252,"blake3":"ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e"},
+        {"rel":"sph/G.spa","size":786488,"blake3":"49577d0b1419f52361f1ddcf6e1f0a9a9f2bc7e05a01884f826d7467cba864c3"},
+        {"rel":"sph/body00_s.bmp","size":196662,"blake3":"0137dee7ee2c0499b1ecec863a761073f70cda823ca2c325a2ffbf00b14f2eaa"},
+        {"rel":"sph/body01_s.bmp","size":196662,"blake3":"9e4ea8413c2138caba89acc5a1882ccc4d05998dd11866f20b522ac44d02ca13"},
+        {"rel":"sph/hair_s.bmp","size":196662,"blake3":"9dd1573f3406baf6cc251c22e5a4da653fa61a3d39bbb9b0040da6881b17fb3e"},
+        {"rel":"sph/metal.sph","size":196664,"blake3":"f1f02f2a561331a0174b3692ebf694dac2977ead6d6270ddc4a4907a437bc3ea"},
+        {"rel":"sph/metal2.sph","size":196662,"blake3":"478af1bc3d0ccf6d7ac54043c73fd4db83299f27ed8361b62c5ab87a6c1fdcd4"},
+        {"rel":"sph/o.spa","size":196664,"blake3":"075a01749532cf7141659d8250495b2688d055cd320876335503422fdfb8a8d1"},
+        {"rel":"sph/skin_s.bmp","size":196662,"blake3":"a28e5a51df498ad296549b4c9a9ff6e8c822e238f729935f743cf2e4a57c978c"},
+        {"rel":"tda條README.txt","size":5437,"blake3":"34037377a59969fd694e16819f3e8da299ff9ba78b1a14772477b3576949e143"},
+        {"rel":"tex/HS1.png","size":1050873,"blake3":"f314fd225ad10b8c2d4ff8496ea8a962f31d147cc733cd8d2d511f57ae978602"},
+        {"rel":"tex/body00_MikuAp.tga","size":12582956,"blake3":"9fd122e63cd1fcf24e6f2655798b97f033df550108a22dea3d26269ce9fad380"},
+        {"rel":"tex/body01_MikuAp.tga","size":3145772,"blake3":"3007867efaa5e9ca0c00aa9b6729b8482dd6f4f0c0b9185ce4088117eab5cb4f"},
+        {"rel":"tex/body02_MikuAp.tga","size":1048620,"blake3":"31399e0a07d85ab3a7d995643fc0a8c5a48db7029d9b6310fd7723f5993ece35"},
+        {"rel":"tex/face.tga","size":2810612,"blake3":"f19e6a16fb535774c0a5ad0f26e08cc0fb814a8c3f7121b5b020f7ef582974d3"},
+        {"rel":"tex/face2+1.png","size":824893,"blake3":"e87ac45c7983097131cb6c839e8066e3488bab283b7501593ac9b31a9c86791c"},
+        {"rel":"tex/face3+1.png","size":862810,"blake3":"045a0f461d6820497e0df6720104dc76ad22e6d91c53a1dc631143becace0dca"},
+        {"rel":"tex/face_MikuAp.tga","size":4194348,"blake3":"714ef0fa97284c483d35a9fe53e132a824817f7528a3a48062fece5451ee968a"},
+        {"rel":"tex/hair_MikuAp2.png","size":637523,"blake3":"3e77af6847fe68d96a99e30ba9092b6bf47a9b315080627283a4663523086689"},
+        {"rel":"tex/wing_MikuAp.tga","size":1048620,"blake3":"83f8806bab7546c4231f950a029aac384f875cbc11d4a94115f0c63a4254e17e"},
+        {"rel":"toon_defo.bmp","size":822,"blake3":"b8531f0637093640b9124ec2d2d23993b478cd635be6abb3ed47d159660580c7"},
+        {"rel":"toon_hair.bmp","size":822,"blake3":"4eb2adfa18a1b715cc938996ab6e1958d293249a1ab53c88eeb29f84ce4ad9db"},
+        {"rel":"toon_skin.bmp","size":824,"blake3":"9e927267999f608e07a00c66414cce8f2b42636a19e561421ea57c276bad1234"},
+        {"rel":"嶳杮README.txt","size":1737,"blake3":"5ee41e4fe4b4e785df02f2d26bd9489c63ffbc8b2ba021e0159acb4044f3ba56"}
+      ],
+      "model_headers": [
+        {
+          "file": "Tda式アペミクポニテ.pmx",
+          "format": "PMX",
+          "name": "Tda式アペミクポニテ",
+          "name_en": "MIKU Append"
+        }
+      ],
+      "readme_paths": ["tda條README.txt","嶳杮README.txt"],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/TDA追加单马尾",
+        "batch": "_design/migration_runs/first/batches/final-model-0068/batch.json",
+        "operation_index": 50
+      },
+      "metadata_review": {
+        "key_author": "_Unknown",
+        "key_name": "TDA追加单马尾",
+        "license": {
+          "readme": "tda條README.txt"
+        },
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": []
+      },
+      "model": {
+        "file": "Tda式アペミクポニテ.pmx",
+        "format": "PMX",
+        "version": 2.0,
+        "name": "Tda式アペミクポニテ",
+        "name_en": "MIKU Append",
+        "vertices": 22852,
+        "bones": 186,
+        "morphs": 44,
+        "blake3": "ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e",
+        "texture_slots": 18,
+        "resolved_texture_slots": 18,
+        "exact_case_texture_slots": 18
+      }
+    },
+    "01M822G2TSGT15K5SDZ7BEYGD0": {
+      "id": "01M822G2TSGT15K5SDZ7BEYGD0",
+      "rel_dir": "Library/Models/Characters/_Unknown/TDA追加单马尾 (初音模型)",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M822G2TSGT15K5SDZ7BEYGD0",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "_Unknown",
+          "name": "TDA追加单马尾 (初音模型)"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Tda式アペミクポニテ.pmx",
+            "label": "Tda式アペミクポニテ",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmx2.0",
+          "vertices": 22852
+        },
+        "license": {
+          "readme": "tda様README.txt"
+        },
+        "preview": ["预览.jpg"]
+      },
+      "manifest_sha256": "06aa9e5889ad49dc121deb22c7a8d9599f6c9cdbdbe60e179251ee873a8a7b8c",
+      "metadata_to_preserve": ["license.readme"],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "8cdc1e3f43905544da3688e0228408a313ba7c3fda1f6587c58251e715621865",
+      "file_count": 25,
+      "distinct_hashes": 25,
+      "total_bytes": 33395497,
+      "payload": [
+        {"rel":"Tda式アペミクポニテ.pmx","size":2991252,"blake3":"ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e"},
+        {"rel":"sph/G.spa","size":786488,"blake3":"49577d0b1419f52361f1ddcf6e1f0a9a9f2bc7e05a01884f826d7467cba864c3"},
+        {"rel":"sph/body00_s.bmp","size":196662,"blake3":"0137dee7ee2c0499b1ecec863a761073f70cda823ca2c325a2ffbf00b14f2eaa"},
+        {"rel":"sph/body01_s.bmp","size":196662,"blake3":"9e4ea8413c2138caba89acc5a1882ccc4d05998dd11866f20b522ac44d02ca13"},
+        {"rel":"sph/hair_s.bmp","size":196662,"blake3":"9dd1573f3406baf6cc251c22e5a4da653fa61a3d39bbb9b0040da6881b17fb3e"},
+        {"rel":"sph/metal.sph","size":196664,"blake3":"f1f02f2a561331a0174b3692ebf694dac2977ead6d6270ddc4a4907a437bc3ea"},
+        {"rel":"sph/metal2.sph","size":196662,"blake3":"478af1bc3d0ccf6d7ac54043c73fd4db83299f27ed8361b62c5ab87a6c1fdcd4"},
+        {"rel":"sph/o.spa","size":196664,"blake3":"075a01749532cf7141659d8250495b2688d055cd320876335503422fdfb8a8d1"},
+        {"rel":"sph/skin_s.bmp","size":196662,"blake3":"a28e5a51df498ad296549b4c9a9ff6e8c822e238f729935f743cf2e4a57c978c"},
+        {"rel":"tda様README.txt","size":5437,"blake3":"34037377a59969fd694e16819f3e8da299ff9ba78b1a14772477b3576949e143"},
+        {"rel":"tex/HS1.png","size":1050873,"blake3":"f314fd225ad10b8c2d4ff8496ea8a962f31d147cc733cd8d2d511f57ae978602"},
+        {"rel":"tex/body00_MikuAp.tga","size":12582956,"blake3":"9fd122e63cd1fcf24e6f2655798b97f033df550108a22dea3d26269ce9fad380"},
+        {"rel":"tex/body01_MikuAp.tga","size":3145772,"blake3":"3007867efaa5e9ca0c00aa9b6729b8482dd6f4f0c0b9185ce4088117eab5cb4f"},
+        {"rel":"tex/body02_MikuAp.tga","size":1048620,"blake3":"31399e0a07d85ab3a7d995643fc0a8c5a48db7029d9b6310fd7723f5993ece35"},
+        {"rel":"tex/face.tga","size":2810612,"blake3":"f19e6a16fb535774c0a5ad0f26e08cc0fb814a8c3f7121b5b020f7ef582974d3"},
+        {"rel":"tex/face2+1.png","size":824893,"blake3":"e87ac45c7983097131cb6c839e8066e3488bab283b7501593ac9b31a9c86791c"},
+        {"rel":"tex/face3+1.png","size":862810,"blake3":"045a0f461d6820497e0df6720104dc76ad22e6d91c53a1dc631143becace0dca"},
+        {"rel":"tex/face_MikuAp.tga","size":4194348,"blake3":"714ef0fa97284c483d35a9fe53e132a824817f7528a3a48062fece5451ee968a"},
+        {"rel":"tex/hair_MikuAp2.png","size":637523,"blake3":"3e77af6847fe68d96a99e30ba9092b6bf47a9b315080627283a4663523086689"},
+        {"rel":"tex/wing_MikuAp.tga","size":1048620,"blake3":"83f8806bab7546c4231f950a029aac384f875cbc11d4a94115f0c63a4254e17e"},
+        {"rel":"toon_defo.bmp","size":822,"blake3":"b8531f0637093640b9124ec2d2d23993b478cd635be6abb3ed47d159660580c7"},
+        {"rel":"toon_hair.bmp","size":822,"blake3":"4eb2adfa18a1b715cc938996ab6e1958d293249a1ab53c88eeb29f84ce4ad9db"},
+        {"rel":"toon_skin.bmp","size":824,"blake3":"9e927267999f608e07a00c66414cce8f2b42636a19e561421ea57c276bad1234"},
+        {"rel":"山本README.txt","size":1737,"blake3":"5ee41e4fe4b4e785df02f2d26bd9489c63ffbc8b2ba021e0159acb4044f3ba56"},
+        {"rel":"预览.jpg","size":24450,"blake3":"c514eb260b296d4ebb5f8d8e6e35659d29910c753c070506372a7c42711396d1"}
+      ],
+      "model_headers": [
+        {
+          "file": "Tda式アペミクポニテ.pmx",
+          "format": "PMX",
+          "name": "Tda式アペミクポニテ",
+          "name_en": "MIKU Append"
+        }
+      ],
+      "readme_paths": ["tda様README.txt","山本README.txt"],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/初音模型/TDA追加单马尾",
+        "batch": "_design/migration_runs/first/batches/review3-model-0327/batch.json",
+        "operation_index": 52
+      },
+      "metadata_review": {
+        "key_author": "_Unknown",
+        "key_name": "TDA追加单马尾 (初音模型)",
+        "license": {
+          "readme": "tda様README.txt"
+        },
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "Tda式アペミクポニテ.pmx",
+        "format": "PMX",
+        "version": 2.0,
+        "name": "Tda式アペミクポニテ",
+        "name_en": "MIKU Append",
+        "vertices": 22852,
+        "bones": 186,
+        "morphs": 44,
+        "blake3": "ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e",
+        "texture_slots": 18,
+        "resolved_texture_slots": 18,
+        "exact_case_texture_slots": 18
+      }
+    },
+    "01M81T6SVS7M16CTTWTSB70SH3": {
+      "id": "01M81T6SVS7M16CTTWTSB70SH3",
+      "rel_dir": "Library/Models/Characters/_Unknown/Tda式アペミクポニテ",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6SVS7M16CTTWTSB70SH3",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "_Unknown",
+          "name": "Tda式アペミクポニテ"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Tda式アペミクポニテ.pmx",
+            "label": "Tda式アペミクポニテ",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmx2.0",
+          "vertices": 22852
+        },
+        "license": {
+          "readme": "tda様README.txt"
+        }
+      },
+      "manifest_sha256": "b60f6611647153904f6c784965a6c49347c7af85041a69fea5b124ca2c3d3c91",
+      "metadata_to_preserve": ["license.readme"],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "d80af05ac9ef7b25803e63e580b574867241b228a159ef4a12092dcfa479c147",
+      "file_count": 25,
+      "distinct_hashes": 25,
+      "total_bytes": 33385895,
+      "payload": [
+        {"rel":"Tda式アペミクポニテ.pmx","size":2991252,"blake3":"ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e"},
+        {"rel":"sph/G.spa","size":786488,"blake3":"49577d0b1419f52361f1ddcf6e1f0a9a9f2bc7e05a01884f826d7467cba864c3"},
+        {"rel":"sph/Thumbs.db","size":14848,"blake3":"e206f8d4b846915e413d5e4a95e9ea783e6f293b42ee483ecd0422af21cad4d6"},
+        {"rel":"sph/body00_s.bmp","size":196662,"blake3":"0137dee7ee2c0499b1ecec863a761073f70cda823ca2c325a2ffbf00b14f2eaa"},
+        {"rel":"sph/body01_s.bmp","size":196662,"blake3":"9e4ea8413c2138caba89acc5a1882ccc4d05998dd11866f20b522ac44d02ca13"},
+        {"rel":"sph/hair_s.bmp","size":196662,"blake3":"9dd1573f3406baf6cc251c22e5a4da653fa61a3d39bbb9b0040da6881b17fb3e"},
+        {"rel":"sph/metal.sph","size":196664,"blake3":"f1f02f2a561331a0174b3692ebf694dac2977ead6d6270ddc4a4907a437bc3ea"},
+        {"rel":"sph/metal2.sph","size":196662,"blake3":"478af1bc3d0ccf6d7ac54043c73fd4db83299f27ed8361b62c5ab87a6c1fdcd4"},
+        {"rel":"sph/o.spa","size":196664,"blake3":"075a01749532cf7141659d8250495b2688d055cd320876335503422fdfb8a8d1"},
+        {"rel":"sph/skin_s.bmp","size":196662,"blake3":"a28e5a51df498ad296549b4c9a9ff6e8c822e238f729935f743cf2e4a57c978c"},
+        {"rel":"tda様README.txt","size":5437,"blake3":"34037377a59969fd694e16819f3e8da299ff9ba78b1a14772477b3576949e143"},
+        {"rel":"tex/HS1.png","size":1050873,"blake3":"f314fd225ad10b8c2d4ff8496ea8a962f31d147cc733cd8d2d511f57ae978602"},
+        {"rel":"tex/body00_MikuAp.tga","size":12582956,"blake3":"9fd122e63cd1fcf24e6f2655798b97f033df550108a22dea3d26269ce9fad380"},
+        {"rel":"tex/body01_MikuAp.tga","size":3145772,"blake3":"3007867efaa5e9ca0c00aa9b6729b8482dd6f4f0c0b9185ce4088117eab5cb4f"},
+        {"rel":"tex/body02_MikuAp.tga","size":1048620,"blake3":"31399e0a07d85ab3a7d995643fc0a8c5a48db7029d9b6310fd7723f5993ece35"},
+        {"rel":"tex/face.tga","size":2810612,"blake3":"f19e6a16fb535774c0a5ad0f26e08cc0fb814a8c3f7121b5b020f7ef582974d3"},
+        {"rel":"tex/face2+1.png","size":824893,"blake3":"e87ac45c7983097131cb6c839e8066e3488bab283b7501593ac9b31a9c86791c"},
+        {"rel":"tex/face3+1.png","size":862810,"blake3":"045a0f461d6820497e0df6720104dc76ad22e6d91c53a1dc631143becace0dca"},
+        {"rel":"tex/face_MikuAp.tga","size":4194348,"blake3":"714ef0fa97284c483d35a9fe53e132a824817f7528a3a48062fece5451ee968a"},
+        {"rel":"tex/hair_MikuAp2.png","size":637523,"blake3":"3e77af6847fe68d96a99e30ba9092b6bf47a9b315080627283a4663523086689"},
+        {"rel":"tex/wing_MikuAp.tga","size":1048620,"blake3":"83f8806bab7546c4231f950a029aac384f875cbc11d4a94115f0c63a4254e17e"},
+        {"rel":"toon_defo.bmp","size":822,"blake3":"b8531f0637093640b9124ec2d2d23993b478cd635be6abb3ed47d159660580c7"},
+        {"rel":"toon_hair.bmp","size":822,"blake3":"4eb2adfa18a1b715cc938996ab6e1958d293249a1ab53c88eeb29f84ce4ad9db"},
+        {"rel":"toon_skin.bmp","size":824,"blake3":"9e927267999f608e07a00c66414cce8f2b42636a19e561421ea57c276bad1234"},
+        {"rel":"山本README.txt","size":1737,"blake3":"5ee41e4fe4b4e785df02f2d26bd9489c63ffbc8b2ba021e0159acb4044f3ba56"}
+      ],
+      "model_headers": [
+        {
+          "file": "Tda式アペミクポニテ.pmx",
+          "format": "PMX",
+          "name": "Tda式アペミクポニテ",
+          "name_en": "MIKU Append"
+        }
+      ],
+      "readme_paths": ["tda様README.txt","山本README.txt"],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/Tda式アペミクポニテ",
+        "batch": "_design/migration_runs/first/batches/final-model-0068/batch.json",
+        "operation_index": 30
+      },
+      "metadata_review": {
+        "key_author": "_Unknown",
+        "key_name": "Tda式アペミクポニテ",
+        "license": {
+          "readme": "tda様README.txt"
+        },
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "Tda式アペミクポニテ.pmx",
+        "format": "PMX",
+        "version": 2.0,
+        "name": "Tda式アペミクポニテ",
+        "name_en": "MIKU Append",
+        "vertices": 22852,
+        "bones": 186,
+        "morphs": 44,
+        "blake3": "ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e",
+        "texture_slots": 18,
+        "resolved_texture_slots": 18,
+        "exact_case_texture_slots": 18
+      }
+    },
+    "01M81T6PWJ69WRX11C7BR7Z190": {
+      "id": "01M81T6PWJ69WRX11C7BR7Z190",
+      "rel_dir": "Library/Models/Characters/_Unknown/miku，单马尾",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6PWJ69WRX11C7BR7Z190",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "_Unknown",
+          "name": "miku，单马尾"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Tda式アペミクポニテ.pmx",
+            "label": "Tda式アペミクポニテ",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmx2.0",
+          "vertices": 22852
+        },
+        "license": {
+          "readme": "tda條README.txt"
+        }
+      },
+      "manifest_sha256": "5bcf0acab3338da0dfba6bf9c20a0c6ccff35c94fb1840e218cbb1825f75f5a2",
+      "metadata_to_preserve": ["license.readme"],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "742eeb8ceab5448aea823d65a271780a5fd7b6c0932a378f11cbdc4fbf61acb0",
+      "file_count": 25,
+      "distinct_hashes": 25,
+      "total_bytes": 33406146,
+      "payload": [
+        {"rel":"Tda式アペミクポニテ.pmx","size":2991252,"blake3":"ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e"},
+        {"rel":"miku，单马尾.jpg","size":35099,"blake3":"f4d3b1dbecf63bc3f15b6346f60e82debd54c1731afab3ee579251a2763b853f"},
+        {"rel":"sph/G.spa","size":786488,"blake3":"49577d0b1419f52361f1ddcf6e1f0a9a9f2bc7e05a01884f826d7467cba864c3"},
+        {"rel":"sph/body00_s.bmp","size":196662,"blake3":"0137dee7ee2c0499b1ecec863a761073f70cda823ca2c325a2ffbf00b14f2eaa"},
+        {"rel":"sph/body01_s.bmp","size":196662,"blake3":"9e4ea8413c2138caba89acc5a1882ccc4d05998dd11866f20b522ac44d02ca13"},
+        {"rel":"sph/hair_s.bmp","size":196662,"blake3":"9dd1573f3406baf6cc251c22e5a4da653fa61a3d39bbb9b0040da6881b17fb3e"},
+        {"rel":"sph/metal.sph","size":196664,"blake3":"f1f02f2a561331a0174b3692ebf694dac2977ead6d6270ddc4a4907a437bc3ea"},
+        {"rel":"sph/metal2.sph","size":196662,"blake3":"478af1bc3d0ccf6d7ac54043c73fd4db83299f27ed8361b62c5ab87a6c1fdcd4"},
+        {"rel":"sph/o.spa","size":196664,"blake3":"075a01749532cf7141659d8250495b2688d055cd320876335503422fdfb8a8d1"},
+        {"rel":"sph/skin_s.bmp","size":196662,"blake3":"a28e5a51df498ad296549b4c9a9ff6e8c822e238f729935f743cf2e4a57c978c"},
+        {"rel":"tda條README.txt","size":5437,"blake3":"34037377a59969fd694e16819f3e8da299ff9ba78b1a14772477b3576949e143"},
+        {"rel":"tex/HS1.png","size":1050873,"blake3":"f314fd225ad10b8c2d4ff8496ea8a962f31d147cc733cd8d2d511f57ae978602"},
+        {"rel":"tex/body00_MikuAp.tga","size":12582956,"blake3":"9fd122e63cd1fcf24e6f2655798b97f033df550108a22dea3d26269ce9fad380"},
+        {"rel":"tex/body01_MikuAp.tga","size":3145772,"blake3":"3007867efaa5e9ca0c00aa9b6729b8482dd6f4f0c0b9185ce4088117eab5cb4f"},
+        {"rel":"tex/body02_MikuAp.tga","size":1048620,"blake3":"31399e0a07d85ab3a7d995643fc0a8c5a48db7029d9b6310fd7723f5993ece35"},
+        {"rel":"tex/face.tga","size":2810612,"blake3":"f19e6a16fb535774c0a5ad0f26e08cc0fb814a8c3f7121b5b020f7ef582974d3"},
+        {"rel":"tex/face2+1.png","size":824893,"blake3":"e87ac45c7983097131cb6c839e8066e3488bab283b7501593ac9b31a9c86791c"},
+        {"rel":"tex/face3+1.png","size":862810,"blake3":"045a0f461d6820497e0df6720104dc76ad22e6d91c53a1dc631143becace0dca"},
+        {"rel":"tex/face_MikuAp.tga","size":4194348,"blake3":"714ef0fa97284c483d35a9fe53e132a824817f7528a3a48062fece5451ee968a"},
+        {"rel":"tex/hair_MikuAp2.png","size":637523,"blake3":"3e77af6847fe68d96a99e30ba9092b6bf47a9b315080627283a4663523086689"},
+        {"rel":"tex/wing_MikuAp.tga","size":1048620,"blake3":"83f8806bab7546c4231f950a029aac384f875cbc11d4a94115f0c63a4254e17e"},
+        {"rel":"toon_defo.bmp","size":822,"blake3":"b8531f0637093640b9124ec2d2d23993b478cd635be6abb3ed47d159660580c7"},
+        {"rel":"toon_hair.bmp","size":822,"blake3":"4eb2adfa18a1b715cc938996ab6e1958d293249a1ab53c88eeb29f84ce4ad9db"},
+        {"rel":"toon_skin.bmp","size":824,"blake3":"9e927267999f608e07a00c66414cce8f2b42636a19e561421ea57c276bad1234"},
+        {"rel":"嶳杮README.txt","size":1737,"blake3":"5ee41e4fe4b4e785df02f2d26bd9489c63ffbc8b2ba021e0159acb4044f3ba56"}
+      ],
+      "model_headers": [
+        {
+          "file": "Tda式アペミクポニテ.pmx",
+          "format": "PMX",
+          "name": "Tda式アペミクポニテ",
+          "name_en": "MIKU Append"
+        }
+      ],
+      "readme_paths": ["tda條README.txt","嶳杮README.txt"],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/miku，单马尾",
+        "batch": "_design/migration_runs/first/batches/final-model-0063/batch.json",
+        "operation_index": 30
+      },
+      "metadata_review": {
+        "key_author": "_Unknown",
+        "key_name": "miku，单马尾",
+        "license": {
+          "readme": "tda條README.txt"
+        },
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "Tda式アペミクポニテ.pmx",
+        "format": "PMX",
+        "version": 2.0,
+        "name": "Tda式アペミクポニテ",
+        "name_en": "MIKU Append",
+        "vertices": 22852,
+        "bones": 186,
+        "morphs": 44,
+        "blake3": "ad64a5b5aca46c717ee4cbcc94c43e7e62020e9aa6ce67bebe63c83e0feba26e",
+        "texture_slots": 18,
+        "resolved_texture_slots": 18,
+        "exact_case_texture_slots": 18
+      }
+    },
+    "01M81T6QC2SS8H1N48DYBXR7NH": {
+      "id": "01M81T6QC2SS8H1N48DYBXR7NH",
+      "rel_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Momo",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6QC2SS8H1N48DYBXR7NH",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "Nendoroid Momo"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Nnndoro_Momo.pmd",
+            "label": "Nnndoro_Momo",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmd",
+          "vertices": 12879
+        }
+      },
+      "manifest_sha256": "2fa631c802e67dfb75d5dde7581bb00a8190e1152398c4aa014bf5f1b2c92dda",
+      "metadata_to_preserve": [],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "4e201d5950d52b250a8e55e3aa3ce3cac2df2ac3bb2387e3f2b6d8c1add95d6d",
+      "file_count": 16,
+      "distinct_hashes": 16,
+      "total_bytes": 5955625,
+      "payload": [
+        {"rel":"Body_tex.tga","size":2560044,"blake3":"46a3ea6836b035728cd281bd535d09b58d37a88386bbf6abac65450641554faa"},
+        {"rel":"HAIR.TGA","size":640044,"blake3":"6a3a454e5418e5802ed67a28903ae15e8247d3cbb87d1b7038300e5f220debb0"},
+        {"rel":"Headset_tex.tga","size":640044,"blake3":"61a9fdcfd9192dc10d679a54314f88df0e264a307f0df4337e2a14c40ea73626"},
+        {"rel":"L_eyeonly.tga","size":107643,"blake3":"e027f4c75b3392b67aadead423c61baec50dcee674ab17e71e9d5c12abec7b76"},
+        {"rel":"Momoface_tex.tga","size":640044,"blake3":"a050a9d08672f1855543bd3541da7f24f71551c80b3c1d25649d41681095a3d3"},
+        {"rel":"Nnndoro_Momo.pmd","size":920593,"blake3":"e0690c4ab40c6e59cbf582c34fa69b540edd69d786c2f111bb4bc16b41321679"},
+        {"rel":"R_eyeonly.tga","size":108455,"blake3":"07ca1bd44867070d8943335fada66c9c5d853d94133c0360df5b5961a97cf0c1"},
+        {"rel":"TOON21.BMP","size":30056,"blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3"},
+        {"rel":"TOON22.BMP","size":30056,"blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2"},
+        {"rel":"TOON23.BMP","size":30056,"blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1"},
+        {"rel":"TOON31.BMP","size":30056,"blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9"},
+        {"rel":"TOON32.BMP","size":30056,"blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b"},
+        {"rel":"TOON33.BMP","size":30056,"blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2"},
+        {"rel":"TOON42.BMP","size":30056,"blake3":"2e3de53cc9e40969d297786cca18c3bc029b63b0e0729274fc49bf303468ddf9"},
+        {"rel":"eye_White.tga","size":25493,"blake3":"9d937534224dfb71c8016ae909d5241d505b85cffd3ee95d68c0a439d5dafe8d"},
+        {"rel":"momoeye_L.tga","size":102873,"blake3":"7a48495e082b3b87c67eea86c94ed2168a3034815fdf50bbcec7c8851ace97c6"}
+      ],
+      "model_headers": [
+        {
+          "file": "Nnndoro_Momo.pmd",
+          "format": "PMD",
+          "name": "ねんモモ",
+          "name_en": "Nendoro Momo"
+        }
+      ],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/Nendoroid Momo",
+        "batch": "_design/migration_runs/first/batches/final-model-0064/batch.json",
+        "operation_index": 10
+      },
+      "metadata_review": {
+        "key_author": "エナメル（ハッチ）さん",
+        "key_name": "Nendoroid Momo",
+        "license": null,
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": []
+      },
+      "model": {
+        "file": "Nnndoro_Momo.pmd",
+        "format": "PMD",
+        "version": 1.0,
+        "name": "ねんモモ",
+        "name_en": "Nendoro Momo",
+        "vertices": 12879,
+        "bones": 101,
+        "morphs": 25,
+        "blake3": "e0690c4ab40c6e59cbf582c34fa69b540edd69d786c2f111bb4bc16b41321679",
+        "texture_slots": 7,
+        "resolved_texture_slots": 7,
+        "exact_case_texture_slots": 6
+      }
+    },
+    "01M81T6QCAH03H0BXQ5270W0B9": {
+      "id": "01M81T6QCAH03H0BXQ5270W0B9",
+      "rel_dir": "Library/Models/Characters/エナメル（ハッチ）さん/nendoroid_Momo",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6QCAH03H0BXQ5270W0B9",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "nendoroid_Momo"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Nnndoro_Momo.pmd",
+            "label": "Nnndoro_Momo",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmd",
+          "vertices": 12879
+        },
+        "preview": ["预览.jpg"]
+      },
+      "manifest_sha256": "761e07515ec965ddff44b43c1e5020bb2ed0501674665f7549440f01b42a6909",
+      "metadata_to_preserve": [],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "8f3f5e8e58d0e4eb46923102996b4583cbd20b10253a27eda814d3859c1afff4",
+      "file_count": 17,
+      "distinct_hashes": 17,
+      "total_bytes": 5982389,
+      "payload": [
+        {"rel":"Body_tex.tga","size":2560044,"blake3":"46a3ea6836b035728cd281bd535d09b58d37a88386bbf6abac65450641554faa"},
+        {"rel":"Headset_tex.tga","size":640044,"blake3":"61a9fdcfd9192dc10d679a54314f88df0e264a307f0df4337e2a14c40ea73626"},
+        {"rel":"L_eyeonly.tga","size":107643,"blake3":"e027f4c75b3392b67aadead423c61baec50dcee674ab17e71e9d5c12abec7b76"},
+        {"rel":"Momoface_tex.tga","size":640044,"blake3":"a050a9d08672f1855543bd3541da7f24f71551c80b3c1d25649d41681095a3d3"},
+        {"rel":"Nnndoro_Momo.pmd","size":920593,"blake3":"e0690c4ab40c6e59cbf582c34fa69b540edd69d786c2f111bb4bc16b41321679"},
+        {"rel":"R_eyeonly.tga","size":108455,"blake3":"07ca1bd44867070d8943335fada66c9c5d853d94133c0360df5b5961a97cf0c1"},
+        {"rel":"eye_White.tga","size":25493,"blake3":"9d937534224dfb71c8016ae909d5241d505b85cffd3ee95d68c0a439d5dafe8d"},
+        {"rel":"hair.tga","size":640044,"blake3":"6a3a454e5418e5802ed67a28903ae15e8247d3cbb87d1b7038300e5f220debb0"},
+        {"rel":"momoeye_L.tga","size":102873,"blake3":"7a48495e082b3b87c67eea86c94ed2168a3034815fdf50bbcec7c8851ace97c6"},
+        {"rel":"toon21.bmp","size":30056,"blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3"},
+        {"rel":"toon22.bmp","size":30056,"blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2"},
+        {"rel":"toon23.bmp","size":30056,"blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1"},
+        {"rel":"toon31.bmp","size":30056,"blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9"},
+        {"rel":"toon32.bmp","size":30056,"blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b"},
+        {"rel":"toon33.bmp","size":30056,"blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2"},
+        {"rel":"toon42.bmp","size":30056,"blake3":"2e3de53cc9e40969d297786cca18c3bc029b63b0e0729274fc49bf303468ddf9"},
+        {"rel":"预览.jpg","size":26764,"blake3":"9c1c9cc4ba86441a1e514fdc0af6a9e9fc528e1c92dd3291339c044afd4fc741"}
+      ],
+      "model_headers": [
+        {
+          "file": "Nnndoro_Momo.pmd",
+          "format": "PMD",
+          "name": "ねんモモ",
+          "name_en": "Nendoro Momo"
+        }
+      ],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/nendoroid_Momo",
+        "batch": "_design/migration_runs/first/batches/final-model-0064/batch.json",
+        "operation_index": 16
+      },
+      "metadata_review": {
+        "key_author": "エナメル（ハッチ）さん",
+        "key_name": "nendoroid_Momo",
+        "license": null,
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "Nnndoro_Momo.pmd",
+        "format": "PMD",
+        "version": 1.0,
+        "name": "ねんモモ",
+        "name_en": "Nendoro Momo",
+        "vertices": 12879,
+        "bones": 101,
+        "morphs": 25,
+        "blake3": "e0690c4ab40c6e59cbf582c34fa69b540edd69d786c2f111bb4bc16b41321679",
+        "texture_slots": 7,
+        "resolved_texture_slots": 7,
+        "exact_case_texture_slots": 7
+      }
+    },
+    "01M822G26KW9WA35HSFNYNEKBE": {
+      "id": "01M822G26KW9WA35HSFNYNEKBE",
+      "rel_dir": "Library/Models/Characters/エナメル（ハッチ）さん/nendoroid_Momo (其它模型)",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M822G26KW9WA35HSFNYNEKBE",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "nendoroid_Momo (其它模型)"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Nnndoro_Momo.pmd",
+            "label": "Nnndoro_Momo",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmd",
+          "vertices": 12879
+        },
+        "preview": ["预览.jpg"]
+      },
+      "manifest_sha256": "f770207592933085984ffb2438dd7e52fc1e9f3c50229b15a5c8cc501ac2e526",
+      "metadata_to_preserve": [],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "11500022e4af82b940e222895e6b0eb0eff22bbab7712c59f032b7fa5b8efac9",
+      "file_count": 17,
+      "distinct_hashes": 17,
+      "total_bytes": 5974790,
+      "payload": [
+        {"rel":"Body_tex.tga","size":2560044,"blake3":"46a3ea6836b035728cd281bd535d09b58d37a88386bbf6abac65450641554faa"},
+        {"rel":"Headset_tex.tga","size":640044,"blake3":"61a9fdcfd9192dc10d679a54314f88df0e264a307f0df4337e2a14c40ea73626"},
+        {"rel":"L_eyeonly.tga","size":107643,"blake3":"e027f4c75b3392b67aadead423c61baec50dcee674ab17e71e9d5c12abec7b76"},
+        {"rel":"Momoface_tex.tga","size":640044,"blake3":"a050a9d08672f1855543bd3541da7f24f71551c80b3c1d25649d41681095a3d3"},
+        {"rel":"Nnndoro_Momo.pmd","size":920593,"blake3":"e0690c4ab40c6e59cbf582c34fa69b540edd69d786c2f111bb4bc16b41321679"},
+        {"rel":"R_eyeonly.tga","size":108455,"blake3":"07ca1bd44867070d8943335fada66c9c5d853d94133c0360df5b5961a97cf0c1"},
+        {"rel":"eye_White.tga","size":25493,"blake3":"9d937534224dfb71c8016ae909d5241d505b85cffd3ee95d68c0a439d5dafe8d"},
+        {"rel":"hair.tga","size":640044,"blake3":"6a3a454e5418e5802ed67a28903ae15e8247d3cbb87d1b7038300e5f220debb0"},
+        {"rel":"momoeye_L.tga","size":102873,"blake3":"7a48495e082b3b87c67eea86c94ed2168a3034815fdf50bbcec7c8851ace97c6"},
+        {"rel":"toon21.bmp","size":30056,"blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3"},
+        {"rel":"toon22.bmp","size":30056,"blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2"},
+        {"rel":"toon23.bmp","size":30056,"blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1"},
+        {"rel":"toon31.bmp","size":30056,"blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9"},
+        {"rel":"toon32.bmp","size":30056,"blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b"},
+        {"rel":"toon33.bmp","size":30056,"blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2"},
+        {"rel":"toon42.bmp","size":30056,"blake3":"2e3de53cc9e40969d297786cca18c3bc029b63b0e0729274fc49bf303468ddf9"},
+        {"rel":"预览.jpg","size":19165,"blake3":"ef1d6b11b1743e5d42f702eacbe42a93aea1cac754620227dd85a505fca3b31a"}
+      ],
+      "model_headers": [
+        {
+          "file": "Nnndoro_Momo.pmd",
+          "format": "PMD",
+          "name": "ねんモモ",
+          "name_en": "Nendoro Momo"
+        }
+      ],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/其它模型/nendoroid_Momo",
+        "batch": "_design/migration_runs/first/batches/review3-model-0326/batch.json",
+        "operation_index": 52
+      },
+      "metadata_review": {
+        "key_author": "エナメル（ハッチ）さん",
+        "key_name": "nendoroid_Momo (其它模型)",
+        "license": null,
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "Nnndoro_Momo.pmd",
+        "format": "PMD",
+        "version": 1.0,
+        "name": "ねんモモ",
+        "name_en": "Nendoro Momo",
+        "vertices": 12879,
+        "bones": 101,
+        "morphs": 25,
+        "blake3": "e0690c4ab40c6e59cbf582c34fa69b540edd69d786c2f111bb4bc16b41321679",
+        "texture_slots": 7,
+        "resolved_texture_slots": 7,
+        "exact_case_texture_slots": 7
+      }
+    },
+    "01M81T6QC7GXFW1ZCQK07W9Y6J": {
+      "id": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+      "rel_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "Nendoroid Teto Version 2"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "Nendoro_FT_Teto_3.pmd",
+            "label": "Nendoro_FT_Teto_3",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmd",
+          "vertices": 7385
+        }
+      },
+      "manifest_sha256": "46b644e33a8b3f3a713b7bdc55248301a2b6119f30452746f97a40f87ba260be",
+      "metadata_to_preserve": [],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "e0e937af7c6e165fd2bebb7cb0fab4d1a814931566f65fb7a07281a160bc2919",
+      "file_count": 14,
+      "distinct_hashes": 14,
+      "total_bytes": 3416078,
+      "payload": [
+        {"rel":"BODY.BMP","size":1080054,"blake3":"a4200ad231a859122de861cfecf9528203af2e375504dc9fc6f2bffdcff28d1b"},
+        {"rel":"Backhair.bmp","size":270054,"blake3":"17dbb1d931c1bbaa6ca5fb615a789311b914ab706cee50715ed6709e447de0b6"},
+        {"rel":"FACE.BMP","size":270054,"blake3":"f357c9ec9eb58f4eb981ad642545bf0b92547c061fb1f6fe9f3f8a955bd6d11a"},
+        {"rel":"Fronthair.bmp","size":270054,"blake3":"7db7c1f170f1f047cd2734fb7205562df29767cfce0946c885568861c437a648"},
+        {"rel":"Nendoro_FT_Teto_3.pmd","size":535364,"blake3":"1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7"},
+        {"rel":"TOON21.BMP","size":30056,"blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3"},
+        {"rel":"TOON22.BMP","size":30056,"blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2"},
+        {"rel":"TOON23.BMP","size":30056,"blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1"},
+        {"rel":"TOON31.BMP","size":30056,"blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9"},
+        {"rel":"TOON32.BMP","size":30056,"blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b"},
+        {"rel":"TOON33.BMP","size":30056,"blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2"},
+        {"rel":"eyeL.bmp","size":270054,"blake3":"5c75196c8ca99503c44f61a11c444b70bb38befca6b2afb2978be3d75d537152"},
+        {"rel":"eyeR.bmp","size":270054,"blake3":"7ee41e8424da6cb47db72467d91d26a0a20f30de4ba6b759d73b69611779311d"},
+        {"rel":"headphone.bmp","size":270054,"blake3":"d100194ff8477bd39d2960ca07bf28ea821f2f87af99c2221e3cafe3ecc372d1"}
+      ],
+      "model_headers": [
+        {
+          "file": "Nendoro_FT_Teto_3.pmd",
+          "format": "PMD",
+          "name": "ねんどテト",
+          "name_en": "Nendoro Teto"
+        }
+      ],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/Nendoroid Teto Version 2",
+        "batch": "_design/migration_runs/first/batches/final-model-0064/batch.json",
+        "operation_index": 14
+      },
+      "metadata_review": {
+        "key_author": "エナメル（ハッチ）さん",
+        "key_name": "Nendoroid Teto Version 2",
+        "license": null,
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": []
+      },
+      "model": {
+        "file": "Nendoro_FT_Teto_3.pmd",
+        "format": "PMD",
+        "version": 1.0,
+        "name": "ねんどテト",
+        "name_en": "Nendoro Teto",
+        "vertices": 7385,
+        "bones": 108,
+        "morphs": 18,
+        "blake3": "1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7",
+        "texture_slots": 7,
+        "resolved_texture_slots": 7,
+        "exact_case_texture_slots": 5
+      }
+    },
+    "01M81T6QC5VQE07SEX1VDY9ZQG": {
+      "id": "01M81T6QC5VQE07SEX1VDY9ZQG",
+      "rel_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid teto",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T6QC5VQE07SEX1VDY9ZQG",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "Nendoroid teto"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "teto.pmd",
+            "label": "teto",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmd",
+          "vertices": 7385
+        },
+        "preview": ["预览.jpg"]
+      },
+      "manifest_sha256": "26e4011bb36f38b83545a230fcf84b36f06abaf1700e4628ee51baf95cbb7e00",
+      "metadata_to_preserve": [],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "4341f55620507f6dfbf157cfd7ae5f67f0b878c96b20eaa97c22b6318e1aeb5a",
+      "file_count": 15,
+      "distinct_hashes": 15,
+      "total_bytes": 3445335,
+      "payload": [
+        {"rel":"Backhair.bmp","size":270054,"blake3":"17dbb1d931c1bbaa6ca5fb615a789311b914ab706cee50715ed6709e447de0b6"},
+        {"rel":"Fronthair.bmp","size":270054,"blake3":"7db7c1f170f1f047cd2734fb7205562df29767cfce0946c885568861c437a648"},
+        {"rel":"body.bmp","size":1080054,"blake3":"a4200ad231a859122de861cfecf9528203af2e375504dc9fc6f2bffdcff28d1b"},
+        {"rel":"eyeL.bmp","size":270054,"blake3":"5c75196c8ca99503c44f61a11c444b70bb38befca6b2afb2978be3d75d537152"},
+        {"rel":"eyeR.bmp","size":270054,"blake3":"7ee41e8424da6cb47db72467d91d26a0a20f30de4ba6b759d73b69611779311d"},
+        {"rel":"face.bmp","size":270054,"blake3":"f357c9ec9eb58f4eb981ad642545bf0b92547c061fb1f6fe9f3f8a955bd6d11a"},
+        {"rel":"headphone.bmp","size":270054,"blake3":"d100194ff8477bd39d2960ca07bf28ea821f2f87af99c2221e3cafe3ecc372d1"},
+        {"rel":"teto.pmd","size":535364,"blake3":"1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7"},
+        {"rel":"toon21.bmp","size":30056,"blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3"},
+        {"rel":"toon22.bmp","size":30056,"blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2"},
+        {"rel":"toon23.bmp","size":30056,"blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1"},
+        {"rel":"toon31.bmp","size":30056,"blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9"},
+        {"rel":"toon32.bmp","size":30056,"blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b"},
+        {"rel":"toon33.bmp","size":30056,"blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2"},
+        {"rel":"预览.jpg","size":29257,"blake3":"ce81e0ec3434135b12629a089bdaa46b3625f318d45fb33021173e4525b9d7dc"}
+      ],
+      "model_headers": [
+        {
+          "file": "teto.pmd",
+          "format": "PMD",
+          "name": "ねんどテト",
+          "name_en": "Nendoro Teto"
+        }
+      ],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/Nendoroid teto",
+        "batch": "_design/migration_runs/first/batches/final-model-0064/batch.json",
+        "operation_index": 12
+      },
+      "metadata_review": {
+        "key_author": "エナメル（ハッチ）さん",
+        "key_name": "Nendoroid teto",
+        "license": null,
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "teto.pmd",
+        "format": "PMD",
+        "version": 1.0,
+        "name": "ねんどテト",
+        "name_en": "Nendoro Teto",
+        "vertices": 7385,
+        "bones": 108,
+        "morphs": 18,
+        "blake3": "1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7",
+        "texture_slots": 7,
+        "resolved_texture_slots": 7,
+        "exact_case_texture_slots": 7
+      }
+    },
+    "01M822G4488G71DD263HYADNC5": {
+      "id": "01M822G4488G71DD263HYADNC5",
+      "rel_dir": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid teto (重音模型)",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M822G4488G71DD263HYADNC5",
+        "type": "model",
+        "kind": "character",
+        "key": {
+          "author": "エナメル（ハッチ）さん",
+          "name": "Nendoroid teto (重音模型)"
+        },
+        "classified_by": "llm",
+        "variants": [
+          {
+            "file": "teto.pmd",
+            "label": "teto",
+            "main": true
+          }
+        ],
+        "tech": {
+          "format": "pmd",
+          "vertices": 7385
+        },
+        "preview": ["预览.jpg"]
+      },
+      "manifest_sha256": "10a897fef1f410934cece2a33ae22e9fd86dbe7b3cfa94cb23119fabfef729ca",
+      "metadata_to_preserve": [],
+      "incoming": [],
+      "outgoing": [],
+      "external_path_refs": [],
+      "manifest_blake3": "26b5bdd625aea8e395b1c1e7284583e0972b0b5c4d29cd64707e6eeb10c96504",
+      "file_count": 15,
+      "distinct_hashes": 15,
+      "total_bytes": 3436069,
+      "payload": [
+        {"rel":"Backhair.bmp","size":270054,"blake3":"17dbb1d931c1bbaa6ca5fb615a789311b914ab706cee50715ed6709e447de0b6"},
+        {"rel":"Fronthair.bmp","size":270054,"blake3":"7db7c1f170f1f047cd2734fb7205562df29767cfce0946c885568861c437a648"},
+        {"rel":"body.bmp","size":1080054,"blake3":"a4200ad231a859122de861cfecf9528203af2e375504dc9fc6f2bffdcff28d1b"},
+        {"rel":"eyeL.bmp","size":270054,"blake3":"5c75196c8ca99503c44f61a11c444b70bb38befca6b2afb2978be3d75d537152"},
+        {"rel":"eyeR.bmp","size":270054,"blake3":"7ee41e8424da6cb47db72467d91d26a0a20f30de4ba6b759d73b69611779311d"},
+        {"rel":"face.bmp","size":270054,"blake3":"f357c9ec9eb58f4eb981ad642545bf0b92547c061fb1f6fe9f3f8a955bd6d11a"},
+        {"rel":"headphone.bmp","size":270054,"blake3":"d100194ff8477bd39d2960ca07bf28ea821f2f87af99c2221e3cafe3ecc372d1"},
+        {"rel":"teto.pmd","size":535364,"blake3":"1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7"},
+        {"rel":"toon21.bmp","size":30056,"blake3":"ba17f404dceb58cdbc912c45a31b7a3ba3e2620b97c0321b75f1728d03ce49a3"},
+        {"rel":"toon22.bmp","size":30056,"blake3":"56773ac5fd530b0f061dca0af3d77872ba5e8422d8fe70511dd22132de65b9a2"},
+        {"rel":"toon23.bmp","size":30056,"blake3":"4f8412d09a60f90cbf1f42bbc5f6c83af789bf638330d2febd00a32c8bca7ef1"},
+        {"rel":"toon31.bmp","size":30056,"blake3":"e997a5584f8db2f86a8ea76b6f8f1398b5a995456b3f27b440c29ce87d909aa9"},
+        {"rel":"toon32.bmp","size":30056,"blake3":"522742e73dc7e5a9a26ab18e849acfb1528edfd7e4a089705045f0638bdb960b"},
+        {"rel":"toon33.bmp","size":30056,"blake3":"6af811ec78ffe6672e7874f4735768f98debff734e347e04381ceb3f5d158db2"},
+        {"rel":"预览.jpg","size":19991,"blake3":"ad813d61d79334f78993a05ac1449e776258471e65c6890e43a478a2147596da"}
+      ],
+      "model_headers": [
+        {
+          "file": "teto.pmd",
+          "format": "PMD",
+          "name": "ねんどテト",
+          "name_en": "Nendoro Teto"
+        }
+      ],
+      "path_refs_out": [],
+      "migration_source": {
+        "original_directory": "模型/重音模型/Nendoroid teto",
+        "batch": "_design/migration_runs/first/batches/review3-model-0329/batch.json",
+        "operation_index": 22
+      },
+      "metadata_review": {
+        "key_author": "エナメル（ハッチ）さん",
+        "key_name": "Nendoroid teto (重音模型)",
+        "license": null,
+        "absent_fields": ["tags","source","note","author","rating","series","character","name_original","added","updated"],
+        "manual_signals": [],
+        "unique_smaller_information": null
+      },
+      "model": {
+        "file": "teto.pmd",
+        "format": "PMD",
+        "version": 1.0,
+        "name": "ねんどテト",
+        "name_en": "Nendoro Teto",
+        "vertices": 7385,
+        "bones": 108,
+        "morphs": 18,
+        "blake3": "1ca7293c79468e226cd5cb764b6c59fb382a2172e646c11ae4bf7d35fbb3a3a7",
+        "texture_slots": 7,
+        "resolved_texture_slots": 7,
+        "exact_case_texture_slots": 7
+      }
+    }
+  }
+}
