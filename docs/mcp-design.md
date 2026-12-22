@@ -1,7 +1,7 @@
 # Kagura MCP 工具设计
 
-> v0.1 · 2026-11-24 · 对应[开发计划](plan/PLAN.md#6-里程碑)的 M5（只读）/ M6（提交草稿）
-> 依赖：`docs/core-design.md` 里的 `kagura-core`
+> 设计草案，尚未实现。对应[开发计划](plan/PLAN.md#6-里程碑)的 M5（只读）和 M6（提交草稿）。
+> [当前工作区](repository-structure.md)包含核心库和桌面应用。下列工具名、传输方式及启动命令均为规划。
 
 ---
 
@@ -9,7 +9,7 @@
 
 - Kagura 本身不调用 LLM。外部 agents（Claude Desktop、Kiro 等）通过 MCP 读库、查资料、**提交修改草稿**。
 - **agent 只能提交草稿，不能直接改库**。草稿通过 schema 校验和预检后，除第 9 节允许自动执行的低风险改动外，都要由用户在 Kagura 界面确认。
-- 所有规则（命名、路径、校验、预检）都在 `kagura-core` 里，MCP 层只做参数检查和转发，不另写一套逻辑。
+- MCP 层负责参数检查与转发，复用 [kagura-core](core-design.md#3-kagura-core-模块) 的清单、校验、查询、解析和重复分析。现有 `txn` 处理单份清单编辑，批量草稿预检与执行留到 M6。
 
 ---
 

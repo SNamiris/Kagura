@@ -1,7 +1,7 @@
 # Kagura 核心模块设计（Rust）
 
-> v0.1 · 2026-11-24 · 对应[开发计划](plan/PLAN.md#6-里程碑)的 M3 / M4
-> 参考实现：`G:\MMD\_design\migration\plan.py`、`scan.py`、`transaction.py`
+> 2026-12-22 更新 · 对应[开发计划](plan/PLAN.md#6-里程碑)的 M3 和 M4.1～4.3。
+> 迁移工具 `plan.py`、`scan.py`、`transaction.py` 是早期行为的对照实现。
 
 ---
 
@@ -9,8 +9,8 @@
 
 - **核心库与界面分开**：`kagura-core` 不依赖 Tauri。Tauri 应用和以后的 MCP 服务都调用同一个核心库，规则只写一份。
 - **行为与 Python 版一致**：命名、路径、识别规则以 `plan.py` 为准。用 Python 版从真实库导出「标准答案」，Rust 版逐条对照（见第 5 节）。
-- **只读优先**：M3 只做读取、校验、索引。写操作（修改 manifest、移动文件夹）放到最后，并且一律走「计划 → 预检 → 确认 → 执行 → 日志」。
-- **文件为准，索引可丢**：SQLite 只是缓存，删掉后重新扫描就能恢复。
+- **区分浏览和写入**。扫描、解析和哈希只读取资产文件。桌面编辑器通过 `txn` 校验并保存单份清单。按复核决定批量移动资产由独立的归档工具处理。
+- **文件为准**。SQLite 索引可以重建，哈希和解析结果需要重新计算。编辑日志与归档原件须单独保留，重建索引无法恢复这些撤回材料。
 
 ---
 
@@ -30,15 +30,15 @@
 |---|---|---|
 | `consts` | `MANIFEST`、`MANIFEST_ALT`、`FORMAT`、`SONG_RESERVED`、长度上限 | plan.py 顶部常量 |
 | `naming` | `safe()`、`utf16_len()`、相对路径检查、Windows 保留名 | `safe` `length` `rel` `DISALLOWED` `RESERVED` |
-| `layout` | 由 key 算目录：`destination()`、`song_dir()`、保留目录判断、目标路径检查 | `destination` `song_path` `is_song_reserved` `check_destination` |
-| `manifest` | 读写 manifest、识别是不是我们的记录、类型定义 | `load` `dumps` `metadata_role` |
+| `layout` | 根据 key 生成目录，判断保留目录和各层级允许的资产类型 | `destination` `song_path` `is_song_reserved` |
+| `manifest` | 读写清单、识别元数据角色、遍历资产引用 | `load` `dumps` `metadata_role` |
 | `schema` | 嵌入 schema，校验 manifest | `validators` `validate` |
 | `scan` | 遍历 Library，产出记录、跳过项和错误 | `iter_library_metadata` `known_songs` `scan.reparse` |
 | `check` | 全库一致性检查（路径、引用、文件存在、ID 重复） | 这几轮复核用的脚本 |
-| `index` | SQLite 索引 + FTS5 全文搜索 | `migrate.py index`（简化版） |
-| `hash` | BLAKE3 内容哈希、去重分组 | `scan.hashfile`（SHA-256） |
-| `ids` | ULID 生成与格式检查 | `ulid` |
-| `txn` | 写操作：计划、虚拟预检、执行、日志、撤回（M4 以后） | `transaction.py`、`dedup.py` |
+| `index` | SQLite 索引、FTS5 搜索、详情、路径核验和库根重定向 | `migrate.py index`（简化版） |
+| `index::hash`、`index::dedup` | 分批计算 BLAKE3，按文件或资产集合生成重复报告 | 迁移脚本使用 SHA-256 |
+| `parse`、`index::formats` | 读取 PMX、PMD、VMD，缓存解析结果和错误 | [解析对照脚本](../tools/verify_parse.py) |
+| `txn` | 单份清单编辑、冲突检测、日志恢复、撤回与编辑历史归属 | `transaction.py` 的部分职责 |
 
 ### 3.1 `naming`
 
@@ -65,10 +65,10 @@ pub fn is_reserved_device(segment: &str) -> bool;           // CON / PRN / COM1 
 ### 3.2 `layout`
 
 ```rust
-pub fn song_dir(key: &SongKey) -> Result<RelPath>;
-pub fn destination(asset: &AssetView, songs: &SongMap) -> Result<RelPath>;
-pub fn is_song_reserved(rel: &RelPath) -> bool;
-pub fn check_target(root: &Path, target: &RelPath, extra: &[RelPath]) -> Result<()>;
+pub fn song_dir(key: &Value) -> Result<String, LayoutError>;
+pub fn destination(value: &Value, songs: &SongMap) -> Result<String, LayoutError>;
+pub fn is_song_reserved(dir: &str) -> bool;
+pub fn expected_type(dir: &str) -> Option<&'static str>;
 ```
 
 | 类型 | 目录 |
@@ -80,7 +80,7 @@ pub fn check_target(root: &Path, target: &RelPath, extra: &[RelPath]) -> Result<
 
 - `part` 直接拼接，不经过 `safe()`（取值是固定的枚举）。
 - 保留目录只在 `Library/Motions/<歌>/<名字>` 这一层生效，名字比较不区分大小写。
-- `check_target`：整条路径（含根目录）不超过 240 个 UTF-16 单位；同一批目标里不能有只差大小写的路径；不能和保留目录同名。
+- [layout::expected_type](../crates/kagura-core/src/layout.rs) 按相对目录识别资产层级。完整路径长度由 [check](#36-check) 核对，库根和文件归属由 [index/paths.rs](../crates/kagura-core/src/index/paths.rs) 核验。
 - 路径比较：Windows 不区分大小写。程序内部统一用 `/` 分隔的相对路径，只在调用系统接口时转换。
 
 ### 3.3 `manifest`
@@ -90,12 +90,13 @@ manifest 保存人工维护的信息，可由文件推导的数据进入索引�
 - **读取**时记录 UTF-8 BOM 和换行风格。没有换行按 LF 处理。LF 与 CRLF 混用时记录各自数量，并在扫描报告中列出文件路径。
 - **写入**时保留字段顺序，使用两个空格缩进，保留非 ASCII 字符并以换行结尾。库内 manifest 统一为 LF，新文件默认使用 LF 且不带 BOM。写回已有文件时沿用原换行和 BOM，避免只改一个字段却让整份文件显示为改动。混用时选原文件中占多数的换行，数量相同则用新文件默认值，并在写出结果中标记换行已规范化。
 - Library 根目录的 `.editorconfig` 指定编辑器将 `_asset.manifest.json` 和 `_index/*.json` 保存为 LF。手动改出 CRLF 或混合换行时，`check_library` 会在 `newline_style` 项下列出资产 manifest，可用 `normalize_newlines` 恢复 LF。
-- **存储方式**：以 `serde_json::Value` 为准，保证读写往返不丢信息；另外提供类型化的只读视图（`ModelView`、`SongView` 等）给业务逻辑用。
+- **存储方式**。完整记录保留为 `serde_json::Value`。校验后可用 `AssetView` 读取 `id`、`ty` 和 `key`。单份编辑仅改写目标字段，见[编辑与撤回](#39-txnm3-单份-manifest-编辑)。
+- **资产引用**。[manifest::references](../crates/kagura-core/src/manifest.rs) 返回字段路径和目标 ID，保留数组下标和同一目标的多处引用。库检查、索引写入与[归档计划](../crates/kagura-core/examples/apply_dup_merge/plan.rs)共用这套遍历规则。
 - **识别规则**（按顺序）：
   1. 文件名是 `_asset.manifest.json`
   2. 像资产记录：有 `schema` 或 `classified_by`，或 `id` 形如 ULID，或 `type` 是已知类型且带 `id` / `key`，或同时有 `key` 和 `variants`
   3. 像资产但 `format` 不是 `kagura-asset-manifest` → 标为 `ForeignManifest`，跳过并报告，不覆盖
-  4. 不像资产：`name` 以 `char:` / `stage:` 开头的 → `RuntimeConfig`；其他 → `SourceJson`。两种都跳过
+  4. 对其余 JSON，`name` 以 `char:` 或 `stage:` 开头且分别带有 `character` 或 `stage` 对象时归为 `RuntimeConfig`，其余归为 `SourceJson`。两种都跳过。
   5. 像资产且 format 正确 → 交给 schema 校验，**校验失败要报错，不能静默跳过**
 - **和 Python 版的一处差别**：Python 的 `validate()` 会顺手往记录里补 `format` 字段（修改了数据）。Rust 版的校验不修改任何数据，补字段只在生成新记录时做。
 
@@ -103,33 +104,25 @@ manifest 保存人工维护的信息，可由文件推导的数据进入索引�
 
 - 用 `include_str!` 把 8 个 schema 编译进程序，构建一个 `$id` → schema 的注册表，校验时能解析跨文件的 `$ref`（`common.schema.json#/$defs/...`）。
 - 按 `type` 选择 schema：`model` / `stage` / `song` / `motion_part`。`project`、`game`、`aliases` 也一起注册。
-- 错误信息返回 JSON 路径加说明，最多返回前 8 条（和 Python 一致）。
-- 要开启 `format` 校验（`date`、`uri`）。
+- 错误信息包含 JSON 路径和说明。扫描时每份清单最多收集 8 条。
+- [schema.rs](../crates/kagura-core/src/schema.rs) 使用离线注册表解析跨文件引用，已启用 `date`、`uri` 等 `format` 校验。
 
 ### 3.5 `scan`
 
 ```rust
-pub struct ScanReport {
-    pub records: Vec<Record>,        // 路径 + Value + 类型化视图
-    pub skipped: Vec<Skipped>,       // ForeignManifest / RuntimeConfig / SourceJson / Reserved
-    pub errors: Vec<ScanError>,      // schema 失败、重解析点、读取失败
-}
 pub fn scan_library(root: &Path) -> ScanReport;
-pub fn song_map(records: &[Record]) -> Result<SongMap>;   // 对应 known_songs()
+pub fn scan_library_for_check(root: &Path) -> ScanReport;
+pub fn song_map(records: &[Record]) -> Result<SongMap, LayoutError>;
 ```
 
-- 遍历时跳过**重解析点**（符号链接、目录联接）：检查 Windows 文件属性 `FILE_ATTRIBUTE_REPARSE_POINT`（0x400）。
-- 跳过歌曲下的保留目录。
-- **比 Python 版更严格的一点**：Python 版会遍历整个 Library，任何深度的 `_asset.manifest.json` 都会读。Rust 版只在**预期的资产根目录深度**找记录：
-  - Models、Stages：`<分类>/<作者>/<名称>/`
-  - Motions：`<歌>/`（歌）和 `<歌>/<素材>/`（素材）
-  - 其他深度出现的同名文件放进 `skipped`，标为 `UnexpectedDepth`。
-  - 现在的库按 Python 版扫描结果为 8,824 份，Rust 版应该得到同样的数字。如果不一致，说明有记录放错了层级，需要排查。
+- [ScanReport](../crates/kagura-core/src/scan.rs) 将校验通过的清单放入 `records`，将层级错误或外来文件等记入 `skipped`，将重解析点和保留目录入口记入 `pruned`。读取与校验错误见 `errors`，混合换行路径另列在 `mixed_newlines`。
+- 两种扫描都跳过重解析点。`scan_library` 跳过歌曲保留目录的整棵子树，`scan_library_for_check` 还会盘点其中的目录和文件，供库检查及索引重建使用。两者都不会将保留目录中的清单当作资产。
+- 只有[约定的位置](#32-layout)可以放资产清单。模型有 `Characters` 或 `Props` 分类层，场景直接按作者和名称分层。歌曲目录下可有素材，`_General` 下只识别素材。其他层级的同名文件标为 `UnexpectedDepth`。
 - `song_map`：歌曲 ID 不能重复，歌目录必须和 `song_dir(key)` 完全一致，否则报错。
 
 ### 3.6 `check`
 
-把这几轮复核做成固定的检查，输出结构化报告：
+[check_library](../crates/kagura-core/src/check.rs) 返回八项一致性检查和一项扫描错误统计。报告还列出每个问题的相对路径与说明。
 
 | 检查 | 说明 |
 |---|---|
@@ -139,16 +132,18 @@ pub fn song_map(records: &[Record]) -> Result<SongMap>;   // 对应 known_songs(
 | `files_exist` | `variants`、`parts`、`files`、`audio` 里列出的文件都存在 |
 | `no_orphan_dirs` | 资产目录和素材目录都有 manifest；没有空目录 |
 | `author_case` | 同一分类下没有只差大小写的作者目录 |
-| `path_length` | 没有超过 240 的路径 |
+| `path_length` | 文件和目录的完整路径不超过 240 个 UTF-16 单元 |
+| `newline_style` | 列出使用 CRLF 或混合换行的资产清单 |
+| `scan` | 汇总扫描、读取、解析与 schema 校验错误 |
 
 ### 3.7 `index`
 
-`Index::default_path()` 返回 `%APPDATA%\Kagura\index.sqlite`。`Index::open(path)` 接受自定义缓存路径。已知库根时，使用 `Index::open_for_library(path, root)` 在创建数据库和目录前解析真实路径并拒绝库根内的输出。SQLite 采用 WAL。缓存的 `application_id` 为 `0x4B475241`，`user_version` 为 2。版本不符时重新建表，`update(root)` 填充资产与文件清单，`parse_files` 从模型与动作文件重建技术数据。
+`Index::default_path()` 返回 `%APPDATA%\Kagura\index.sqlite`。`Index::open(path)` 接受自定义缓存路径。已知库根时，使用 `Index::open_for_library(path, root)` 在创建数据库和目录前解析真实路径并拒绝库根内的输出。SQLite 采用 WAL。缓存的 `application_id` 为 `0x4B475241`，`user_version` 为 2。常规打开可重建旧版缓存，`open_existing_for_library` 只接受可复用的现有索引。表定义见 [schema.sql](../crates/kagura-core/src/index/schema.sql)。
 
 | 表 | 内容 |
 |---|---|
 | `assets` | `id` 主键，`rel_dir` 唯一且相对 MMD 根。列有 `type, kind, author, name, name_original, title, composer, edition, part, suffix, song_id, character, series, rating, added, updated, license_explicit, manifest_mtime, manifest_size, manifest_json`。可选字段缺省为 NULL，完整 JSON 保留键顺序。 |
-| `refs` | `from_id, to_id, field`。复用 check 对 song、related、sets、requires、derived_from、tested_with 的遍历，字段路径保留数组下标，如 `sets[0].motion[0]`。 |
+| `refs` | `from_id, to_id, field`。按 `manifest::references` 返回的路径保存引用，例如 `sets[0].motion[0]`。 |
 | `tags` | 主键为 `(id, tag)`，并按标签建索引。 |
 | `files` | 主键为 `(asset_id, rel)`，相对资产目录记录文件的字节数 `size`、Unix 纳秒 `mtime`、可空的十六进制 `blake3`。资产自己的 manifest 由 assets 表记录。歌曲拥有直属文件及保留目录中的文件，素材拥有各自的子树。 |
 | `assets_fts` | FTS5 `trigram`，以 rowid 对应 assets。搜索 name、name_original、author、character、series、title、title_alias、tags、note。显示名、key 中的名称和作者别名均可检索，数组用换行连接。 |
@@ -157,7 +152,7 @@ pub fn song_map(records: &[Record]) -> Result<SongMap>;   // 对应 known_songs(
 | `model_info`、`motion_info` | 每个资产内相对文件名各有一行。模型保存双语名及注释、格式、编码、网格与骨骼等计数和标记。动作保存目标、最大帧号、秒数及六类关键帧数。失败行保存段名、偏移和原因，未知读数为 NULL。 |
 | `model_bones`、`model_morphs`、`motion_bones`、`motion_morphs` | 每行通过 `info_id` 关联解析结果。模型按文件顺序保存名称，动作保存去重的轨道名。 |
 | `model_textures`、`model_variants` | 保存贴图原名、库内解析路径和存在状态；变体表关联 manifest 声明的模型文件，用于筛选。 |
-| `parse_state` | 记录文件清单与贴图复核的版本。移除文件时级联清理结果，大小或修改时间变化时清除该文件的旧解析。 |
+| `parse_state` | 记录文件清单与贴图复核的版本，以及重定向时核对的相对路径摘要。移除文件时级联清理结果，大小或修改时间变化时清除该文件的旧解析。 |
 
 `rebuild(&report)` 在一个事务内重建缓存。推荐传入 `scan_library_for_check(root)` 的完整清单。`update(root)` 遍历目录项，以大小和纳秒修改时间判断哪些 manifest 需要重新读取、校验。资产的增删改和文件清单在同一事务内同步，未变文件保留哈希，失败时回滚。切换到另一个库根会重新填充缓存。
 
@@ -180,7 +175,9 @@ cargo run -p kagura-core --release --example build_index -- .\.local\tests\mini_
 
 ### 3.8 `hash`
 
-负载文件来自索引的 `files` 表，摘要保存在该表的 `blake3` 列。按需使用 `hash_asset`、`hash_all` 或供后台任务使用的 `hash_all_parallel`。它们共用路径检查、流式 BLAKE3 和缓存写入逻辑。并行版本按文件分配 1～4 个读取线程，默认 4 个。各自使用 256 KiB 缓冲区；大小与纳秒 mtime 相同的已哈希文件直接复用。新文件经扫描进入清单。写缓存前复核库根、资产归属、路径和文件状态。
+[index/hash.rs](../crates/kagura-core/src/index/hash.rs) 和 [hash/parallel.rs](../crates/kagura-core/src/index/hash/parallel.rs) 为 `Index` 实现 `hash_asset`、`hash_all` 和 `hash_all_parallel`。[index/dedup/](../crates/kagura-core/src/index/dedup/) 负责分组与导出，[桌面报告缓存](../src-tauri/src/desktop/reports.rs)负责在多次请求间复用结果。
+
+负载文件来自索引的 `files` 表，摘要保存在该表的 `blake3` 列。并行版本按文件分配 1～4 个读取线程，默认 4 个。各自使用 256 KiB 缓冲区。大小与纳秒 mtime 相同的已哈希文件直接复用。新文件经扫描进入清单。写缓存前复核库根、资产归属、路径和文件状态。
 
 桌面通过独立 SQLite 连接执行后台任务。进度包含总量、已完成字节和文件数、复用量、读取速度和预计剩余秒数。暂停或取消可在大文件中途生效，已读完文件的摘要分批提交并保留，尚未读完的文件下次从头读取。可用 `cargo run -p kagura-core --release --example hash_library -- G:\MMD 4` 运行同一流程。Windows 下的 `hash_bench -- --uncached G:\MMD` 可绕开系统文件缓存比较线程数。
 
@@ -249,14 +246,13 @@ G 盘为 NVMe SSD。从空哈希缓存读取 102,431 个负载文件，共 179,5
 
 重定向库根时保留月度日志原文。`edits/.relocations.json` 按原根和编辑编号记录当前归属，查看和撤回时使用该映射，因此旧路径可由其他库复用。任一端存在未恢复的编辑或目标已有关联的其他库历史时拒绝重定向。
 
-后续批量移动与整理沿用迁移工具的计划流程：
+#### 已复核批次的归档与撤回
 
-1. **计划**：生成操作列表（`Move` / `EditManifest` / `RemoveEmptyDir`），不碰磁盘。
-2. **预检**：在虚拟文件系统上依次模拟每一步（同 `dedup.py`），检查来源存在、目标不存在、schema 通过、引用不会悬空、路径合法。有任何问题就整批拒绝。
-3. **执行**：移动前确认文件标识（卷序列号 + 文件 ID）没变；每完成一步立即写一行 JSONL 日志；编辑操作在日志里保存原内容。
-4. **撤回**：按日志倒序执行。
+[apply_dup_merge](../crates/kagura-core/examples/apply_dup_merge/main.rs) 是独立的批次工具。[计划模块](../crates/kagura-core/examples/apply_dup_merge/plan.rs)生成目录与清单操作。[日志模块](../crates/kagura-core/examples/apply_dup_merge/journal.rs)用内存视图模拟文件变化，执行前记录 `Intent`，完成整组后记录 `Commit`，倒序撤回时逐步记录 `Reverted`。
 
-MCP 的写操作也走这一套，agent 只能提交计划，执行需要用户确认。
+[收尾批次](../crates/kagura-core/examples/apply_dup_merge/plan/closeout.rs)重试时先按日志还原预期状态，对照确认计划检查清单、引用和负载。最后一步已经落盘但还没记账时可继续。移回目录前再次核查文件。预演与撤回入口见[交接记录](handoff-20261222.md#资产归档与撤回)。
+
+后续的 [MCP 草稿](mcp-design.md#5-执行流程)与 [Inbox 导入](import-design.md#4-预检与执行)仍在规划中。通用批量移动流程计划在预检时排除目标冲突、悬空引用和非法路径，执行前再次核对卷序列号与文件 ID，按步骤记录可撤回的操作。
 
 ### 3.10 `parse`（模型与动作）
 
@@ -295,27 +291,27 @@ Windows release 版本在空解析缓存上读取 20,953 个文件并写入结�
 
 ---
 
-## 4. 依赖（待确认版本）
+## 4. 依赖
+
+[工作区](../Cargo.toml)统一声明 Rust 版本和共享依赖。[核心库清单](../crates/kagura-core/Cargo.toml)列出直接依赖与特性，锁定版本见 [Cargo.lock](../Cargo.lock)。
 
 | 用途 | crate |
 |---|---|
-| JSON | `serde`、`serde_json`（`preserve_order`） |
-| 模型与动作文本解码 | `encoding_rs 0.8.44`，用于 Shift-JIS、UTF-16LE 和 UTF-8 |
-| Schema 校验 | `jsonschema`（需确认支持 2020-12 和跨文件 `$ref`） |
+| JSON | `serde`、`serde_json`（`preserve_order`、`raw_value`） |
+| 模型与动作文本解码 | `encoding_rs` |
+| Schema 校验 | `jsonschema`，离线解析 Draft 2020-12 和跨文件 `$ref` |
 | SQLite | `rusqlite`（`bundled`） |
-| 哈希 | `blake3`、`sha2` |
-| ULID | `ulid` |
-| 遍历 | `walkdir` |
+| 哈希 | `blake3`。归档工具与测试使用的 `sha2` 列在开发依赖中。 |
+| 路径与大小写比较 | `dunce`、`unicase` |
+| 编辑日志与原子替换 | `chrono`、`uuid`、`tempfile` |
+| 桌面类型导出 | `bindings` 特性启用 `ts-rs` |
 | 错误 | `thiserror` |
-| MCP | 官方 Rust SDK `rmcp`（到 M5 再确认） |
-
-以上 crate 的版本和特性在建仓库时再核对，这里只是选型方向。
 
 ---
 
 ## 5. 对照测试
 
-用 Python 版对真实库导出标准答案，Rust 版逐条比对。下表的文件路径相对于 [crates/kagura-core/tests/](../crates/kagura-core/tests/)。
+[export_golden.py](../tools/export_golden.py) 导出的 2026-11-24 初始对照数据保留在仓库内。下表的文件路径相对于 [crates/kagura-core/tests/](../crates/kagura-core/tests/)。
 
 | 文件 | 内容 | 来源 |
 |---|---|---|
@@ -327,10 +323,12 @@ Windows release 版本在空解析缓存上读取 20,953 个文件并写入结�
 
 - `golden/` 保存命名结果、目录映射与扫描摘要。Schema 校验样本单独保存在 `fixtures/`。
 - 日常测试使用 `fixtures/mini_library/` 及临时副本，覆盖外来 `info.json`、保留目录和同名但格式不同的 manifest。重解析点由测试临时创建。
+- [index_real/live_baseline.rs](../crates/kagura-core/tests/index_real/live_baseline.rs) 在初始目录映射上应用 [复核决定](reviews/)，默认对应 2026-12-22 收尾后的 8,550 份记录。调整文档目录时要保留编译期引用的 JSON 清单。
+- [index_real/main.rs](../crates/kagura-core/tests/index_real/main.rs) 集中管理四项真实库测试。日常只用 `cargo test --locked -p kagura-core --test index_real -- --ignored --list` 核对名称。实际运行条件见[交接记录](handoff-20261222.md#复核真实库基线)。
 
 ---
 
-## 6. M3 实施顺序
+## 6. M3 验收记录
 
 | 步骤 | 内容 | 验收 |
 |---|---|---|
@@ -343,12 +341,12 @@ Windows release 版本在空解析缓存上读取 20,953 个文件并写入结�
 | 7 | Tauri 命令：扫描、列表、筛选、详情、打开文件夹 | 界面能浏览全库 |
 | 8 | 编辑 manifest（标签、评分、简评），带校验和日志 | 改动可撤回 |
 
-第 1～5 步是纯库代码，不需要界面，可以先做。
+M3 已于 2026-11-24 完成。各步骤的提交见[里程碑](plan/PLAN.md#6-里程碑)，后续的测试隔离和目录整理见[归档记录](archive/refactoring.md#本轮验证记录)。
 
 ---
 
-## 7. 待确认
+## 7. 兼容性结论
 
-- `jsonschema` crate 对 2020-12 `unevaluatedProperties` 和跨文件 `$ref` 的支持程度，不够的话改用别的校验库或者把 schema 合并成一个文件。
-- Python `casefold()` 和 Rust `to_lowercase()` 在少数字符上结果不同（比如德语 ß）。路径比较的大小写规则以 Windows 的为准，需要对照测试确认。
-- ~~读取时是否要求 manifest 位于预期深度~~：已确认（2026-11-24）。真实库 8,824 份记录全部在预期深度，采用严格规则。
+- [Schema 对照测试](../crates/kagura-core/tests/schema_parity.rs)核对内嵌 schema 编译、合法样本、Python 校验结果和校验前后的原始值。
+- 作者目录与歌曲保留名使用 `unicase` 的 Unicode 大小写折叠。SQLite 短词搜索走 LIKE，大小写折叠限于 ASCII。
+- 2026-11-24 初始对照的 8,824 份记录全部位于预期深度。扫描按 [layout](#32-layout) 规定的层级识别资产。
