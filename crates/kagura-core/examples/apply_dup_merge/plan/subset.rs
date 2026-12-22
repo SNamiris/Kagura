@@ -55,12 +55,12 @@ impl Report {
     pub fn confirmed_subsets(aliases: bool) -> Result<Self> {
         let (decisions, expected): (&[u8], &str) = if aliases {
             (
-                include_bytes!("../../../../docs/reviews/song-aliases-20261222-decisions.json"),
+                include_bytes!(review_path!("song-aliases-20261222-decisions.json")),
                 "49ee75ad9b2cdf2f84fc7fd9173eb7fdda67a0a8a44eb33a8c4fdd2161c64c1c",
             )
         } else {
             (
-                include_bytes!("../../../../docs/reviews/subset-20261222-decisions.json"),
+                include_bytes!(review_path!("subset-20261222-decisions.json")),
                 "86be30d3c0484229921838f5af651c0e582a6d160bb870dce482ccabb094b0ba",
             )
         };
@@ -68,7 +68,7 @@ impl Report {
             "本批决定清单有变动，请另建批次".into()
         })?;
         let batch: Batch = serde_json::from_slice(decisions)?;
-        let raw = include_bytes!("../../../../docs/reviews/subset-review-20261220.json");
+        let raw = include_bytes!(review_path!("subset-review-20261220.json"));
         ensure(
             batch.date == crate::CONFIRMED_DATE
                 && !batch.items.is_empty()

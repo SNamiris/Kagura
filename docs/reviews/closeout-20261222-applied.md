@@ -2,7 +2,7 @@
 
 2026-12-22 在 `G:\MMD` 完成。沿用[原始编号](subset-review-20261220.md)，本轮覆盖[上批留下的 23 对](subset-20261222-applied.md)。#121 与 #122 共用同一个子包，实际归档 22 份资产包和 5 份不再需要的父歌记录。旧包完整保留，未执行清理删除或迁库。
 
-[批次决定](closeout-20261222-decisions.json) · [执行与校验代码](../../crates/kagura-core/examples/dup_merge/closeout.rs) · [本批新旧路径对照](closeout-20261222-paths.json)
+[批次决定](closeout-20261222-decisions.json) · [执行与校验代码](../../crates/kagura-core/examples/apply_dup_merge/plan/closeout.rs) · [本批新旧路径对照](closeout-20261222-paths.json)
 
 ## 逐项处理
 

@@ -19,11 +19,8 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use unicase::UniCase;
 
-#[path = "closeout.rs"]
 pub(crate) mod closeout;
-#[path = "reviewed.rs"]
 mod reviewed;
-#[path = "subset.rs"]
 mod subset;
 
 use super::{
@@ -484,29 +481,6 @@ fn declared_paths(v: &Value) -> impl Iterator<Item = &str> {
         .chain(v["license"]["readme"].as_str())
 }
 
-fn targets(v: &Value) -> Vec<&str> {
-    let mut out = Vec::new();
-    for k in ["song", "derived_from"] {
-        out.extend(v[k].as_str())
-    }
-    for k in ["related", "requires", "tested_with"] {
-        out.extend(v[k].as_array().into_iter().flatten().filter_map(Value::as_str));
-    }
-    for set in v["sets"].as_array().into_iter().flatten() {
-        out.extend(
-            set["motion"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(Value::as_str),
-        );
-        for k in ["face", "lip", "camera", "pack"] {
-            out.extend(set[k].as_str())
-        }
-    }
-    out
-}
-
 pub struct Prepared {
     pub number: u32,
     pub steps: Vec<Step>,
@@ -544,9 +518,10 @@ fn group_plan(
     for step in &view.0 {
         if let Step::Write { after, .. } = step {
             let doc = manifest::parse(after.as_bytes())?;
-            ensure(!targets(&doc).iter().any(|id| drops.contains(*id)), || {
-                "归档会使同一批次中已经预演的引用悬空".into()
-            })?;
+            ensure(
+                !manifest::references(&doc).any(|(_, id)| drops.contains(id)),
+                || "归档会使同一批次中已经预演的引用悬空".into(),
+            )?;
         }
     }
     let mut retired = BTreeSet::new();
@@ -741,7 +716,7 @@ fn validate_document(
     ensure(issues.is_empty(), || {
         format!("schema 校验失败：{} {issues:?}", doc.path)
     })?;
-    for id in targets(&doc.updated) {
+    for (_, id) in manifest::references(&doc.updated) {
         ensure(
             lib.records.contains_key(id) && !drops.contains(id) && !previously_retired.contains(id),
             || format!("修改产生悬空引用：{} → {id}", doc.path),

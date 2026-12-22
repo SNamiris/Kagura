@@ -4,8 +4,7 @@ use serde_json::json;
 
 #[test]
 fn reviewed_and_automatic_ids_are_disjoint() -> Result<()> {
-    let mut report: Report =
-        serde_json::from_str(include_str!("../../../../docs/reviews/dup-assets-20261124.json"))?;
+    let mut report: Report = serde_json::from_str(include_str!(review_path!("dup-assets-20261124.json")))?;
     assert_eq!(report.eligible(&BTreeSet::new())?.len(), 78);
     assert!(report.eligible(&BTreeSet::from([7])).is_err());
     report.select_reviewed()?;

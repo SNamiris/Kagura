@@ -1,12 +1,16 @@
 //! December 22 batches require --root and explicit --apply, including for undo.
 //! Pick one of --confirmed-subset, --song-aliases or --closeout. The prior --reviewed
 //! and --subset batches still require --dry-run for a preview.
-#[path = "dup_merge/journal.rs"]
+
+macro_rules! review_path {
+    ($name:literal) => {
+        concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/reviews/", $name)
+    };
+}
+
 mod journal;
-#[path = "dup_merge/plan.rs"]
 mod plan;
 #[cfg(test)]
-#[path = "dup_merge/tests.rs"]
 mod tests;
 
 use kagura_core::index::Index;

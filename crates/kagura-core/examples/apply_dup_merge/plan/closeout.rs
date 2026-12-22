@@ -4,8 +4,8 @@ use super::*;
 use crate::{CLOSE_ARCHIVE, CONFIRMED_DATE};
 use journal::Journal;
 
-const DECISIONS: &[u8] = include_bytes!("../../../../docs/reviews/closeout-20261222-decisions.json");
-const INVENTORY: &[u8] = include_bytes!("../../../../docs/reviews/subset-review-20261220.json");
+const DECISIONS: &[u8] = include_bytes!(review_path!("closeout-20261222-decisions.json"));
+const INVENTORY: &[u8] = include_bytes!(review_path!("subset-review-20261220.json"));
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -59,7 +59,7 @@
 
 `G:\MMD\_design\migration_runs\subset-20261220\log.jsonl` 共 121 行。30 条开始、30 条提交、61 条操作记录，与本批全部移动、建目录和写回逐一吻合。5 条写回记录均含完整前后文本和 BLAKE3。执行完成时日志 SHA-256 为 `2476fb2fd099cbb4c4b37bdd561be1945477b45d3e245a11dd8d8f5b41b6cdb8`。
 
-使用 `crates/kagura-core/examples/apply_dup_merge.rs` 的 `--subset` 选择本批日志。在仓库根运行下面两条命令，可分别复核已完成状态和预演整批撤回。
+使用 `crates/kagura-core/examples/apply_dup_merge/main.rs` 的 `--subset` 选择本批日志。在仓库根运行下面两条命令，可分别复核已完成状态和预演整批撤回。
 
 ```powershell
 cargo run -p kagura-core --release --example apply_dup_merge -- docs/reviews/subset-review-20261220.json --subset --dry-run
