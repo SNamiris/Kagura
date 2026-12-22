@@ -1,7 +1,8 @@
 # Kagura（神楽）开发计划
 
-> MMD / 3D 资产的整理、浏览与简单预览工具
-> 版本：v0.5 · 2026-11-24（M3 Kagura MVP 完成）
+> 2026-12-22 更新 · M3 与 M4.1～4.3 已完成，下一项是 [M4.4 歌曲视图](#m4-进度)。
+
+[当前仓库结构](../repository-structure.md) · [桌面界面](../ui.md) · [开发与验证](../../README.md#开发) · [重构验收记录](../archive/refactoring.md#复查修复与回归验证)
 
 ---
 
@@ -28,12 +29,14 @@ Kagura 是资产的**货架和试衣间**：把本地的模型、场景、动作
 - 资产之间用 ULID 关联，不依赖路径
 - 文件夹名由 key 生成，不手写；key 与文件夹名必须一致
 - 每份资产根目录放一个 `_asset.manifest.json`（歌也一样，靠 `type` 区分）；内容必须有 `"format": "kagura-asset-manifest"`，版本看 `schema`。`format` 永远不改
-- 识别：只读资产根目录；format + ULID + type 三项都对才算记录；同名但不是我们的文件不覆盖，记录改写到 `_asset.manifest.alt.json` 并进复核队列。原作自带的 `info.json` 等配置文件保持原样
+- 扫描仅在预期层级识别资产清单，检查格式、schema 和目录对应的类型。同名外来文件会被跳过并记录，原作自带的 `info.json` 保持原样。导入冲突的处理见 [M6 导入设计](../import-design.md)。
 - 主名保持引擎中立，各引擎支持做成模块，以后重心转向 UE5 也不用改名
 
 ---
 
 ## 2. 目录结构（资产库规范，已按此迁移完成）
+
+下图以 2026-12-22 交接时的库根为例。代码库目录见[仓库结构](../repository-structure.md)。手动搬迁整库后可用[重定向库根](../ui.md#重定向库根)保留缓存与编辑历史。
 
 ```
 G:\MMD\
@@ -56,7 +59,7 @@ G:\MMD\
 ├── Inbox\                                   (待整理、待 agent 归类；_notes 放旧笔记)
 ├── Archives\                                (原始压缩包)
 ├── Tools\                                   (PmxEditor、mmd_tools、MME 本体、教程)
-├── _Duplicates\                             (确认重复后移出的文件，按批次分目录；项目基本完成后再清理)
+├── _Duplicates\                             (按批次保存已归档的原件，撤回时需要)
 └── _design\                                 (schema、提示词、迁移脚本与运行记录)
 ```
 
@@ -68,7 +71,7 @@ G:\MMD\
 - 作曲者只填有依据的（readme、音频文件名），不凭记忆补；不明写 `_Unknown`。
 - 同名、同版本的歌只保留一首：素材合并到同一个歌目录，完全相同的文件移到 `_Duplicates`，信息更全的一份保留。
 - 歌下的素材按「类型_作者[_后缀]」一级；作者整套发布的用 `pack` 不拆；只有第 0 帧的 VMD 算 `pose`。音频统一放歌的 `_audio`。
-- 名称保留原文，非法字符替换为 `_`，末尾的点和空格去掉；名称 ≤ 40 字符，后缀 ≤ 24 字符；开启 Windows 长路径支持（现最长 214 字符）。
+- 名称保留原文，非法字符替换为 `_`，去掉首尾的点和空格。名称按 40 个 UTF-16 单元截断，版本和后缀按 24 个单元截断。设备名例外见[命名规则](../core-design.md#31-naming)。库检查按含根目录的完整路径核对 240 个单元的上限。
 - 同一作者统一写法，旧写法记进 `_index\authors.json`。
 
 ---
@@ -93,30 +96,27 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 
 ## 4. 系统结构
 
-```
-┌─────────────── Kagura ───────────────┐
-│  UI（浏览 / 筛选 / 详情 / 预览）        │
-│  ├─ 索引层   SQLite（可重建）          │
-│  ├─ 解析层   PMX / PMD / VMD / readme  │
-│  ├─ MCP 层   供外部 agents 调用        │
-│  ├─ 预览层   babylon-mmd（WebView）    │
-│  └─ 交接层   打开文件夹 / Blender / UE │
-└──── 读写：文件夹 + _asset.manifest.json ────┘
-```
+| 已实现 | 职责 |
+|---|---|
+| [前端](../../ui/src/) | `catalog/` 浏览与筛选，`details/` 详情与解析结果，`editing/` 草稿和撤回，`duplicates/` 哈希进度与重复报告。通过 `api.ts` 调用桌面命令。 |
+| [桌面端](../../src-tauri/src/) | `commands/` 接收请求，`ipc.rs` 统一参数和错误，`desktop.rs` 管理库连接与设置，`desktop/reports.rs` 管理报告缓存，`jobs/` 调度解析和哈希任务。 |
+| [核心库](../../crates/kagura-core/src/) | 校验清单、路径和引用。`parse/` 读取模型与动作，`index/` 维护 SQLite 索引、文件摘要与重复分组，`txn/` 处理单份清单编辑和撤回。 |
 
 **技术选型**
 - 桌面壳：**Tauri**（Rust 后端 + Web 前端），已定。Rust 生态有 BLAKE3、SQLite、JSON Schema 校验
 - 前端：React + TypeScript + Vite，虚拟列表 / 网格使用 TanStack Virtual
-- 预览：babylon-mmd（PMX、VMD、镜头、音频），不支持 MME
+- 目前显示已有预览图。M4.5 计划用 babylon-mmd 做模型预览，动作、镜头和音频播放留到 M5。
 - 索引：SQLite + FTS5（日文、中文全文搜索）
-- 解析：自写 PMX/VMD 头部解析（格式公开），readme 按 cp932 → utf-8 → gbk 解码
+- 已实现 PMX、PMD 和 VMD 流式解析。读取 readme 文本属于后续 [MCP 查询工具](../mcp-design.md#31-r查询)的规划。
 - 整理协作计划通过 [MCP 服务](../mcp-design.md)让外部 agents 查库、归类和提交元数据草稿。Kagura 本身不调用 LLM，负责校验、预检、执行、记日志和撤回。除符合自动执行条件的低风险草稿外，执行前均须用户确认。
-- workspace 声明 Rust 1.90+（本机 1.100，锁定的 Tauri 要求 1.90）。`jsonschema` 0.63 的 2020-12、跨文件 `$ref`、`unevaluatedProperties`、离线和 format 检查均通过与 Python 版的对照。`serde_json` 启用 `preserve_order`。索引使用 `rusqlite` 0.43.0（内嵌 SQLite 3.54.1，已验证 FTS5 trigram）和 `blake3` 1.8.7。
-- 参考实现：`_design\migration\plan.py`。Rust 版已逐条对照：`safe()` 7,105 个名字、8,824 条记录的目录全部一致
+- [Cargo 工作区](../../Cargo.toml)要求 Rust 1.90+。依赖与特性见[核心库设计](../core-design.md#4-依赖)，实际版本见 [Cargo.lock](../../Cargo.lock)。
+- 用 Python 迁移工具导出的 7,105 个名称、8,824 条初始目录映射做对照。后续归档变更由[真实库测试基线](../../crates/kagura-core/tests/index_real/live_baseline.rs)按批次叠加。
 
 ---
 
 ## 5. 功能清单与优先级
+
+下表列出产品目标。已交付范围见[里程碑](#6-里程碑)和[当前界面能力](../ui.md)。
 
 | 优先级 | 功能 |
 |---|---|
@@ -149,7 +149,7 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 | **M1 迁移计划表** | 扫描、规则 + LLM 归类、计划表；检查贴图跨目录引用、路径长度 | ✅ 完成 |
 | **M2 实际迁移** | 按 场景 → 模型 → 动作 整批迁移；全程记日志可撤回 | ✅ 完成（2026-11-23） |
 | **M2.5 迁移复核与修正** | 记录改名为 `_asset.manifest.json`、key 与文件夹对齐、作者别名表、保留目录、删除 Effects、15 组同名歌合并 / 拆分 | ✅ 完成（2026-11-24） |
-| **M3 Kagura MVP** | P0 全部：扫描、索引、浏览、筛选、详情、编辑 | ✅ 完成（2026-11-24） |
+| **M3 Kagura MVP** | 扫描、索引、浏览、筛选、详情、编辑与撤回 | ✅ 完成（2026-11-24） |
 | **M4 解析与去重** | P1：头部解析、去重、歌曲视图、模型预览 | 4.1～4.3 ✅，4.4～4.5 待做 |
 | **M5 预览与工程** | P2：动作预览、兼容提示、Projects、Blender 交接、只读 MCP | 2～4 周 |
 | **M6 扩展** | P3：MCP 写操作、Inbox + agent 归类、元数据补全、自动缩略图、UE5 | 按需 |
@@ -171,7 +171,7 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 
 M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编辑与撤回、并发与中断恢复，以及真实库索引、manifest 往返和目录对照（设 `KAGURA_LIBRARY=G:\MMD` 并加 `--include-ignored`）。
 
-自己检查库：`cargo run -p kagura-core --example check_library -- G:\MMD`
+日常检查使用 [开发环境](../../README.md#日常验证)准备的副本，运行 `cargo run --locked -p kagura-core --example check_library -- .\.local\tests\mini_library`。真实库复核见[交接记录](../handoff-20261222.md#复核真实库基线)。
 
 **和 Python 版的已知差异**（均不影响现有库）：浮点 `1e-05` 写成 `0.00001`；大小写折叠用完整 Unicode casefold，与 Python 3.10 有 116 个码点不同，库内名字均未用到；扫描更严格（错误层级标为 `UnexpectedDepth`，缺 `format` 视为外来文件）。
 
@@ -182,8 +182,14 @@ M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编�
 | 4.1 | 流式读取 PMX / PMD / VMD，按文件段报告解析错误，抽样与 Python 对照 | ✅ | `d951964` |
 | 4.2 | 增量缓存解析结果，详情显示模型与动作数据，筛选缺失贴图和非标准骨骼 | ✅ | `f0502ee` |
 | 4.3 | 后台并行 BLAKE3、暂停和续算、重复文件与资产集合报告、JSON 导出 | ✅ | `4f1bb42` `8d8baab` |
-| 4.4 | 歌曲视图对照帧数、时长和目标模型，比较动作需要的表情与模型表情。参考 [15 组同名歌案例](../reviews/song-dups-20261124.md) | 待做 | |
+| 4.4 | 歌曲视图对照动作与镜头的帧数、时长和目标模型，比较动作需要的表情与模型表情。参考 [15 组同名歌案例](../reviews/song-dups-20261124.md) | 下一项 | |
 | 4.5 | 使用 babylon-mmd 预览模型、旋转视角并切换变体 | 待做 | |
+
+**M4.4 的起点**　[歌曲详情](../../ui/src/details/Details.tsx)已能按部件分组、列出音频和跳转关联版本。单个文件的解析信息见 [ParsedFiles](../../ui/src/details/ParsedFiles.tsx)。下一步在歌曲详情集中对照这些信息，随该功能提取 `details/SongSection.tsx`。
+
+**编辑保护**　[App.tsx](../../ui/src/App.tsx)仍负责拦截未保存时的离开操作。已有[离线回归](../../ui/tests/scenarios.js)覆盖冲突重载与草稿保留。补齐保存中关窗、重扫和切库的交互用例后，再提取 `editing/useEditGuard.ts`。
+
+#### 阶段验收记录
 
 2026-11-24 完成 4.1～4.2，workspace 共 61 项测试通过。真实库 20,953 个模型与动作文件，首次解析并写入缓存用时 256.100 秒；98 个 VMD 的段结构或签名异常，诊断保存在索引中。详见[解析设计与实测](../core-design.md#310-parse模型与动作)。
 
@@ -191,7 +197,17 @@ M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编�
 
 ---
 
-## 7. 当前库概况（2026-11-24 复核）
+2026-12-22 完成代码库目录重构及复查修复。手动搬迁可保留编辑历史，普通切库失败会回滚索引。报告分页与导出共用同一版本，重载冲突清单前会保护草稿。测试结果和变更范围见[归档验收记录](../archive/refactoring.md#复查修复与回归验证)。
+
+## 7. 资产库基线与历史记录
+
+### 2026-12-22 归档后基线
+
+据[收尾验收](../reviews/closeout-20261222-applied.md#验收)，库内共 **8,550 份记录**，包括 1,895 份模型、1,339 份场景、2,202 首歌曲和 3,114 份动作素材。索引收录 95,971 个负载文件、2,702 条引用。九项库检查均为零，整包重复为零，保留 127 对用途独立的严格子集。
+
+当次盘点共 105,235 个文件，含上述负载、8,550 份清单和 714 个其他文件。撤回依赖 `_Duplicates` 的原件和 `_design\migration_runs` 的日志，见[批次与撤回说明](../handoff-20261222.md#资产归档与撤回)。
+
+### 2026-11-24 初始对照数据
 
 **Library：111,968 个文件，179.9 GB，8,824 份记录**
 
@@ -220,7 +236,7 @@ M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编�
 | Inbox | 8 | — | 旧笔记 txt |
 | Archives | 0 | — | 压缩包已解压归档，目录为空 |
 
-**历史记录**
+### 迁移和归档记录
 - 2026-11-22 首次扫描：约 24.4 万文件、290 GB
 - 2026-11-24 删除 `Library\Effects`（1,757 份记录，含 547 个 ray-mmd HDRI，约 42.6 GB）；记录清单在 `_design\migration_runs\effects-removal-20261124\`
 - 2026-11-24 [15 组同名歌复核与处理结果](../reviews/song-dups-20261124.md)。11 组合并，Satisfaction 按同名异曲区分，bad guy / Gentleman / Say So 按剪辑长度拆分。日志在 `_design\migration_runs\song-dedup-20261124\`
