@@ -50,6 +50,18 @@ pub(crate) struct Settings {
     pub root: Option<String>,
 }
 
+fn selection(root: &Path) -> Settings {
+    Settings {
+        root: Some(display(root)),
+    }
+}
+
+fn encode(settings: &Settings) -> serde_json::Result<Vec<u8>> {
+    let mut bytes = serde_json::to_vec_pretty(settings)?;
+    bytes.push(b'\n');
+    Ok(bytes)
+}
+
 #[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub(crate) struct LibraryStats {
@@ -185,17 +197,18 @@ impl Desktop {
             .map_err(|e| ApiError::new("settings_invalid", e))
     }
 
+    fn write_settings(path: &Path, bytes: &[u8]) -> io::Result<()> {
+        let dir = path.parent().expect("settings has a parent");
+        fs::create_dir_all(dir)?;
+        let mut temp = tempfile::NamedTempFile::new_in(dir)?;
+        temp.write_all(bytes)?;
+        temp.as_file().sync_all()?;
+        temp.persist(path)?;
+        Ok(())
+    }
+
     fn save_settings(&self, bytes: &[u8]) -> Reply<()> {
-        let save = || -> io::Result<()> {
-            let dir = self.settings.parent().expect("settings has a parent");
-            fs::create_dir_all(dir)?;
-            let mut temp = tempfile::NamedTempFile::new_in(dir)?;
-            temp.write_all(bytes)?;
-            temp.as_file().sync_all()?;
-            temp.persist(&self.settings)?;
-            Ok(())
-        };
-        save().map_err(|e| ApiError::new("settings_write", e))
+        Self::write_settings(&self.settings, bytes).map_err(|e| ApiError::new("settings_write", e))
     }
 
     pub fn current(&mut self) -> Reply<&mut Library> {
@@ -225,35 +238,53 @@ impl Desktop {
     }
 
     /// Returns true when reopening a library whose previous preview permissions were revoked.
-    pub fn open(&mut self, root: &Path, scope: &Scope) -> Reply<(LibraryStats, bool)> {
-        let root = root
-            .canonicalize()
-            .map_err(|e| ApiError::new("invalid_root", e))?;
+    pub fn open(&mut self, root: &Path, scope: &Scope, restore: bool) -> Reply<(LibraryStats, bool)> {
+        let root = root.canonicalize().map_err(|e| {
+            if e.kind() == io::ErrorKind::NotFound {
+                ApiError::new("root_missing", format!("找不到库根 {}", display(root)))
+            } else {
+                ApiError::new("invalid_root", e)
+            }
+        })?;
         if !root.join("Library").is_dir() {
             return Err(ApiError::new(
                 "invalid_root",
                 "请选择包含 Library 子目录的库根目录",
             ));
         }
-        let mut index = Index::open_for_library(&self.database, &root)?;
+        let mut index = if restore && self.database.is_file() {
+            Index::open_existing_for_library(&self.database, &root)?
+        } else {
+            Index::open_for_library(&self.database, &root)?
+        };
         index.set_edits_dir(self.settings.with_file_name("edits"));
         let previous = self.settings_bytes()?;
-        let selection = Settings {
-            root: Some(display(&root)),
-        };
+        let selection = selection(&root);
         // Persist the choice before committing the new cache. A settings error leaves the
         // active connection unchanged; a failed scan rolls back its SQLite transaction.
         let changed = previous
             .as_deref()
             .and_then(|bytes| serde_json::from_slice(bytes).ok())
             != Some(selection.clone());
-        if changed {
-            let mut encoded =
-                serde_json::to_vec_pretty(&selection).map_err(|e| ApiError::new("settings_write", e))?;
-            encoded.push(b'\n');
-            self.save_settings(&encoded)?;
+        if restore && changed {
+            return Err(ApiError::new("library_changed", "已保存的库根已变更，请重新打开"));
         }
-        let ready = index.update(&root).map_err(ApiError::from).and_then(|_| {
+        if changed {
+            self.save_settings(&encode(&selection).map_err(|e| ApiError::new("settings_write", e))?)?;
+        }
+        let ready = if restore {
+            // Settings can be one step ahead if the process stopped just before SQLite commit.
+            // Never clear a different cache on startup. Finish only a verified reattachment.
+            match index.library_meta()? {
+                Some(meta) if meta.root != display(&root) => index
+                    .reconnect_library(Path::new(&meta.root), &root, |_| Ok(()))
+                    .map(|_| ()),
+                _ => index.resume(&root).map(|_| ()),
+            }
+        } else {
+            index.update(&root).map(|_| ())
+        };
+        let ready = ready.map_err(ApiError::from).and_then(|_| {
             if let Err(error) = index.recover_edits(&root) {
                 // A failed switch must keep the UI's previous root paired with its own cache.
                 if let Some(old) = self.active.as_ref().filter(|old| old.root != root) {
@@ -294,5 +325,85 @@ impl Desktop {
         self.active = Some(library);
         self.hash_inventory()?;
         Ok((result, restart))
+    }
+
+    pub fn reconnect(&mut self, source: &str, target: &Path, scope: &Scope) -> Reply<(LibraryStats, bool)> {
+        let changed = || ApiError::new("library_changed", "当前库根已变更，请重新确认路径");
+        let previous = self.settings_bytes()?.ok_or_else(changed)?;
+        if serde_json::from_slice::<Settings>(&previous)
+            .ok()
+            .and_then(|s| s.root)
+            .as_deref()
+            != Some(source)
+        {
+            return Err(changed());
+        }
+        if self.hash_jobs.status()?.phase.active() {
+            return Err(ApiError::new(
+                "hash_busy",
+                "请先在「重复」中暂停哈希任务，等待读取结束后重试",
+            ));
+        }
+        if self.parse_jobs.status()?.phase == crate::parse_jobs::ParsePhase::Running {
+            return Err(ApiError::new("parse_busy", "请等待模型与动作解析完成后重试"));
+        }
+
+        // A missing root cannot be opened at startup. Never run open/update on a
+        // proposed replacement until it has been compared to the original cache.
+        let mut offline = None;
+        let lib = match &mut self.active {
+            Some(lib) if display(&lib.root) == source => lib,
+            Some(_) => return Err(changed()),
+            None => {
+                if !self.database.is_file() {
+                    return Err(ApiError::new(
+                        "index_missing",
+                        "找不到原索引，请使用「打开其他库」",
+                    ));
+                }
+                let mut index = Index::open_existing_for_library(&self.database, target)?;
+                index.set_edits_dir(self.settings.with_file_name("edits"));
+                offline.insert(Library {
+                    root: PathBuf::from(source),
+                    index,
+                    report: None,
+                    granted_previews: false,
+                })
+            }
+        };
+        let mut library = lib.stats()?;
+        let coverage = lib.index.hash_coverage()?;
+        let mut saved = false;
+        let save = |path: &Path| {
+            if fs::read(&self.settings)? != previous {
+                return Err(IndexError::Invalid("核对期间库设置已被修改".into()));
+            }
+            Self::write_settings(&self.settings, &encode(&selection(path))?)?;
+            saved = true;
+            Ok(())
+        };
+        let destination = match lib.index.reconnect_library(&lib.root, target, save) {
+            Ok(path) => path,
+            Err(error) => {
+                if saved {
+                    self.save_settings(&previous)?;
+                }
+                return Err(ApiError::new(
+                    "reconnect_failed",
+                    format!("无法重定向库根：{error}"),
+                ));
+            }
+        };
+        library.root = display(&destination);
+        let root = std::mem::replace(&mut lib.root, destination);
+        lib.report = None;
+        let restart = (lib.granted_previews && scope.forbid_directory(root.join("Library"), true).is_err())
+            || scope.is_forbidden(lib.root.join("Library"));
+        lib.granted_previews = false;
+        self.hash_jobs.inventory(&lib.root, &coverage)?;
+        if offline.is_some() {
+            self.active = offline;
+        }
+        Ok((library, restart))
     }
 }

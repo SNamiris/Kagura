@@ -128,11 +128,15 @@ impl Index {
         self.edits_dir = Some(path.into());
     }
 
-    fn edit_journal(&self, root: &Path) -> Result<Journal, TxnError> {
+    fn journal_dir(&self) -> Result<PathBuf, IndexError> {
         match &self.edits_dir {
-            Some(dir) => Journal::open(dir, root),
-            None => Journal::open(&Self::default_path()?.with_file_name("edits"), root),
+            Some(dir) => Ok(dir.clone()),
+            None => Ok(Self::default_path()?.with_file_name("edits")),
         }
+    }
+
+    fn edit_journal(&self, root: &Path) -> Result<Journal, TxnError> {
+        Journal::open(&self.journal_dir()?, root)
     }
 
     fn edit_path(&self, root: &Path, id: &str) -> Result<PathBuf, TxnError> {
@@ -308,7 +312,7 @@ impl Index {
                 new_hash: prior.entry.old_hash,
                 ..prior.entry
             },
-            root: prior.root,
+            root: root.to_string_lossy().into_owned(),
             old_bytes: String::from_utf8(bytes).map_err(|e| TxnError::Invalid(e.to_string()))?,
             undo_of: Some(entry_id.to_owned()),
         };

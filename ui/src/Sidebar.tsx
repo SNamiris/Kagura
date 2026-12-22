@@ -1,10 +1,11 @@
-import { FolderOpen, ListFilter, RotateCcw } from 'lucide-react'
+import { FolderInput, FolderOpen, ListFilter, RotateCcw } from 'lucide-react'
 import type { UiFilters } from './generated/UiFilters'
 import type { LibraryStats } from './generated/LibraryStats'
 import { emptyFilters, kinds, number, toggle, types } from './presentation'
 
-export function Sidebar({ filters, stats, onChange, choose, busy }: {
-  filters: UiFilters, stats: LibraryStats, onChange: (next: UiFilters) => void, choose: () => void, busy: boolean
+export function Sidebar({ filters, stats, onChange, choose, reconnect, busy }: {
+  filters: UiFilters, stats: LibraryStats, onChange: (next: UiFilters) => void,
+  choose: () => void, reconnect: () => void, busy: boolean
 }) {
   const changed = JSON.stringify(filters) !== JSON.stringify(emptyFilters)
   function selectType(type: string) {
@@ -44,6 +45,9 @@ export function Sidebar({ filters, stats, onChange, choose, busy }: {
           onChange={e => onChange({ ...filters, nonstandard_bones: e.target.checked })}/>非标准骨骼（角色）</label>
       </fieldset>
     </div>
-    <button className="switch-root" onClick={choose} disabled={busy}><FolderOpen size={16} />切换库文件夹</button>
+    <div className="root-actions">
+      <button onClick={choose} disabled={busy}><FolderOpen size={16} />切换库文件夹</button>
+      <button onClick={reconnect} disabled={busy} aria-haspopup="dialog"><FolderInput size={16} />重定向库根</button>
+    </div>
   </aside>
 }

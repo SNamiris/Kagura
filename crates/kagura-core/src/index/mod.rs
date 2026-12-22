@@ -1,4 +1,4 @@
-//! Rebuildable SQLite search cache. Source library files are only ever opened for reading.
+//! Rebuildable SQLite search cache. Scanning and indexing only read library files.
 
 pub mod dedup;
 mod detail;
@@ -6,6 +6,7 @@ mod formats;
 mod hash;
 mod paths;
 mod query;
+mod relocate;
 mod store;
 
 use std::{
@@ -69,7 +70,18 @@ impl Index {
     }
 
     pub fn open(path: impl AsRef<Path>) -> Result<Self, IndexError> {
-        let path = resolve_output(path.as_ref())?;
+        Self::open_cache(path.as_ref(), false)
+    }
+
+    /// Reconnecting must never create or replace the cache being recovered.
+    pub fn open_existing_for_library(path: &Path, root: &Path) -> Result<Self, IndexError> {
+        let target = resolve_output(path)?;
+        outside_library(&target, &root.canonicalize()?)?;
+        Self::open_cache(&target, true)
+    }
+
+    fn open_cache(path: &Path, existing_only: bool) -> Result<Self, IndexError> {
+        let path = resolve_output(path)?;
         if let Some(root) = env::var_os("KAGURA_LIBRARY").and_then(|dir| Path::new(&dir).canonicalize().ok())
         {
             outside_library(&path, &root)?;
@@ -91,10 +103,14 @@ impl Index {
                 )));
             }
         }
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let mut conn = Connection::open(&path)?;
+        let mut conn = if existing_only {
+            Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?
+        } else {
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            Connection::open(&path)?
+        };
         verify_cache(&conn, &path)?;
         let mode: String = conn.query_row("PRAGMA journal_mode=WAL", [], |row| row.get(0))?;
         if !mode.eq_ignore_ascii_case("wal") {
@@ -108,6 +124,9 @@ impl Index {
         let app_id = verify_cache(&tx, &path)?;
         let version: i32 = tx.query_row("PRAGMA user_version", [], |row| row.get(0))?;
         if version != SCHEMA_VERSION || app_id != APPLICATION_ID {
+            if existing_only {
+                return Err(IndexError::Invalid("没有可复用的当前版本索引".into()));
+            }
             drop_cache_schema(&tx)?;
             tx.execute_batch(include_str!("schema.sql"))?;
             tx.pragma_update(None, "application_id", APPLICATION_ID)?;
@@ -129,9 +148,18 @@ impl Index {
     }
 
     pub fn update(&mut self, root: &Path) -> Result<IndexChanges, IndexError> {
+        self.update_cache(root, false)
+    }
+
+    /// On automatic startup an empty directory may be the remnant of a moved library.
+    pub fn resume(&mut self, root: &Path) -> Result<IndexChanges, IndexError> {
+        self.update_cache(root, true)
+    }
+
+    fn update_cache(&mut self, root: &Path, restoring: bool) -> Result<IndexChanges, IndexError> {
         let root = root.canonicalize()?;
         outside_library(&self.path, &root)?;
-        store::update(&mut self.conn, &root)
+        store::update(&mut self.conn, &root, restoring)
     }
 }
 

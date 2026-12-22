@@ -27,7 +27,7 @@ pub(crate) enum HashPhase {
 }
 
 impl HashPhase {
-    fn active(self) -> bool {
+    pub(crate) fn active(self) -> bool {
         matches!(self, Self::Running | Self::Pausing | Self::Cancelling)
     }
 }

@@ -86,16 +86,45 @@ pub(crate) async fn choose_library<R: Runtime>(window: tauri::Window<R>) -> Repl
     .await
 }
 
+fn activate<R: Runtime>(
+    desktop: &Desktop,
+    app: &AppHandle<R>,
+    (stats, restart): (LibraryStats, bool),
+) -> Reply<LibraryStats> {
+    if restart {
+        app.request_restart();
+    } else {
+        desktop.parse_background(app)?;
+    }
+    Ok(stats)
+}
+
 #[tauri::command]
-pub(crate) async fn open_library<R: Runtime>(app: AppHandle<R>, root: Input<String>) -> Reply<LibraryStats> {
+pub(crate) async fn reconnect_library<R: Runtime>(
+    app: AppHandle<R>,
+    source: Input<String>,
+    target: Input<String>,
+) -> Reply<LibraryStats> {
     with_desktop(app, move |desktop, app| {
-        let (stats, restart) = desktop.open(Path::new(&root.0), &app.asset_protocol_scope())?;
-        if restart {
-            app.request_restart();
-        } else {
-            desktop.parse_background(app)?;
-        }
-        Ok(stats)
+        let result = desktop.reconnect(&source.0, Path::new(&target.0), &app.asset_protocol_scope())?;
+        activate(desktop, app, result)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn open_library<R: Runtime>(
+    app: AppHandle<R>,
+    root: Input<String>,
+    restore: Option<bool>,
+) -> Reply<LibraryStats> {
+    with_desktop(app, move |desktop, app| {
+        let result = desktop.open(
+            Path::new(&root.0),
+            &app.asset_protocol_scope(),
+            restore.unwrap_or(false),
+        )?;
+        activate(desktop, app, result)
     })
     .await
 }

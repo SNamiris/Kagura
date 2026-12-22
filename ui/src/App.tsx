@@ -9,6 +9,7 @@ import { Details } from './Details'
 import { DiscardDialog } from './DiscardDialog'
 import { Duplicates } from './Duplicates'
 import { EditHistory } from './EditHistory'
+import { ReconnectDialog } from './ReconnectDialog'
 import type { EditStatus } from './AssetEditor'
 import { Sidebar } from './Sidebar'
 import { useParseStatus } from './useParseStatus'
@@ -38,10 +39,13 @@ export default function App() {
   const [checking, setChecking] = useState(false)
   const [duplicates, setDuplicates] = useState(false)
   const [recent, setRecent] = useState(false)
+  const [reconnecting, setReconnecting] = useState(false)
+  const [savedRoot, setSavedRoot] = useState('')
   const [discardPrompt, setDiscardPrompt] = useState(false)
   const [detailRevision, setDetailRevision] = useState(0)
   const editStatus = useRef<EditStatus>('clean')
-  const undoing = useRef(false)
+  const working = useRef(false)
+  const setWorking = (value: boolean) => { working.current = value }
   const pending = useRef<(() => void) | null>(null)
   const [filtersVisible, setFiltersVisible] = useState(false)
   const searchBox = useRef<HTMLInputElement>(null)
@@ -49,7 +53,7 @@ export default function App() {
   const clearDetails = useCallback(() => setHistory([]), [])
   const onStatus = useCallback((status: EditStatus) => { editStatus.current = status }, [])
   const guard = useCallback((action: () => void) => {
-    if (editStatus.current === 'saving' || undoing.current) return
+    if (editStatus.current === 'saving' || working.current) return
     if (editStatus.current === 'dirty') {
       if (pending.current) return
       pending.current = action
@@ -74,7 +78,7 @@ export default function App() {
     if (!isTauri()) return
     const desktop = getCurrentWindow()
     const listener = desktop.onCloseRequested(event => {
-      if (editStatus.current === 'clean' && !undoing.current) return
+      if (editStatus.current === 'clean' && !working.current) return
       event.preventDefault()
       guard(() => { void desktop.destroy().catch((e: unknown) => setError(errorText(e))) })
     })
@@ -82,7 +86,7 @@ export default function App() {
   }, [guard])
   useEffect(() => {
     const beforeUnload = (e: BeforeUnloadEvent) => {
-      if (editStatus.current !== 'clean' || undoing.current) e.preventDefault()
+      if (editStatus.current !== 'clean' || working.current) e.preventDefault()
     }
     window.addEventListener('beforeunload', beforeUnload)
     return () => window.removeEventListener('beforeunload', beforeUnload)
@@ -93,8 +97,13 @@ export default function App() {
     let active = true
     api.settings().then(async settings => {
       if (!active || !settings.root) return
-      const stats = await api.open(settings.root)
-      if (active) setLibrary(stats)
+      try {
+        const stats = await api.open(settings.root, true)
+        if (active) setLibrary(stats)
+      } catch (e: unknown) {
+        if (active) setSavedRoot(settings.root)
+        throw e
+      }
     }).catch((e: unknown) => { if (active) setError(errorText(e)) })
       .finally(() => { if (active) setBusy(null) })
     return () => { active = false }
@@ -130,10 +139,20 @@ export default function App() {
       setBusy('open')
       const stats = await api.open(selection.root)
       setLibrary(stats)
+      setSavedRoot('')
       setScanCycle(n => n + 1)
       setInput(''); setQuery(''); setFilters(emptyFilters); clearDetails(); setFiltersVisible(false)
       setRevision(n => n + 1)
     } catch (e: unknown) { setError(errorText(e)) } finally { setBusy(null) }
+  }
+  function reconnected(stats: LibraryStats) {
+    setLibrary(stats)
+    setSavedRoot('')
+    setRevision(n => n + 1)
+    setReconnecting(false)
+    setFiltersVisible(false)
+    setError('')
+    setMessage('已连接到新库根，沿用原索引。')
   }
   async function rescan() {
     setDetailRevision(n => n + 1)
@@ -171,7 +190,8 @@ export default function App() {
       {busy && <span className="spinner"/>}<span data-testid={busy ? 'library-busy' : undefined}>{error || (busy ? loading : message)}</span>
       {!busy && <button className="icon-button" aria-label="关闭提示" onClick={() => { setError(''); setMessage('') }}><X size={14}/></button>}</div>}
     {library ? <div className="workspace">
-      <Sidebar stats={library} filters={filters} onChange={setFilters} choose={() => guard(() => { void choose() })} busy={!!busy}/>
+      <Sidebar stats={library} filters={filters} onChange={setFilters} choose={() => guard(() => { void choose() })}
+        reconnect={() => guard(() => setReconnecting(true))} busy={!!busy}/>
       <Catalog key={JSON.stringify([query, filters, sort, revision, parsedFilter && parsed?.revision])} query={query} filters={filters} sort={sort} setSort={setSort}
         parsingMatches={parsedFilter && parseActive}
         view={view} setView={setView} selected={selected} open={id => {
@@ -182,9 +202,12 @@ export default function App() {
         canEdit={!busy} guard={guard} onStatus={onStatus} saved={() => refreshAfterEdit('已保存修改')}
         back={history.length > 1 ? () => guard(() => setHistory(old => old.slice(0, -1))) : undefined}/>}
     </div> : <section className="welcome"><div className="welcome-inner"><span className="welcome-icon"><LibraryBig size={36} strokeWidth={1.4}/></span>
-      <h1>打开资产库</h1><p>{isTauri() ? '选择包含 Library 文件夹的库根目录。' : '请在 Kagura 桌面窗口中打开本地资产库。'}</p>
+      <h1>打开资产库</h1><p>{savedRoot ? '如果已移动整个库，请重定向库根以保留原索引。' :
+        isTauri() ? '选择包含 Library 文件夹的库根目录。' : '请在 Kagura 桌面窗口中打开本地资产库。'}</p>
       {busy ? <p className="loading" role="status" data-testid="library-busy"><span className="spinner"/>{loading}</p>
-        : <button className="primary" disabled={!isTauri()} onClick={() => void choose()}><FolderOpen size={17}/>选择库文件夹</button>}</div></section>}
+        : <>{savedRoot && <button className="primary" aria-haspopup="dialog" onClick={() => setReconnecting(true)}>重定向库根</button>}
+          <button className={savedRoot ? undefined : 'primary'} disabled={!isTauri()} onClick={() => void choose()}>
+            <FolderOpen size={17}/>{savedRoot ? '打开其他库' : '选择库文件夹'}</button></>}</div></section>}
     <footer className="statusbar"><span title={library?.root}><FolderOpen size={13}/>{library?.root ?? '尚未连接资产库'}</span>
       {library && <><span>{number(library.total)} 份资产</span>
         {parseActive && <span className="parse-status">{job.total
@@ -196,7 +219,9 @@ export default function App() {
         <span className="last-scan"><Activity size={13}/>上次扫描 {new Date(library.last_scan * 1000).toLocaleString('zh-CN',{hour12:false})}</span></>}</footer>
     {checking && <CheckDialog close={() => setChecking(false)}/>}
     {duplicates && library && <Duplicates root={library.root} close={() => setDuplicates(false)}/>}
-    {recent && <EditHistory close={() => setRecent(false)} guard={guard} setWorking={value => { undoing.current = value }}
+    {reconnecting && <ReconnectDialog source={library?.root ?? savedRoot}
+      close={() => setReconnecting(false)} setWorking={setWorking} reconnected={reconnected}/>}
+    {recent && <EditHistory close={() => setRecent(false)} guard={guard} setWorking={setWorking}
       restored={() => refreshAfterEdit('已撤回修改')}/>}
     {discardPrompt && <DiscardDialog keep={() => resolveDiscard(false)} discard={() => resolveDiscard(true)}/>}
   </main>

@@ -25,7 +25,8 @@ export const pageSize = 200
 export const api = {
   settings: () => invoke<Settings>('get_settings'),
   choose: () => invoke<Settings>('choose_library'),
-  open: (root: string) => invoke<LibraryStats>('open_library', { root }),
+  open: (root: string, restore = false) => invoke<LibraryStats>('open_library', { root, restore }),
+  reconnect: (source: string, target: string) => invoke<LibraryStats>('reconnect_library', { source, target }),
   stats: () => invoke<LibraryStats>('stats'),
   rescan: () => invoke<IndexChanges>('rescan'),
   parseStatus: () => invoke<ParseStatus>('parse_status'),
@@ -49,7 +50,7 @@ export const api = {
   suggestTags: (query: string, limit: number) => invoke<TagSuggestions>('suggest_tags', { query, limit }),
 }
 
-function isApiError(error: unknown): error is ApiError {
+export function isApiError(error: unknown): error is ApiError {
   return !!error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
     && 'code' in error && typeof error.code === 'string'
 }

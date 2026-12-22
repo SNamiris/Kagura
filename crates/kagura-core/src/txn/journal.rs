@@ -11,6 +11,9 @@ use tempfile::NamedTempFile;
 use super::{EditEntry, TxnError};
 use crate::scan::is_reparse;
 
+mod relocation;
+use relocation::Relocations;
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub(super) struct Record {
     #[serde(flatten)]
@@ -56,6 +59,11 @@ pub(super) fn sync_dir(dir: &Path) -> io::Result<()> {
 }
 
 impl Journal {
+    fn pending_path(dir: &Path, root: &Path) -> PathBuf {
+        let root_hash = blake3::hash(root.to_string_lossy().as_bytes());
+        dir.join(format!(".pending-{}.json", root_hash.to_hex()))
+    }
+
     pub fn open(dir: &Path, root: &Path) -> Result<Self, TxnError> {
         reject_reparse(dir)?;
         let dir = crate::index::resolve_output(dir)?;
@@ -72,8 +80,7 @@ impl Journal {
             .write(true)
             .open(lock)?;
         guard.lock()?;
-        let root_hash = blake3::hash(root.to_string_lossy().as_bytes());
-        let pending = dir.join(format!(".pending-{}.json", root_hash.to_hex()));
+        let pending = Self::pending_path(&dir, root);
         reject_reparse(&pending)?;
         Ok(Self {
             dir,
@@ -169,6 +176,7 @@ impl Journal {
     }
 
     pub fn recent(&self, root: &str, limit: usize) -> Result<Vec<EditEntry>, TxnError> {
+        let moves = Relocations::load(&self.dir)?;
         let mut result = Vec::new();
         let mut undone = HashSet::new();
         for path in self.months()? {
@@ -178,7 +186,7 @@ impl Journal {
             let mut month = Vec::new();
             for line in BufReader::new(File::open(path)?).lines() {
                 let row: Header = serde_json::from_str(&line?)?;
-                if row.root == root {
+                if moves.root(&row) == root {
                     month.push(row);
                 }
             }
@@ -196,12 +204,13 @@ impl Journal {
     }
 
     pub fn undo_target(&self, root: &str, entry_id: &str) -> Result<Record, TxnError> {
+        let moves = Relocations::load(&self.dir)?;
         let mut found = None;
         for path in self.months()? {
             for line in BufReader::new(File::open(path)?).lines() {
                 let line = line?;
                 let header: Header = serde_json::from_str(&line)?;
-                if header.root != root {
+                if moves.root(&header) != root {
                     continue;
                 }
                 if header.undo_of.as_deref() == Some(entry_id) {

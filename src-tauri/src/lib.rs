@@ -14,6 +14,7 @@ fn handlers<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Sen
     tauri::generate_handler![
         commands::get_settings,
         commands::choose_library,
+        commands::reconnect_library,
         commands::open_library,
         commands::rescan,
         commands::parse_status,

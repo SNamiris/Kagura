@@ -22,7 +22,7 @@ struct CachedAsset {
     stamp: FileStamp,
 }
 
-fn validate_report(report: &ScanReport) -> Result<()> {
+pub(super) fn validate_report(report: &ScanReport) -> Result<()> {
     if let Some(first) = report.errors.first() {
         return Err(IndexError::Invalid(format!(
             "{} scan error(s), first at {}: {}",
@@ -79,12 +79,17 @@ pub(super) fn rebuild(conn: &mut Connection, root: &Path, scan: &ScanReport) -> 
     Ok(changes)
 }
 
-pub(super) fn update(conn: &mut Connection, root: &Path) -> Result<IndexChanges> {
+pub(super) fn update(conn: &mut Connection, root: &Path, restoring: bool) -> Result<IndexChanges> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let previous: Option<String> = tx
         .query_row("SELECT root FROM meta WHERE id=1", [], |row| row.get(0))
         .optional()?;
     if previous.as_deref().is_some_and(|p| Path::new(p) != root) {
+        if restoring {
+            return Err(IndexError::Invalid(
+                "已保存的库根与索引不一致，已保留原索引".into(),
+            ));
+        }
         clear(&tx)?;
     }
     let cache = tx
@@ -110,6 +115,15 @@ pub(super) fn update(conn: &mut Connection, root: &Path) -> Result<IndexChanges>
         .collect();
     let scan = scan_for_update(root, &known);
     validate_report(&scan)?;
+    if restoring
+        && !cache.is_empty()
+        && scan.records.is_empty()
+        && !cache
+            .keys()
+            .any(|dir| scan.stamps.contains_key(&manifest_path(dir)))
+    {
+        return Err(IndexError::Invalid("原库根下已找不到资产，已保留原索引".into()));
+    }
     let changes = synchronize(&tx, root, &cache, &scan.records, &scan.stamps)?;
     for (path, stamp) in &ignored {
         if scan.stamps.get(path) != Some(stamp) {
@@ -161,6 +175,16 @@ fn record_id(record: &Record) -> Result<&str> {
     record.value["id"]
         .as_str()
         .ok_or_else(|| IndexError::Invalid(format!("missing id in {}", record.dir)))
+}
+
+pub(super) fn path_digest(stamps: &HashMap<String, FileStamp>) -> String {
+    let mut paths: Vec<_> = stamps.keys().collect();
+    paths.sort_unstable();
+    let mut digest = blake3::Hasher::new();
+    for path in paths {
+        digest.update(path.as_bytes()).update(&[0]);
+    }
+    digest.finalize().to_hex().to_string()
 }
 
 fn synchronize(
@@ -216,17 +240,11 @@ fn synchronize(
     write_files(tx, stamps, &owners, &mut changes)?;
     // Textures may be shared with an unowned sibling directory. Include scanned regular files
     // outside the assets table when deciding whether cached texture existence needs a new check.
-    let mut paths: Vec<_> = stamps.keys().collect();
-    paths.sort_unstable();
-    let mut digest = blake3::Hasher::new();
-    for path in paths {
-        digest.update(path.as_bytes()).update(&[0]);
-    }
     tx.execute(
         "UPDATE parse_state SET inventory_revision=inventory_revision+1,path_digest=?1
          WHERE path_digest!=?1 OR ?2",
         params![
-            digest.finalize().to_hex().as_str(),
+            path_digest(stamps),
             changes.files_changed != 0 || changes.files_deleted != 0
         ],
     )?;
