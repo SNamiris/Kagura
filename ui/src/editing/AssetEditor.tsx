@@ -4,8 +4,10 @@ import { api, errorText, isConflict } from '../api'
 import type { AssetDetail } from '../generated/AssetDetail'
 import type { EditPatch } from '../generated/EditPatch'
 import { assetName, typeOf } from '../presentation'
+import { ReloadDialog } from './ReloadDialog'
 
 export type EditStatus = 'clean' | 'dirty' | 'saving'
+const conflictMessage = '这份记录已在其他位置修改。请重新加载，核对最新版本后再保存。'
 
 function originalFields(detail: AssetDetail) {
   const m = detail.manifest
@@ -20,19 +22,41 @@ function originalFields(detail: AssetDetail) {
   }
 }
 
+export type EditFields = ReturnType<typeof originalFields>
+
 function addTag(tags: string[], input: string) {
   const tag = input.trim()
   return tag && !tags.includes(tag) ? [...tags, tag] : tags
 }
 
-export function AssetEditor({ detail, onStatus, cancel, saved, reload }: {
+function sameTags(a: string[], b: string[]) {
+  return a.length === b.length && a.every((tag, i) => b[i] === tag)
+}
+
+function changedUrl(base: string, value: string) {
+  return value !== base && value.trim() !== base
+}
+
+function mergeDraft(base: EditFields, draft: EditFields, latest: EditFields): EditFields {
+  // Apply only local additions and removals to the tags now on disk.
+  const tags = latest.tags.filter(tag => !base.tags.includes(tag) || draft.tags.includes(tag))
+  const added = draft.tags.filter(tag => !base.tags.includes(tag) && !tags.includes(tag))
+  return {
+    tags: sameTags(base.tags, latest.tags) ? draft.tags : [...tags, ...added],
+    rating: draft.rating === base.rating ? latest.rating : draft.rating,
+    note: draft.note === base.note ? latest.note : draft.note,
+    url: latest.url === base.url || changedUrl(base.url, draft.url) ? draft.url : latest.url,
+  }
+}
+
+export function AssetEditor({ detail, onStatus, cancel, saved, onReloaded }: {
   detail: AssetDetail
   onStatus: (status: EditStatus) => void
   cancel: () => void
   saved: () => void
-  reload: () => void
+  onReloaded: (latest: AssetDetail) => void
 }) {
-  const [base] = useState(() => originalFields(detail))
+  const base = originalFields(detail)
   const [draft, setDraft] = useState(base)
   const [input, setInput] = useState('')
   const [focused, setFocused] = useState(false)
@@ -40,6 +64,8 @@ export function AssetEditor({ detail, onStatus, cancel, saved, reload }: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
+  const [reloading, setReloading] = useState(false)
+  const [candidate, setCandidate] = useState<{ fields: EditFields, apply: () => void }>()
   const tagInput = useRef<HTMLInputElement>(null)
   const saving = useRef(false)
   const category = typeOf(detail.summary.asset_type)
@@ -47,13 +73,15 @@ export function AssetEditor({ detail, onStatus, cancel, saved, reload }: {
 
   const tags = addTag(draft.tags, input)
   const patch: EditPatch = {}
-  if (tags.length !== base.tags.length || tags.some((tag, i) => base.tags[i] !== tag)) patch.tags = tags
+  if (!sameTags(tags, base.tags)) patch.tags = tags
   if (draft.rating !== base.rating) patch.rating = draft.rating
   if (draft.note !== base.note) patch.note = draft.note
-  if (draft.url !== base.url && draft.url.trim() !== base.url) patch.source = { url: draft.url.trim() || null }
+  if (changedUrl(base.url, draft.url)) patch.source = { url: draft.url.trim() || null }
   const changed = Object.keys(patch).length > 0
+  const unsaved = changed || input !== '' || draft.url !== base.url
+  const merged = candidate && mergeDraft(base, draft, candidate.fields)
 
-  useEffect(() => { onStatus(busy ? 'saving' : changed ? 'dirty' : 'clean') }, [busy, changed, onStatus])
+  useEffect(() => { onStatus(busy ? 'saving' : unsaved ? 'dirty' : 'clean') }, [busy, unsaved, onStatus])
   useEffect(() => () => onStatus('clean'), [onStatus])
   useEffect(() => {
     if (!focused) return
@@ -82,12 +110,37 @@ export function AssetEditor({ detail, onStatus, cancel, saved, reload }: {
       await api.edit(detail.summary.id, patch, detail.base_hash)
       saved()
     } catch (e: unknown) {
-      setConflict(isConflict(e))
-      setError(isConflict(e) ? '这份记录已在其他位置修改。重新加载最新版本后可继续编辑。' : errorText(e))
+      const stale = isConflict(e)
+      setConflict(stale)
+      setError(stale ? conflictMessage : errorText(e))
     } finally {
       saving.current = false
       setBusy(false)
     }
+  }
+
+  async function reload() {
+    if (reloading) return
+    setReloading(true)
+    setError(conflictMessage)
+    try {
+      const latest = await api.asset(detail.summary.id)
+      setCandidate({ fields: originalFields(latest), apply: () => onReloaded(latest) })
+    } catch (e: unknown) {
+      setError(`读取最新版本失败，草稿已保留。${errorText(e)}`)
+    } finally {
+      setReloading(false)
+    }
+  }
+
+  function accept(keep: boolean) {
+    if (!candidate || !merged) return
+    candidate.apply()
+    setDraft(keep ? merged : candidate.fields)
+    if (!keep) setInput('')
+    setCandidate(undefined)
+    setConflict(false)
+    setError('')
   }
 
   return <form className="asset-editor" aria-label="编辑资产" onSubmit={e => { e.preventDefault(); void save() }}>
@@ -96,7 +149,7 @@ export function AssetEditor({ detail, onStatus, cancel, saved, reload }: {
         <span className="asset-medallion"><Icon size={23}/></span>
         <div><span className="type-label">{category.label}</span><h2>{assetName(detail.summary)}</h2></div>
       </div>
-      <fieldset disabled={busy || conflict} className="edit-fields">
+      <fieldset disabled={busy} className="edit-fields">
         <div className="edit-field">
           <div className="edit-label"><span>评分</span><span className="field-value">{draft.rating ? `${draft.rating} / 5` : '未评分'}</span></div>
           <div className="star-picker" role="group" aria-label="评分">
@@ -123,10 +176,12 @@ export function AssetEditor({ detail, onStatus, cancel, saved, reload }: {
           placeholder="https://" onChange={e => { const url = e.currentTarget.value; setDraft(old => ({ ...old, url })) }}/></label>
       </fieldset>
       {error && <div className="edit-error" role="alert"><p>{error}</p>
-        {conflict && <button type="button" onClick={reload}><RotateCcw size={14}/>重新加载</button>}</div>}
+        {conflict && <button type="button" disabled={reloading} onClick={reload}><RotateCcw size={14}/>{reloading ? '正在读取…' : '重新加载'}</button>}</div>}
     </div>
-    <div className="editor-actions"><span role="status">{busy ? '正在保存…' : changed ? '有未保存的修改' : ''}</span>
+    <div className="editor-actions"><span role="status">{busy ? '正在保存…' : unsaved ? '有未保存的修改' : ''}</span>
       <button type="button" disabled={busy} onClick={cancel}>取消</button>
       <button className="primary" type="submit" disabled={!changed || busy || conflict}><Check size={15}/>保存</button></div>
+    {candidate && merged && <ReloadDialog latest={candidate.fields} merged={{ ...merged, tags: addTag(merged.tags, input) }}
+      cancel={() => setCandidate(undefined)} accept={accept}/>}
   </form>
 }

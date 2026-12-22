@@ -37,5 +37,10 @@
 .undo-confirm { margin-top: 7px; padding: 9px; border-radius: 5px; background: var(--surface); font-size: 13px; }
 .undo-confirm > div { margin-top: 7px; justify-content: end; }
 .discard-dialog { width: min(350px, 92vw); }
-.discard-dialog h2 { font-size: 17px; }
-.discard-dialog p { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.discard-dialog h2, .reload-dialog h2 { font-size: 17px; }
+.discard-dialog p, .reload-dialog p { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.reload-dialog table { margin-top: 12px; width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+.reload-dialog th, .reload-dialog td { padding: 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.reload-dialog th:first-child { width: 68px; }
+.reload-dialog td { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reload-dialog .dialog-actions { flex-wrap: wrap; }

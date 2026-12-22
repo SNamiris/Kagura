@@ -46,26 +46,40 @@ export function Details({ id, close, follow, back, guard, onStatus, saved, canEd
   id: string, close: () => void, follow: (id: string) => void, back?: () => void,
   guard: (action: () => void) => void, onStatus: (status: EditStatus) => void, saved: () => void, canEdit: boolean, parseRevision: number,
 }) {
-  const [detail, setDetail] = useState<AssetDetail>()
+  const [snapshot, setSnapshot] = useState<{ detail: AssetDetail, parseRevision: number }>()
+  const detail = snapshot?.detail
   const [children, setChildren] = useState<AssetSummary[]>()
   const [rawOpen, setRawOpen] = useState(false)
   const [error, setError] = useState('')
-  const [attempt, setAttempt] = useState(0)
+  const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   useEffect(() => {
+    if (!loading && (!snapshot || snapshot.parseRevision === parseRevision)) return
     let active = true
-    api.asset(id).then(async data => {
+    api.asset(id).then(data => {
       if (!active) return
-      // A header refresh must preserve the open editor's manifest and optimistic-lock hash.
-      setDetail(current => current ? { ...current, model_info: data.model_info, motion_info: data.motion_info } : data)
-      if (data.summary.asset_type === 'song') {
-        const items = await api.children(id)
-        if (active) setChildren(items)
-      }
-    }).catch((e: unknown) => { if (active) setError(errorText(e)) })
+      setSnapshot(current => {
+        if (loading || !current) return { detail: data, parseRevision }
+        // A conflict may have been resolved since the background request started.
+        if (current !== snapshot) return current
+        return { detail: { ...current.detail, model_info: data.model_info, motion_info: data.motion_info }, parseRevision }
+      })
+      setLoading(false)
+    }).catch((e: unknown) => {
+      if (!active) return
+      setError(errorText(e))
+      setLoading(false)
+    })
     return () => { active = false }
-  }, [id, attempt, parseRevision])
+  }, [id, loading, parseRevision, snapshot])
   const asset = detail?.summary
+  useEffect(() => {
+    if (asset?.asset_type !== 'song') return
+    let active = true
+    api.children(id).then(items => { if (active) setChildren(items) })
+      .catch((e: unknown) => { if (active) setError(errorText(e)) })
+    return () => { active = false }
+  }, [id, asset])
   const manifest = object(detail?.manifest)
   const category = typeOf(asset?.asset_type ?? '')
   const Icon = category.icon
@@ -88,15 +102,15 @@ export function Details({ id, close, follow, back, guard, onStatus, saved, canEd
 
   return <aside className="details" aria-label="资产详情">
     <div className="panel-heading"><h2>{editing ? '编辑资产' : '资产详情'}</h2><div>
-      {detail && !editing && <button className="edit-trigger" disabled={!canEdit} onClick={() => setEditing(true)}><Pencil size={14}/>编辑</button>}
+      {detail && !editing && <button className="edit-trigger" disabled={!canEdit || loading} onClick={() => setEditing(true)}><Pencil size={14}/>编辑</button>}
       {back && <button className="icon-button" aria-label="返回上一资产" title="返回上一资产" onClick={back}><ArrowLeft size={16}/></button>}
       <button className="icon-button" aria-label="关闭详情" title="关闭详情" onClick={close}><X size={17}/></button></div></div>
     {editing && detail ? <AssetEditor detail={detail} onStatus={onStatus} saved={saved}
       cancel={() => guard(() => setEditing(false))}
-      reload={() => { setDetail(undefined); setError(''); setChildren(undefined); setAttempt(n => n + 1) }}/>
+      onReloaded={latest => { setSnapshot({ detail: latest, parseRevision }); setError('') }}/>
       : <div className="detail-scroll">
-      {error && <div className="error-box" role="alert">{error}<button onClick={() => { setError(''); setAttempt(n => n + 1) }}>重新载入详情</button></div>}
-      {!detail && !error && <p role="status">正在读取资产…</p>}
+      {error && <div className="error-box" role="alert">{error}<button disabled={loading} onClick={() => { setError(''); setLoading(true) }}>重新载入详情</button></div>}
+      {loading && <p role="status">正在读取资产…</p>}
       {asset && detail && <>
         <div className="detail-title" data-type={asset.asset_type}><span className="asset-medallion"><Icon size={23}/></span><div>
           <span className="type-label">{category.label}</span><h2>{assetName(asset)}</h2></div></div>
