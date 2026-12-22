@@ -3,9 +3,10 @@
 本地 MMD / 3D 资产的整理、浏览与简单预览工具。一个文件夹 = 一份资产，记录写在 `_asset.manifest.json`。
 
 - [开发规则](AGENTS.md) · [2026-12-22 交接与测试基线](docs/handoff-20261222.md)
-- 计划：[PLAN.md](PLAN.md)
+- [开发计划与里程碑](docs/plan/PLAN.md) · [代码库重构计划与预期目录](docs/plan/refactoring.md)
 - 核心库设计：[docs/core-design.md](docs/core-design.md)
 - MCP 设计：[docs/mcp-design.md](docs/mcp-design.md)
+- [资产归类与元数据复核](docs/classification-rules.md) · [Inbox 导入设计](docs/import-design.md) · [15 组同名歌复核](docs/reviews/song-dups-20261124.md)
 
 ## 结构
 

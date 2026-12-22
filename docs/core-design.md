@@ -1,6 +1,6 @@
 # Kagura 核心模块设计（Rust）
 
-> v0.1 · 2026-11-24 · 对应 PLAN.md 的 M3 / M4
+> v0.1 · 2026-11-24 · 对应[开发计划](plan/PLAN.md#6-里程碑)的 M3 / M4
 > 参考实现：`G:\MMD\_design\migration\plan.py`、`scan.py`、`transaction.py`
 
 ---
@@ -19,18 +19,18 @@
 ```
 E:\Repos\kagura\
 ├── Cargo.toml                 (workspace)
-├── crates\
-│   ├── kagura-core\           核心库（本文档的主体）
-│   └── kagura-mcp\            MCP 服务（M5 起，只依赖 core）
-├── src-tauri\                 Tauri 应用：只做命令转发和窗口
+├── crates\kagura-core\        核心库（本文档的主体）
+│   ├── src\                   库实现
+│   ├── examples\              开发和归档工具
+│   └── tests\                 集成测试、golden 和 fixtures
+├── src-tauri\                 Tauri 命令、桌面状态和后台任务
 ├── ui\                        前端
 ├── schemas\                   JSON Schema（从 _design\schemas 复制，编译时嵌入）
-├── tests\
-│   ├── golden\                Python 版导出的标准答案
-│   └── fixtures\              手工构造的小型测试库
 ├── tools\export_golden.py     导出标准答案的脚本
 └── docs\
 ```
+
+上图列出当前主要目录。后续调整见[代码库重构计划](plan/refactoring.md#预期目录)。M5 规划中的 [MCP 服务](mcp-design.md)将复用核心库。
 
 ---
 
@@ -95,7 +95,7 @@ pub fn check_target(root: &Path, target: &RelPath, extra: &[RelPath]) -> Result<
 
 ### 3.3 `manifest`
 
-manifest 保存人工维护的信息，可由文件推导的数据进入索引；兼容字段 `tech` 的读取、导出和快照规则见 [PLAN 第 8 节的数据分工原则](../PLAN.md#8-决定记录)。
+manifest 保存人工维护的信息，可由文件推导的数据进入索引；兼容字段 `tech` 的读取、导出和快照规则见 [PLAN 第 8 节的数据分工原则](plan/PLAN.md#8-决定记录)。
 
 - **读取**时记录 UTF-8 BOM 和换行风格。没有换行按 LF 处理。LF 与 CRLF 混用时记录各自数量，并在扫描报告中列出文件路径。
 - **写入**时保留字段顺序，使用两个空格缩进，保留非 ASCII 字符并以换行结尾。库内 manifest 统一为 LF，新文件默认使用 LF 且不带 BOM。写回已有文件时沿用原换行和 BOM，避免只改一个字段却让整份文件显示为改动。混用时选原文件中占多数的换行，数量相同则用新文件默认值，并在写出结果中标记换行已规范化。
@@ -319,18 +319,18 @@ Windows release 版本在空解析缓存上读取 20,953 个文件并写入结�
 
 ## 5. 对照测试
 
-用 Python 版对真实库导出标准答案，Rust 版逐条比对。
+用 Python 版对真实库导出标准答案，Rust 版逐条比对。下表的文件路径相对于 [crates/kagura-core/tests/](../crates/kagura-core/tests/)。
 
 | 文件 | 内容 | 来源 |
 |---|---|---|
 | `golden/safe.jsonl` | 库里出现过的所有作者、名称、歌名、作曲者、版本、后缀 → `safe()` 的结果 | `plan.safe` |
 | `golden/destination.jsonl` | 8,824 份记录的 id → 期望目录 | `plan.destination` + `known_songs` |
 | `golden/scan_summary.json` | 记录数（按类型）、跳过项清单 | `plan.iter_library_metadata` |
-| `golden/schema_cases.jsonl` | 若干合法和非法记录 → 是否通过 | `plan.validate` |
-| `fixtures/edge_names.json` | 手写边界用例：保留名（`CON`、`com1.txt`）、末尾点和空格、全角空格、UTF-16 截断边界（扩展汉字、emoji）、全是非法字符 | 手写 |
+| `fixtures/valid.json`、`fixtures/cases.json` | 合法样本和修改后的校验结果 | [Schema 对照测试](../crates/kagura-core/tests/schema_parity.rs) |
+| [../src/naming.rs](../crates/kagura-core/src/naming.rs) | 保留名、末尾点和空格、全角空格、UTF-16 截断边界、全是非法字符 | 手写单元测试 |
 
-- 标准答案里只存路径和 ID，不存文件内容，可以放进仓库。
-- 另外做一个小型测试库 `fixtures/mini_library/`，每类资产几份，包括外来 `info.json`、同名但 format 不对的 manifest、保留目录、重解析点（测试时临时创建），给 CI 用。
+- `golden/` 保存命名结果、目录映射与扫描摘要。Schema 校验样本单独保存在 `fixtures/`。
+- 日常测试使用 `fixtures/mini_library/` 及临时副本，覆盖外来 `info.json`、保留目录和同名但格式不同的 manifest。重解析点由测试临时创建。
 
 ---
 

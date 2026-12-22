@@ -75,7 +75,7 @@ G:\MMD\
 
 ## 3. 数据格式
 
-位于 `G:\MMD\_design\schemas\`（JSON Schema 2020-12）：
+资产记录使用 JSON Schema 2020-12，以仓库里的 [schemas](../../schemas/) 为准。
 
 | 文件 | 内容 |
 |---|---|
@@ -110,7 +110,7 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 - 预览：babylon-mmd（PMX、VMD、镜头、音频），不支持 MME
 - 索引：SQLite + FTS5（日文、中文全文搜索）
 - 解析：自写 PMX/VMD 头部解析（格式公开），readme 按 cp932 → utf-8 → gbk 解码
-- 整理协作：内置 **MCP 服务**（查询、读 manifest、提交修改草稿、校验、预检、执行与撤回），由外部 agents 归类和补元数据；工具本身不调用 LLM。写操作一律走「草稿 → schema 校验 → 预检 → 用户确认 → 执行 → 日志」
+- 整理协作计划通过 [MCP 服务](../mcp-design.md)让外部 agents 查库、归类和提交元数据草稿。Kagura 本身不调用 LLM，负责校验、预检、执行、记日志和撤回。除符合自动执行条件的低风险草稿外，执行前均须用户确认。
 - workspace 声明 Rust 1.90+（本机 1.100，锁定的 Tauri 要求 1.90）。`jsonschema` 0.63 的 2020-12、跨文件 `$ref`、`unevaluatedProperties`、离线和 format 检查均通过与 Python 版的对照。`serde_json` 启用 `preserve_order`。索引使用 `rusqlite` 0.43.0（内嵌 SQLite 3.54.1，已验证 FTS5 trigram）和 `blake3` 1.8.7。
 - 参考实现：`_design\migration\plan.py`。Rust 版已逐条对照：`safe()` 7,105 个名字、8,824 条记录的目录全部一致
 
@@ -133,8 +133,8 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 | P2 | Projects 视图：游戏 / Mod，关联原模型；发布前检查授权 |
 | P2 | 「在 Blender 中打开」（mmd_tools 脚本导入） |
 | P2 | MCP 服务（只读）：搜索、读 manifest、统计、校验 |
-| P3 | MCP 服务（写）：提交修改草稿、预检、执行、撤回，带确认与日志 |
-| P3 | Inbox 新资产导入 + agent 归类 + 人工复核队列 |
+| P3 | MCP 提交修改草稿和预检，Kagura 负责确认、执行、日志与撤回 |
+| P3 | [Inbox 新资产导入](../import-design.md) + [agent 归类](../classification-rules.md) + 人工复核队列 |
 | P3 | 元数据补全：作者、作曲者、授权（读 readme / PMX 注释，由 agent 经 MCP 提交） |
 | P3 | 缩略图自动生成（用预览层离屏渲染） |
 | P3 | UE5 支持：FBX / glTF 预览，导出路径给 UE Python 导入 |
@@ -166,7 +166,7 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 | 4 | `layout` + `scan`：按 key 算目录、只在预期深度找记录、跳过保留目录与重解析点、歌曲索引 | ✅ | `25cff65` |
 | 5 | `check`：报告共 9 项，包括 8 项一致性检查（含 `newline_style`）和 1 项扫描错误统计（`scan`）；`check_library` 命令约 1.8 秒 | ✅ | `068bf88` `5a0a4e4` |
 | 6 | `index`：SQLite + FTS5 trigram、增量更新、筛选与统计、按需 BLAKE3 | ✅ | `a39ae75` |
-| 7 | [Tauri 界面](docs/ui.md)：真实库扫描、虚拟网格与列表、筛选、详情与引用跳转、打开目录、库检查 | ✅ | `3fd73f3` |
+| 7 | [Tauri 界面](../ui.md)：真实库扫描、虚拟网格与列表、筛选、详情与引用跳转、打开目录、库检查 | ✅ | `3fd73f3` |
 | 8 | 在界面编辑标签、评分、简评和来源链接，校验冲突、同步索引、按日志撤回 | ✅ | `a0030d1` `78678c9` |
 
 M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编辑与撤回、并发与中断恢复，以及真实库索引、manifest 往返和目录对照（设 `KAGURA_LIBRARY=G:\MMD` 并加 `--include-ignored`）。
@@ -182,12 +182,12 @@ M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编�
 | 4.1 | 流式读取 PMX / PMD / VMD，按文件段报告解析错误，抽样与 Python 对照 | ✅ | `d951964` |
 | 4.2 | 增量缓存解析结果，详情显示模型与动作数据，筛选缺失贴图和非标准骨骼 | ✅ | `f0502ee` |
 | 4.3 | 后台并行 BLAKE3、暂停和续算、重复文件与资产集合报告、JSON 导出 | ✅ | `4f1bb42` `8d8baab` |
-| 4.4 | 歌曲视图对照帧数、时长和目标模型，比较动作需要的表情与模型表情 | 待做 | |
+| 4.4 | 歌曲视图对照帧数、时长和目标模型，比较动作需要的表情与模型表情。参考 [15 组同名歌案例](../reviews/song-dups-20261124.md) | 待做 | |
 | 4.5 | 使用 babylon-mmd 预览模型、旋转视角并切换变体 | 待做 | |
 
-2026-11-24 完成 4.1～4.2，workspace 共 61 项测试通过。真实库 20,953 个模型与动作文件，首次解析并写入缓存用时 256.100 秒；98 个 VMD 的段结构或签名异常，诊断保存在索引中。详见[解析设计与实测](docs/core-design.md#310-parse模型与动作)。
+2026-11-24 完成 4.1～4.2，workspace 共 61 项测试通过。真实库 20,953 个模型与动作文件，首次解析并写入缓存用时 256.100 秒；98 个 VMD 的段结构或签名异常，诊断保存在索引中。详见[解析设计与实测](../core-design.md#310-parse模型与动作)。
 
-2026-11-24 完成 4.3，workspace 68 项测试通过。4 线程从空哈希缓存读完全部 102,431 个负载文件，用时 195.518 秒。默认排除项下有 9,175 个重复组，可回收逻辑字节数为 29,964,763,613。另有 94 组疑似整份重复，涉及 189 份资产，以及 300 对严格子集。[去重口径与实测](docs/core-design.md#38-hash) · [重复页](docs/ui.md#重复)
+2026-11-24 完成 4.3，workspace 68 项测试通过。4 线程从空哈希缓存读完全部 102,431 个负载文件，用时 195.518 秒。默认排除项下有 9,175 个重复组，可回收逻辑字节数为 29,964,763,613。另有 94 组疑似整份重复，涉及 189 份资产，以及 300 对严格子集。[去重口径与实测](../core-design.md#38-hash) · [重复页](../ui.md#重复)
 
 ---
 
@@ -223,13 +223,13 @@ M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编�
 **历史记录**
 - 2026-11-22 首次扫描：约 24.4 万文件、290 GB
 - 2026-11-24 删除 `Library\Effects`（1,757 份记录，含 547 个 ray-mmd HDRI，约 42.6 GB）；记录清单在 `_design\migration_runs\effects-removal-20261124\`
-- 2026-11-24 15 组同名歌：11 组合并、Satisfaction 按 Remix 区分、bad guy / Gentleman / Say So 按剪辑长度拆分；日志在 `_design\migration_runs\song-dedup-20261124\`
+- 2026-11-24 [15 组同名歌复核与处理结果](../reviews/song-dups-20261124.md)。11 组合并，Satisfaction 按同名异曲区分，bad guy / Gentleman / Say So 按剪辑长度拆分。日志在 `_design\migration_runs\song-dedup-20261124\`
 - 2026-11-24 全部 8,824 份 manifest 由 CRLF 统一转为 LF（只改换行，内容不变）；备份、日志与 `undo.py` 在 `_design\migration_runs\manifest-lf-20261124\`。`Library\.editorconfig` 规定记录文件用 LF
-- 2026-11-26 执行 78 组已审定的整份重复合并，归档 79 份资产（2,763,909,271 负载字节）。库内剩 8,745 份记录，检查 0 个问题，16 组重复留待人工确认。[执行与撤回记录](docs/reviews/dup-assets-20261126-applied.md)
-- 2026-12-12 按人工决定完成余下 16 组合并，归档 16 份重复资产及 7 份父歌记录，库内剩 8,722 份记录。九项检查均为 0，整份重复降至 0 组。[执行与撤回记录](docs/reviews/dup-assets-20261212-applied.md)
-- 2026-12-20 完成 30 对严格子集归档，移出 1,123 个负载文件（1,522,257,343 字节），库内剩 8,692 份记录。九项检查均为 0，严格子集由 293 对降至 263 对。[执行与撤回记录](docs/reviews/subset-20261220-applied.md)
-- 2026-12-22 分两批归档 109 个子包及 6 份旧歌曲记录。库内 8,577 份记录、96,545 个索引负载文件、2,707 条引用。整份重复 0 组，严格子集 150 对，其中 127 对保留独立用途，另 23 对待复核。九项检查均为 0。[决定、验收与撤回](docs/reviews/subset-20261222-applied.md)
-- 2026-12-22 余下 23 对处理完毕，另归档 22 个包和 5 个旧父歌。当前 8,550 份记录，95,971 个索引负载、2,702 条引用，九项检查均为 0。整份重复 0 组，保留的 127 对与原 B 类逐项一致。[复核和恢复](docs/reviews/closeout-20261222-applied.md) · [旧名与路径](docs/reviews/closeout-20261222-paths.json)
+- 2026-11-26 执行 78 组已审定的整份重复合并，归档 79 份资产（2,763,909,271 负载字节）。库内剩 8,745 份记录，检查 0 个问题，16 组重复留待人工确认。[执行与撤回记录](../reviews/dup-assets-20261126-applied.md)
+- 2026-12-12 按人工决定完成余下 16 组合并，归档 16 份重复资产及 7 份父歌记录，库内剩 8,722 份记录。九项检查均为 0，整份重复降至 0 组。[执行与撤回记录](../reviews/dup-assets-20261212-applied.md)
+- 2026-12-20 完成 30 对严格子集归档，移出 1,123 个负载文件（1,522,257,343 字节），库内剩 8,692 份记录。九项检查均为 0，严格子集由 293 对降至 263 对。[执行与撤回记录](../reviews/subset-20261220-applied.md)
+- 2026-12-22 分两批归档 109 个子包及 6 份旧歌曲记录。库内 8,577 份记录、96,545 个索引负载文件、2,707 条引用。整份重复 0 组，严格子集 150 对，其中 127 对保留独立用途，另 23 对待复核。九项检查均为 0。[决定、验收与撤回](../reviews/subset-20261222-applied.md)
+- 2026-12-22 余下 23 对处理完毕，另归档 22 个包和 5 个旧父歌。当前 8,550 份记录，95,971 个索引负载、2,702 条引用，九项检查均为 0。整份重复 0 组，保留的 127 对与原 B 类逐项一致。[复核和恢复](../reviews/closeout-20261222-applied.md) · [旧名与路径](../reviews/closeout-20261222-paths.json)
 
 ---
 
@@ -249,13 +249,13 @@ M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编�
 
 **以后再定**
 - [ ] 子模块命名：等真开始做 UE5 支持再说
-- [x] MCP 工具清单与权限：见 `docs/mcp-design.md`。只读 + 提交草稿两级，执行只能在界面里由用户确认
+- [x] [MCP 工具与权限](../mcp-design.md)分为只读和提交草稿两级。执行与撤回由 Kagura 控制。
 
 ## 9. 相关文件
 
-- 仓库 `E:\Repos\kagura`：`docs/core-design.md`（核心库设计）、`docs/mcp-design.md`（MCP 设计）、`schemas/`（以仓库为准）
-- `G:\MMD\_design\schemas\`：JSON Schema（8 个，已复制进仓库）
-- `G:\MMD\_design\prompts\classify_prompt.md`：归类规则（可改写为给 agents 的 MCP 使用说明）
-- `G:\MMD\_design\migration\`：迁移脚本（plan.py 中的读取与路径函数可复用到 Kagura）
-- `G:\MMD\_design\review_20261123.md`、`review_song_dups_20261124.md`：复核记录
-- `G:\MMD\_design\trial_library\`：早期 29 份试填草稿（格式已过时，仅供参考）
+- [代码库重构计划与预期目录](refactoring.md)记录测试隔离、工具整理及桌面端和前端的模块划分。
+- [核心库设计](../core-design.md) · [MCP 设计](../mcp-design.md) · [资产 schema](../../schemas/)
+- [资产归类与元数据复核](../classification-rules.md)供 M5 的 `kagura://rules` 和 M6 草稿使用。[Inbox 导入设计](../import-design.md)记录计划中的拆包、预检、验收与撤回流程。
+- [15 组同名歌复核](../reviews/song-dups-20261124.md)记录歌曲版本判断的依据和实际处理结果。
+
+历史资料仍保存在资产库根下的 `_design/`。其中 `prompts/` 是原始提示词，`migration/plan.py` 是命名与路径规则的 Python 对照实现，`review_20261123.md` 是早期复核快照，`trial_library/` 的 29 份试填草稿格式已过时。撤回依赖 `migration_runs/` 和库根的 `_Duplicates/`，见[交接记录](../handoff-20261222.md)。

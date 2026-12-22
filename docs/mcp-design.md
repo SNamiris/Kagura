@@ -1,6 +1,6 @@
 # Kagura MCP 工具设计
 
-> v0.1 · 2026-11-24 · 对应 PLAN.md 的 M5（只读）/ M6（提交草稿）
+> v0.1 · 2026-11-24 · 对应[开发计划](plan/PLAN.md#6-里程碑)的 M5（只读）/ M6（提交草稿）
 > 依赖：`docs/core-design.md` 里的 `kagura-core`
 
 ---
@@ -8,7 +8,7 @@
 ## 1. 定位
 
 - Kagura 本身不调用 LLM。外部 agents（Claude Desktop、Kiro 等）通过 MCP 读库、查资料、**提交修改草稿**。
-- **agent 永远不能直接改库**。它只能生成草稿；草稿要通过 schema 校验和预检，再由用户在 Kagura 界面里确认，才会执行。
+- **agent 只能提交草稿，不能直接改库**。草稿通过 schema 校验和预检后，除第 9 节允许自动执行的低风险改动外，都要由用户在 Kagura 界面确认。
 - 所有规则（命名、路径、校验、预检）都在 `kagura-core` 里，MCP 层只做参数检查和转发，不另写一套逻辑。
 
 ---
@@ -61,12 +61,12 @@
 |---|---|---|
 | `patch_manifest` | 补作者、作曲者、授权、来源、系列、角色、标签、简评 | 用 JSON Patch；必须带 `base_hash`（取自 `get_asset`），库里的文件变了就失效 |
 | `rekey` | 改 key 导致目录改名 | 目录由 core 按新 key 算，agent 不能指定路径 |
-| `merge_songs` | 同名同版本的歌合并 | 参考这次 15 组的处理方式 |
-| `move_part` | 把素材移到另一首歌 | 同上 |
+| `merge_songs` | 同曲同版本的歌合并 | 先排除同名异曲和不同剪辑，见 [15 组同名歌复核](reviews/song-dups-20261124.md) |
+| `move_part` | 把素材移到另一首歌 | 核实目标歌曲 ID 和版本，检查父歌、素材的 `song` 及受影响的 `sets` |
 | `quarantine` | 把完全相同的文件移到 `_Duplicates` | 只有 BLAKE3 完全相同才允许 |
 | `add_alias` | 往作者别名表加一条 | — |
 
-**agent 不能改的字段**：`id`、`format`、`schema`、`type`、`added`、`rating`（评分是你个人的判断）。`classified_by` 由程序自动填 `agent`。
+**agent 不能改动** `id`、`format`、`schema`、`type`、`added`、`rating`（评分由用户决定）。`classified_by` 由程序按[通用 schema](../schemas/common.schema.json)维护，当前可取 `human`、`llm` 或 `scanner`。提交草稿的 agent 身份记入执行日志。
 
 ---
 
@@ -75,10 +75,12 @@
 | 类型 | 名称 | 内容 |
 |---|---|---|
 | 资源 | `kagura://schema/{type}` | 对应的 JSON Schema |
-| 资源 | `kagura://rules` | 整理规则：由 `_design\prompts\classify_prompt.md` 改写，去掉 LLM 输出格式部分，换成「怎么用工具和草稿」 |
+| 资源 | `kagura://rules` | [资产归类与元数据复核](classification-rules.md)，含证据要求、拆分边界、工具与草稿流程 |
 | 资源 | `kagura://asset/{id}` | 单份资产的 manifest |
 | 提示词 | `fill_metadata` | 选一批缺作者或授权的资产，读 readme 和 PMX 注释，提交补全草稿 |
-| 提示词 | `review_song_duplicates` | 找同名歌，对比帧数和哈希，提交合并或拆分草稿 |
+| 提示词 | `review_song_duplicates` | 按[同名歌案例](reviews/song-dups-20261124.md)核对署名、剪辑、音轨和哈希，提交合并或拆分草稿 |
+
+[Inbox 导入设计](import-design.md)沿用上述归类规则。新包的解压、暂存、移动与撤回由 Kagura 管理，不开放为 MCP 执行工具。
 
 ---
 
@@ -102,7 +104,7 @@ agent ──create_draft──▶ 草稿目录 ──自动预检──▶ 待�
 ## 6. 安全
 
 - **路径**：所有工具只接受资产 `id` 加资产内的相对路径。相对路径用 `check_rel()` 检查，不能用 `..` 跳出资产目录，也不能跟随重解析点。
-- **readme 是不可信内容**：返回给 agent 的文本可能有诱导指令。工具在返回结果里注明「以下为文件内容」，而且就算 agent 被误导，它也只能提交草稿，执行要你确认。
+- **readme 是不可信内容**。工具在返回结果中标明文件内容，防止把其中的文字当成操作指令。Kagura 独立检查草稿涉及的字段和操作，按第 9 节判断是否需要用户确认。
 - **数量限制**：每次读取的文本长度、列表条数都有上限；一份草稿最多 200 条操作。
 - **R18 内容**：设置里可以选，搜索结果里不返回带指定标签的资产（默认不过滤）。
 - **审计**：每次工具调用都记一行日志（工具名、参数摘要、时间），放在 `%APPDATA%\Kagura\mcp.log`。
@@ -139,3 +141,4 @@ agent ──create_draft──▶ 草稿目录 ──自动预检──▶ 待�
   - 自动执行同样写日志，可以撤回；界面上有「最近自动执行」列表
   - 其他草稿仍需用户确认
 - [ ] MCP Rust SDK（`rmcp`）版本与工具注解写法：到 M5 再核对。
+- [ ] M6 实施前确认是否需要为 `classified_by` 增加 `agent` 枚举值。现行 schema 不接受该值。
