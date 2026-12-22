@@ -1,4 +1,6 @@
 //! Balanced file-read benchmark. The nine runs use disjoint inventory rows: no file is read twice.
+mod common;
+
 use std::{
     env,
     error::Error,
@@ -13,7 +15,7 @@ use std::{
     time::Instant,
 };
 
-use kagura_core::{index::Index, scan::is_reparse};
+use kagura_core::scan::is_reparse;
 use rusqlite::{Connection, OpenFlags};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -150,11 +152,7 @@ fn main() -> Result<()> {
             .ok_or("usage: hash_bench [--uncached] <root> [index.sqlite] [MiB per run]")?,
     )
     .canonicalize()?;
-    let db = args
-        .next()
-        .map(PathBuf::from)
-        .map(Ok)
-        .unwrap_or_else(Index::default_path)?;
+    let db = common::index_path(args.next());
     let mib = args
         .next()
         .map(|s| s.to_string_lossy().parse::<u64>())

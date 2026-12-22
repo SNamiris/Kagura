@@ -1,3 +1,4 @@
+/.local/
 /target/
 **/target/
 node_modules/
@@ -6,7 +7,7 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
-# local index / drafts never live in the repo
+# Never track SQLite caches and sidecars.
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm

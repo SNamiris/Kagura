@@ -178,10 +178,11 @@ pub fn song_map(records: &[Record]) -> Result<SongMap>;   // 对应 known_songs(
 运行以下示例可在库外重建缓存，并查看耗时、数量和大小。
 
 ```powershell
-cargo run -p kagura-core --release --example build_index -- G:\MMD
+.\tools\local.ps1
+cargo run -p kagura-core --release --example build_index -- .\.local\tests\mini_library
 ```
 
-可在库根参数后追加自定义数据库路径。真实库对照测试使用系统临时数据库。设置 `KAGURA_LIBRARY` 后运行 `cargo test -p kagura-core --release --test index_real -- --ignored --nocapture`。
+`build_index`、`parse_library`、`hash_library` 和 `hash_bench` 默认共用仓库的 `.local/index/index.sqlite`。可在各自参数末尾指定其他开发索引，`hash_bench` 的索引参数位于每轮读取量之前。真实库对照测试使用 `.local/tmp/` 中的临时数据库。设置 `KAGURA_LIBRARY` 后运行 `cargo test -p kagura-core --release --test index_real -- --ignored --nocapture`。
 
 ### 3.8 `hash`
 

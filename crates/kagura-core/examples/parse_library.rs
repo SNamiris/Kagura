@@ -1,3 +1,5 @@
+mod common;
+
 use kagura_core::index::{Index, SearchFilters};
 use rusqlite::{Connection, OpenFlags};
 use std::{env, error::Error, path::PathBuf, time::Instant};
@@ -8,10 +10,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         args.next()
             .ok_or("usage: parse_library <library root> [index.sqlite]")?,
     );
-    let database = match args.next() {
-        Some(p) => PathBuf::from(p),
-        None => Index::default_path()?,
-    };
+    let database = common::index_path(args.next());
     if args.next().is_some() {
         return Err("unexpected argument".into());
     }

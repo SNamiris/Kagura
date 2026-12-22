@@ -10,7 +10,7 @@ use kagura_core::{
 use rusqlite::{Connection, OpenFlags};
 
 #[test]
-#[ignore = "set KAGURA_LIBRARY to the MMD root; the index is created in the system temp directory"]
+#[ignore = "set KAGURA_LIBRARY to the MMD root; the test uses a temporary index"]
 fn real_index() -> Result<(), Box<dyn Error>> {
     let Some(root) = env::var_os("KAGURA_LIBRARY").map(PathBuf::from) else {
         return Ok(());

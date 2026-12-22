@@ -1,4 +1,6 @@
-//! Hash asset payloads into the current cache, resuming any earlier run.
+//! Hash asset payloads into the development cache, resuming any earlier run.
+mod common;
+
 use kagura_core::index::{Index, DEFAULT_HASH_THREADS};
 use std::{env, error::Error, path::PathBuf, time::Instant};
 
@@ -16,11 +18,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     if !(1..=4).contains(&threads) {
         return Err("threads must be 1–4".into());
     }
-    let db = args
-        .next()
-        .map(PathBuf::from)
-        .map(Ok)
-        .unwrap_or_else(Index::default_path)?;
+    let db = common::index_path(args.next());
     if args.next().is_some() {
         return Err("unexpected argument".into());
     }

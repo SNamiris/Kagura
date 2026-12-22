@@ -1,0 +1,2 @@
+# Exclude local build products and test copies from source searches.
+/.local/

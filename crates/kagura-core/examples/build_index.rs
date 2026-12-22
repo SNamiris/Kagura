@@ -1,3 +1,5 @@
+mod common;
+
 use std::{env, error::Error, fs, io, path::PathBuf, time::Instant};
 
 use kagura_core::{index::Index, scan::scan_library_for_check};
@@ -6,10 +8,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut args = env::args_os().skip(1);
     let usage = || io::Error::other("usage: build_index <MMD root> [index.sqlite]");
     let root = PathBuf::from(args.next().ok_or_else(usage)?);
-    let path = match args.next() {
-        Some(path) => PathBuf::from(path),
-        None => Index::default_path()?,
-    };
+    let path = common::index_path(args.next());
     if args.next().is_some() {
         return Err(usage().into());
     }
