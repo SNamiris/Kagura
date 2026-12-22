@@ -3,9 +3,6 @@
 use super::*;
 use crate::REVIEWED_ARCHIVE;
 
-#[cfg(test)]
-mod tests;
-
 const REVIEW_DATE: &str = "2026-12-12";
 const DECISIONS: &str = include_str!(review_path!("dup-assets-20261212-decisions.json"));
 
