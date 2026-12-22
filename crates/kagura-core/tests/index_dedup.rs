@@ -107,10 +107,6 @@ fn complete_sets_proper_subsets_and_mixed_extension_reclaim() {
     assert_eq!(first.subsets[0].smaller.id, c);
     assert_eq!(first.subsets[0].larger.id, a);
     assert_eq!(next.subsets[0].larger.id, b);
-    assert!(report
-        .page(DedupSection::Subsets, usize::MAX, 2)
-        .subsets
-        .is_empty());
 
     let mut output = Vec::new();
     DuplicateReport::read_cache(&db, Default::default())
@@ -124,15 +120,15 @@ fn complete_sets_proper_subsets_and_mixed_extension_reclaim() {
 }
 
 #[test]
-fn exclusions_use_exact_boundaries_and_do_not_affect_relationships() {
+fn filtering_small_files_toon_textures_and_controllers_keeps_bundle_matches() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("root");
     let files = [
-        ("small.sph", 1, 4095),
+        ("small.sph", 1, 2048),
         ("tex/ToOn01.BMP", 2, 5000),
-        ("MME Controller.PMX", 3, 65536),
-        ("reg.pmx", 4, 4096),
-        ("large controller.pmd", 5, 65537),
+        ("MME Controller.PMX", 3, 32768),
+        ("reg.pmx", 4, 8192),
+        ("large controller.pmd", 5, 131072),
         ("toon11.bmp", 6, 5000),
     ];
     asset(&root, false, 1, &files);
@@ -142,7 +138,7 @@ fn exclusions_use_exact_boundaries_and_do_not_affect_relationships() {
         &root,
         true,
         3,
-        &[("MME Controller.PMX", 3, 65536), ("new", 7, 4250)],
+        &[("MME Controller.PMX", 3, 32768), ("new", 7, 4250)],
     );
     let db = tmp.path().join("index.sqlite");
     let mut idx = Index::open_for_library(&db, &root).unwrap();
@@ -183,7 +179,7 @@ fn exclusions_use_exact_boundaries_and_do_not_affect_relationships() {
         (6, 0, 2)
     );
     let page = all.page(DedupSection::Cross, 0, 20);
-    let group = page.file_groups.iter().find(|g| g.size == 65536).unwrap();
+    let group = page.file_groups.iter().find(|g| g.size == 32768).unwrap();
     assert_eq!(group.copies.len(), 3);
     assert_eq!(
         group

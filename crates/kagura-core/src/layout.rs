@@ -132,7 +132,7 @@ mod tests {
 
     #[test]
     fn reserved_at_song_level_only() {
-        for name in ["_AUDIO", "_lyricſ", "_DocS/inner"] {
+        for name in ["_AUDIO", "_Lyrics", "_DocS/inner"] {
             assert!(is_song_reserved(&format!("Library/Motions/song/{name}")));
         }
         for dir in [
@@ -145,19 +145,20 @@ mod tests {
     }
 
     #[test]
-    fn optional_components_and_unknown_song() {
+    fn song_titles_are_cleaned_for_windows_directories() {
+        let key = json!({"title":" Beat: Day/Night ", "composer":"Composer"});
         assert_eq!(
-            song_dir(&json!({"title":"a","composer":"b","edition":""})).unwrap(),
-            "Library/Motions/a_b"
+            song_dir(&key).unwrap(),
+            "Library/Motions/Beat_ Day_Night_Composer"
         );
-        assert_eq!(
-            song_dir(&json!({"title":"a","composer":"b"})).unwrap(),
-            "Library/Motions/a_b"
-        );
-        let mut v = json!({"type":"motion_part","key":{"part":"face","author":"a","suffix":""},"song":null});
+    }
+
+    #[test]
+    fn general_motion_has_no_song_but_a_song_reference_must_resolve() {
+        let mut v = json!({"type":"motion_part","key":{"part":"face","author":"Animator"},"song":null});
         assert_eq!(
             destination(&v, &SongMap::new()).unwrap(),
-            "Library/Motions/_General/face_a"
+            "Library/Motions/_General/face_Animator"
         );
         v["song"] = json!("missing");
         assert!(matches!(

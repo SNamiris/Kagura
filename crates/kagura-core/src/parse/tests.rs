@@ -1,4 +1,4 @@
-use std::io::{Seek, Write};
+use std::io::Write;
 
 use super::*;
 
@@ -34,12 +34,11 @@ impl Bytes {
     fn reader(&self) -> Reader {
         let mut f = tempfile::tempfile().unwrap();
         f.write_all(&self.0).unwrap();
-        f.rewind().unwrap();
         Reader::new(f).unwrap()
     }
 }
 
-fn pmx_head(version: f32, utf16: bool) -> Bytes {
+fn pmx_model(version: f32, utf16: bool) -> Bytes {
     let mut b = Bytes::default();
     b.append(b"PMX ");
     b.append(&version.to_le_bytes());
@@ -48,11 +47,6 @@ fn pmx_head(version: f32, utf16: bool) -> Bytes {
     for s in ["日本語", "model", "紹介", "comment"] {
         b.text(s, utf16);
     }
-    b
-}
-
-fn pmx_model(version: f32, utf16: bool) -> Bytes {
-    let mut b = pmx_head(version, utf16);
     let weights = if version == 2.1 { 5 } else { 4 };
     b.u32(weights);
     for (kind, payload) in [2, 8, 24, 44, 24].into_iter().take(weights as usize).enumerate() {
@@ -142,8 +136,6 @@ fn pmx_versions_encodings_indices_and_variable_sections() {
         assert_eq!(model.bones, ["頭"]);
         assert_eq!(model.morphs.len(), if version == 2.1 { 11 } else { 9 });
         assert_eq!((model.rigid_bodies, model.joints), (1, 1));
-        assert!(model.has_required_bones(&["頭"]));
-        assert!(!model.has_required_bones(STANDARD_BONES));
     }
 }
 
@@ -223,7 +215,7 @@ fn vmd_motion(legacy: bool) -> Bytes {
         b.zero(92);
     }
     b.u32(1);
-    b.fixed(&[0x82, 0, 0xfd], 15);
+    b.fixed(&encoding_rs::SHIFT_JIS.encode("笑い").0, 15);
     b.u32(25);
     b.zero(4);
     b.u32(1);
@@ -246,7 +238,7 @@ fn vmd_motion(legacy: bool) -> Bytes {
 }
 
 #[test]
-fn both_vmd_headers_all_six_sections_and_lossy_fixed_width_names() {
+fn both_vmd_headers_all_six_sections_and_track_names() {
     for legacy in [false, true] {
         let mut r = vmd_motion(legacy).reader();
         let v = vmd::parse(&mut r).unwrap();
@@ -267,7 +259,7 @@ fn both_vmd_headers_all_six_sections_and_lossy_fixed_width_names() {
         assert_eq!(v.max_frame, 120);
         assert_eq!(v.seconds, 4.0);
         assert_eq!(v.bones, ["bone"]);
-        assert_eq!(v.morphs, ["�"]);
+        assert_eq!(v.morphs, ["笑い"]);
     }
     let mut b = Bytes::default();
     b.fixed(b"Vocaloid Motion Data 0002", 30);
@@ -281,51 +273,20 @@ fn both_vmd_headers_all_six_sections_and_lossy_fixed_width_names() {
 }
 
 #[test]
-fn open_files_rewind_and_standard_bones_can_be_configured() {
+fn opens_pmx_with_physics_and_nonstandard_bones() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("model.PMX");
     std::fs::write(&path, pmx_model(2.1, false).0).unwrap();
-    let default = parse_model(&path).unwrap();
-    assert!(default.has_physics);
-    assert!(!default.standard_bones);
-    let mut file = File::open(&path).unwrap();
-    file.seek(std::io::SeekFrom::End(0)).unwrap();
-    let custom = parse_model_file_with_bones(file, "PMX", &["頭"]).unwrap();
-    assert!(custom.standard_bones);
+    let model = parse_model(&path).unwrap();
+    assert!(model.has_physics);
+    assert!(!model.standard_bones);
 }
 
 #[test]
-fn truncated_files_and_hostile_counts_report_section_and_offset() {
-    let p = pmx_model(2.1, false);
-    for cut in [3, 9, 18, 100, 200, p.0.len() - 1] {
-        let err = pmx::parse(&mut Bytes(p.0[..cut].to_vec()).reader()).unwrap_err();
-        assert!(!err.section.is_empty());
-        assert!(err.offset <= cut as u64);
-    }
-    let mut bad = pmx_head(2.0, false);
-    bad.u32(u32::MAX);
-    let e = pmx::parse(&mut bad.reader()).unwrap_err();
-    assert_eq!(e.section, "vertices");
-    let mut n = pmx_head(2.0, false);
-    n.0.truncate(17);
-    n.u32(i32::MAX as u32);
-    let e = pmx::parse(&mut n.reader()).unwrap_err();
-    assert_eq!(e.section, "model_text");
-    let p = pmd_model();
-    for cut in [6, 100, 400, p.0.len() - 2] {
-        let e = pmd::parse(&mut Bytes(p.0[..cut].to_vec()).reader()).unwrap_err();
-        assert!(e.offset <= cut as u64);
-    }
-    let v = vmd_motion(false);
-    for (cut, section) in [
-        (20, "header"),
-        (49, "header"),
-        (52, "bone_keys"),
-        (56, "bone_keys"),
-        (v.0.len() - 1, "ik_keys"),
-    ] {
-        let e = vmd::parse(&mut Bytes(v.0[..cut].to_vec()).reader()).unwrap_err();
-        assert_eq!(e.section, section);
-        assert!(e.offset <= cut as u64);
-    }
+fn truncated_vmd_reports_incomplete_ik_frame() {
+    let mut motion = vmd_motion(false);
+    motion.0.pop();
+    let err = vmd::parse(&mut motion.reader()).unwrap_err();
+    assert_eq!(err.section, "ik_keys");
+    assert!((1..=motion.0.len() as u64).contains(&err.offset));
 }

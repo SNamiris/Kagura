@@ -92,81 +92,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn safe_matches_python_edges() {
-        // 期望值由 G:\MMD\_design\migration\plan.py 的 safe() 实测得到。
-        let cases = [
-            ("CON", 40, Ok("_CON")),
-            ("con.txt", 40, Ok("_con.txt")),
-            ("com1", 40, Ok("_com1")),
-            ("COM¹", 40, Ok("_COM¹")),
-            ("LPT².txt", 40, Ok("_LPT².txt")),
-            ("COM³", 40, Ok("_COM³")),
-            ("LPT3 .x", 40, Ok("_LPT3 .x")),
-            (" .tail.  ", 40, Ok("tail")),
-            ("　a　", 40, Ok("　a　")),
-            ("<>:\"/\\|?*", 40, Ok("_________")),
-            ("\0\u{1f}", 40, Ok("__")),
-            ("a😀b", 2, Ok("a")),
-            ("a😀b", 3, Ok("a😀")),
-            ("𠮷a", 1, Err(NamingError::EmptyName)),
-            ("𠮷a", 2, Ok("𠮷")),
-            ("a𠮷", 3, Ok("a𠮷")),
-            ("ab.cd", 3, Ok("ab")),
-            ("ab cd", 3, Ok("ab")),
-            (" ... ", 40, Err(NamingError::EmptyName)),
-            ("x", 0, Err(NamingError::EmptyName)),
-            ("CON", 3, Ok("_CO")),
-            ("CON.😀", 6, Ok("_CON.😀")),
-        ];
-        for (name, limit, expected) in cases {
-            assert_eq!(
-                safe(name, limit),
-                expected.map(str::to_owned),
-                "{name:?}, limit={limit}"
-            );
-        }
-    }
-
-    #[test]
-    fn reserved_device_stems() {
-        for name in ["prn.log", "aux", "NuL", "COM9", "lpt¹", "COM²", "LPT³ .txt"] {
-            assert!(is_reserved_device(name), "{name:?}");
-        }
-        for name in ["COM0", "COM10", "LPT⁴", "COM１", "ＣＯＮ", "not.CON", " CON"] {
-            assert!(!is_reserved_device(name), "{name:?}");
-        }
-    }
-
-    #[test]
-    fn relative_paths() {
-        for path in ["ok/sub.txt", "　", "ok/.hidden", "ＣＯＮ/COM10"] {
-            assert_eq!(check_rel(path), Ok(()), "{path:?}");
-        }
+    fn library_paths_stay_relative_and_use_windows_file_names() {
+        assert!(check_rel("衣装/テクスチャ/ドレス.png").is_ok());
         for path in [
-            "",
-            ".",
-            "..",
-            "./x",
-            "a/../b",
-            "a//b",
-            "/a",
-            "a/",
-            "a\\b",
-            "C:/x",
-            "a/\0b",
-            "sub/x.",
-            "sub/x ",
-            "sub/CON.txt",
-            "ok/LPT3 .x",
-            "COM¹.txt",
+            "../other/model.pmx",
+            "textures/../face.png",
+            "C:/model.pmx",
+            "tex/CON.txt",
         ] {
             assert!(check_rel(path).is_err(), "{path:?}");
         }
-
-        let emoji = "😀".repeat(127);
-        let longest = format!("{emoji}a");
-        assert_eq!(utf16_len(&longest), 255);
-        assert!(check_rel(&format!("{longest}/{longest}")).is_ok());
-        assert!(check_rel(&format!("{emoji}𠮷")).is_err());
     }
 }

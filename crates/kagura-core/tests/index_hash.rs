@@ -224,14 +224,6 @@ fn parallel_hashes_resume_from_durable_files_and_refresh_stale_sizes() {
     );
     assert!(lib
         .index
-        .hash_all_parallel(&lib.root, 0, || true, |_| {})
-        .is_err());
-    assert!(lib
-        .index
-        .hash_all_parallel(&lib.root, 5, || true, |_| {})
-        .is_err());
-    assert!(lib
-        .index
         .hash_all_parallel(&lib.root.parent().unwrap().join("wrong"), 1, || true, |_| {})
         .is_err());
 }

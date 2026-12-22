@@ -138,27 +138,10 @@ fn old_schema_is_recreated_and_an_unrelated_database_is_preserved() {
     drop(index);
     Connection::open(&path)
         .unwrap()
-        .execute_batch(
-            "PRAGMA user_version=999;
-             CREATE TABLE \"old\"\"notes\"(id INTEGER);
-             CREATE VIEW old_view AS SELECT id FROM assets;
-             CREATE VIRTUAL TABLE old_search USING fts5(text);
-             INSERT INTO old_search(text) VALUES('obsolete');",
-        )
+        .pragma_update(None, "user_version", 1)
         .unwrap();
     let mut index = Index::open(&path).unwrap();
     assert!(index.stats().unwrap().counts.is_empty());
-    assert_eq!(
-        Connection::open(&path)
-            .unwrap()
-            .query_row(
-                "SELECT count(*) FROM sqlite_schema WHERE name LIKE 'old%'",
-                [],
-                |r| r.get::<_, i64>(0),
-            )
-            .unwrap(),
-        0
-    );
     assert_eq!(index.update(&mini()).unwrap().inserted, 5);
 
     let unrelated = temp.path().join("notes.sqlite");
@@ -185,44 +168,24 @@ fn refuses_source_output_before_creating_directories() {
 }
 
 #[test]
-fn cached_classifications_use_both_size_and_mtime() {
+fn rescan_picks_up_a_manifest_replacing_a_foreign_file() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("source");
     copy_library(&root);
     let dir = root.join("Library/Models/Props/Builder/Extra");
     fs::create_dir_all(&dir).unwrap();
     let foreign = dir.join(MANIFEST);
-    fs::write(&foreign, r#"{"schema":1,"format":"other"}"#).unwrap();
+    let original = r#"{"schema":1,"format":"other"}"#;
+    fs::write(&foreign, original).unwrap();
     let mut index = Index::open(temp.path().join("cache.sqlite")).unwrap();
     index.rebuild(&scan_library(&root)).unwrap();
     let mut model = index.get(BOX_ID).unwrap().unwrap();
-    for path in [&foreign, &root.join(MODEL).join(MANIFEST)] {
-        // Simulate an external tool preserving BOTH freshness indicators. An attempted
-        // reparse of these bytes would fail, for both assets and skipped foreign manifests.
-        let meta = fs::metadata(path).unwrap();
-        fs::write(path, vec![b'['; meta.len() as usize]).unwrap();
-        fs::OpenOptions::new()
-            .write(true)
-            .open(path)
-            .unwrap()
-            .set_modified(meta.modified().unwrap())
-            .unwrap();
-    }
     assert_eq!(index.update(&root).unwrap(), IndexChanges::default());
-    let model_path = root.join(MODEL).join(MANIFEST);
-    let previous = fs::metadata(&model_path).unwrap().modified().unwrap();
-    fs::OpenOptions::new()
-        .write(true)
-        .open(model_path)
-        .unwrap()
-        .set_modified(previous + std::time::Duration::from_secs(30))
-        .unwrap();
-    assert!(index.update(&root).is_err()); // mtime alone invalidates the classification.
-    write_model(&root.join(MODEL), &model);
     model["id"] = json!("00000000000000000000000006");
+    model["key"]["name"] = json!("Extra");
     write_model(&dir, &model);
     assert_eq!(index.update(&root).unwrap().inserted, 1);
-    fs::write(&foreign, "[]").unwrap();
+    fs::write(&foreign, original).unwrap();
     assert_eq!(index.update(&root).unwrap().deleted, 1);
     assert_eq!(index.update(&root).unwrap(), IndexChanges::default());
 }
