@@ -26,16 +26,40 @@ pub(crate) struct Settings {
     pub root: Option<String>,
 }
 
-fn selection(root: &Path) -> Settings {
-    Settings {
-        root: Some(display(root)),
-    }
+// Only the desktop reads this field. The public settings command still returns { root }.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Operation {
+    Switch,
+    Reconnect,
 }
 
-fn encode(settings: &Settings) -> serde_json::Result<Vec<u8>> {
-    let mut bytes = serde_json::to_vec_pretty(settings)?;
-    bytes.push(b'\n');
-    Ok(bytes)
+#[derive(Serialize, Deserialize)]
+struct Transition {
+    operation: Operation,
+    from: String,
+    to: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Selection {
+    root: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pending: Option<Transition>,
+}
+
+impl Selection {
+    fn encode(root: &Path, change: Option<(Operation, &str)>) -> serde_json::Result<Vec<u8>> {
+        let root = display(root);
+        let pending = change.map(|(operation, from)| Transition {
+            operation,
+            from: from.to_owned(),
+            to: root.clone(),
+        });
+        let mut bytes = serde_json::to_vec_pretty(&Self { root, pending })?;
+        bytes.push(b'\n');
+        Ok(bytes)
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -165,11 +189,40 @@ impl Desktop {
         Self::write_settings(&self.settings, bytes).map_err(|e| ApiError::new("settings_write", e))
     }
 
-    fn restore_settings(&self, previous: Option<&[u8]>) -> Reply<()> {
+    fn restore_settings(&self, written: &[u8], previous: Option<&[u8]>) -> Reply<()> {
+        if self.settings_bytes()?.as_deref() != Some(written) {
+            return Err(ApiError::new(
+                "library_changed",
+                "库设置已被修改，无法恢复先前的设置",
+            ));
+        }
         match previous {
             Some(bytes) => self.save_settings(bytes),
             None => fs::remove_file(&self.settings).map_err(|e| ApiError::new("settings_write", e)),
         }
+    }
+
+    // A crash after SQLite commit can leave a pending marker. Once meta.root matches,
+    // the marker is inert and can be cleared on the next successful open.
+    fn finish_transition(path: &Path, expected: &[u8], root: &Path) {
+        if fs::read(path).is_ok_and(|bytes| bytes == expected) {
+            if let Ok(bytes) = Selection::encode(root, None) {
+                let _ = Self::write_settings(path, &bytes);
+            }
+        }
+    }
+
+    fn require_idle(&self) -> Reply<()> {
+        if self.hash_jobs.status()?.phase.active() {
+            return Err(ApiError::new(
+                "hash_busy",
+                "请先在「重复」中暂停哈希任务，等待读取结束后重试",
+            ));
+        }
+        if self.parse_jobs.status()?.phase == ParsePhase::Running {
+            return Err(ApiError::new("parse_busy", "请等待模型与动作解析完成后重试"));
+        }
+        Ok(())
     }
 
     pub fn current(&mut self) -> Reply<&mut Library> {
@@ -184,7 +237,8 @@ impl Desktop {
 
     pub fn hash_inventory(&self) -> Reply<()> {
         if let Some(lib) = &self.active {
-            self.hash_jobs.inventory(&lib.root, &lib.index.hash_coverage()?)?;
+            self.hash_jobs
+                .inventory(&lib.root, &lib.index.hash_coverage_for_library(&lib.root)?)?;
         }
         Ok(())
     }
@@ -213,63 +267,81 @@ impl Desktop {
                 "请选择包含 Library 子目录的库根目录",
             ));
         }
-        let mut index = if restore && self.database.is_file() {
+        // No old worker may still be committing to this database during activation.
+        self.require_idle()?;
+        let previous = self.settings_bytes()?;
+        let saved = previous
+            .as_deref()
+            .and_then(|raw| serde_json::from_slice::<Selection>(raw).ok());
+        let target = display(&root);
+        let changed = saved.as_ref().is_none_or(|s| s.root != target);
+        if restore && changed {
+            return Err(ApiError::new("library_changed", "已保存的库根已变更，请重新打开"));
+        }
+        let pending = saved.as_ref().and_then(|s| s.pending.as_ref());
+        let mut index = if restore && (self.database.is_file() || pending.is_some()) {
             Index::open_existing_for_library(&self.database, &root)?
         } else {
             Index::open_for_library(&self.database, &root)?
         };
         index.set_edits_dir(self.settings.with_file_name("edits"));
-        let previous = self.settings_bytes()?;
-        let selection = selection(&root);
-        // Persist the choice before committing the new cache. A settings error leaves the
-        // active connection unchanged; a failed scan rolls back its SQLite transaction.
-        let changed = previous
-            .as_deref()
-            .and_then(|bytes| serde_json::from_slice(bytes).ok())
-            != Some(selection.clone());
-        if restore && changed {
-            return Err(ApiError::new("library_changed", "已保存的库根已变更，请重新打开"));
-        }
-        if changed {
-            self.save_settings(&encode(&selection).map_err(|e| ApiError::new("settings_write", e))?)?;
-        }
-        let ready = if restore {
-            // Settings can be one step ahead if the process stopped just before SQLite commit.
-            // Never clear a different cache on startup. Finish only a verified reattachment.
-            match index.library_meta()? {
-                Some(meta) if meta.root != display(&root) => index
-                    .reconnect_library(Path::new(&meta.root), &root, |_| Ok(()))
-                    .map(|_| ()),
-                _ => index.resume(&root).map(|_| ()),
+        let meta = index.library_meta()?;
+        let indexed = meta.as_ref().map(|m| m.root.as_str());
+        let source = indexed.filter(|s| *s != target);
+        // An identical copy is still a separate library. Only an explicit, matching
+        // reconnect may transfer edit history. Preserve ambiguous legacy caches.
+        let resume = match (restore, indexed, pending) {
+            (false, _, _) | (true, None, None) => None,
+            (true, Some(path), _) if path == target => None,
+            (true, Some(from), Some(change)) if change.from == from && change.to == target => {
+                Some(change.operation)
             }
-        } else {
-            index.update(&root).map(|_| ())
+            _ => {
+                return Err(ApiError::new(
+                    "library_changed",
+                    "无法确认上次切库的操作，请手动选择库文件夹",
+                ));
+            }
         };
-        let ready = ready.map_err(ApiError::from).and_then(|_| {
-            if let Err(error) = index.recover_edits(&root) {
-                // A failed switch must keep the UI's previous root paired with its own cache.
-                if let Some(old) = self.active.as_ref().filter(|old| old.root != root) {
-                    index.update(&old.root)?;
-                }
-                return Err(error.into());
-            }
-            Ok(())
-        });
+        let written = if !restore && (changed || pending.is_some() || source.is_some()) {
+            let bytes = Selection::encode(&root, source.map(|from| (Operation::Switch, from)))
+                .map_err(|e| ApiError::new("settings_write", e))?;
+            self.save_settings(&bytes)?;
+            Some(bytes)
+        } else {
+            None
+        };
+        let ready = match (resume, source) {
+            (Some(Operation::Reconnect), Some(from)) => index
+                .reconnect_library(Path::new(from), &root, |_| Ok(()))
+                .map(|_| ())
+                .map_err(ApiError::from),
+            _ => index
+                .update_and_recover(&root, restore && resume.is_none())
+                .map_err(ApiError::from),
+        };
         if let Err(error) = ready {
-            if changed {
-                self.restore_settings(previous.as_deref())?;
+            if let Some(bytes) = &written {
+                self.restore_settings(bytes, previous.as_deref())?;
             }
             return Err(error);
         }
+        if (restore && pending.is_some()) || (!restore && source.is_some()) {
+            if let Some(bytes) = written.as_deref().or(previous.as_deref()) {
+                Self::finish_transition(&self.settings, bytes, &root);
+            }
+        }
         let mut library = Library::new(root, index);
+        let mut restart = false;
         if let Some(old) = &self.active {
             if old.root == library.root {
                 library.granted_previews = old.granted_previews;
             } else {
-                old.revoke_previews(scope)?;
+                // The database has committed. Restart to drop stale permissions on failure.
+                restart = old.revoke_previews(scope).is_err();
             }
         }
-        let restart = scope.is_forbidden(library.root.join("Library"));
+        restart |= scope.is_forbidden(library.root.join("Library"));
         let result = library.stats()?;
         self.active = Some(library);
         self.hash_inventory()?;
@@ -287,15 +359,7 @@ impl Desktop {
         {
             return Err(changed());
         }
-        if self.hash_jobs.status()?.phase.active() {
-            return Err(ApiError::new(
-                "hash_busy",
-                "请先在「重复」中暂停哈希任务，等待读取结束后重试",
-            ));
-        }
-        if self.parse_jobs.status()?.phase == ParsePhase::Running {
-            return Err(ApiError::new("parse_busy", "请等待模型与动作解析完成后重试"));
-        }
+        self.require_idle()?;
 
         // A missing root cannot be opened at startup. Never run open/update on a
         // proposed replacement until it has been compared to the original cache.
@@ -317,20 +381,21 @@ impl Desktop {
         };
         let mut library = lib.stats()?;
         let coverage = lib.index.hash_coverage()?;
-        let mut saved = false;
+        let mut saved = None;
         let save = |path: &Path| {
             if fs::read(&self.settings)? != previous {
                 return Err(IndexError::Invalid("核对期间库设置已被修改".into()));
             }
-            Self::write_settings(&self.settings, &encode(&selection(path))?)?;
-            saved = true;
+            let bytes = Selection::encode(path, Some((Operation::Reconnect, source)))?;
+            Self::write_settings(&self.settings, &bytes)?;
+            saved = Some(bytes);
             Ok(())
         };
         let destination = match lib.index.reconnect_library(&lib.root, target, save) {
             Ok(path) => path,
             Err(error) => {
-                if saved {
-                    self.restore_settings(Some(&previous))?;
+                if let Some(bytes) = &saved {
+                    self.restore_settings(bytes, Some(&previous))?;
                 }
                 return Err(ApiError::new(
                     "reconnect_failed",
@@ -338,6 +403,9 @@ impl Desktop {
                 ));
             }
         };
+        if let Some(bytes) = saved {
+            Self::finish_transition(&self.settings, &bytes, &destination);
+        }
         library.root = display(&destination);
         // Reconnection is committed. Restart if the old permissions could not be revoked.
         let restart = lib.revoke_previews(scope).is_err() || scope.is_forbidden(destination.join("Library"));

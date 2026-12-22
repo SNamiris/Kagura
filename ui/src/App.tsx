@@ -128,6 +128,13 @@ export default function App() {
     return () => window.removeEventListener('keydown', keys)
   }, [guard, clearDetails])
 
+  async function retrySaved() {
+    setError(''); setBusy('open')
+    try {
+      setLibrary(await api.open(savedRoot, true))
+      setSavedRoot('')
+    } catch (e: unknown) { setError(errorText(e)) } finally { setBusy(null) }
+  }
   async function choose() {
     setDetailRevision(n => n + 1)
     setError('')
@@ -205,7 +212,9 @@ export default function App() {
       <h1>打开资产库</h1><p>{savedRoot ? '如果已移动整个库，请重定向库根以保留原索引。' :
         isTauri() ? '选择包含 Library 文件夹的库根目录。' : '请在 Kagura 桌面窗口中打开本地资产库。'}</p>
       {busy ? <p className="loading" role="status" data-testid="library-busy"><span className="spinner"/>{loading}</p>
-        : <>{savedRoot && <button className="primary" aria-haspopup="dialog" onClick={() => setReconnecting(true)}>重定向库根</button>}
+        : <>{savedRoot && <>
+          <button className="primary" title={savedRoot} onClick={() => void retrySaved()}><RefreshCw size={16}/>重试已保存库</button>
+          <button aria-haspopup="dialog" onClick={() => setReconnecting(true)}>重定向库根</button></>}
           <button className={savedRoot ? undefined : 'primary'} disabled={!isTauri()} onClick={() => void choose()}>
             <FolderOpen size={17}/>{savedRoot ? '打开其他库' : '选择库文件夹'}</button></>}</div></section>}
     <footer className="statusbar"><span title={library?.root}><FolderOpen size={13}/>{library?.root ?? '尚未连接资产库'}</span>

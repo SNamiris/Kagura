@@ -273,6 +273,43 @@ fn separate_connections_cannot_commit_the_same_base_twice() {
 }
 
 #[test]
+fn activation_rolls_back_the_entire_scan_if_pending_edits_are_unreadable() {
+    let fixture = Fixture::new();
+    let mut index = fixture.index();
+    let count = index.hash_all(|_| {}).unwrap().hashed_files;
+    assert!(count > 0);
+    let other = fixture._temp.path().join("other");
+    common::copy_mini_library(&other);
+    let root = dunce::canonicalize(&other).unwrap();
+    let digest = blake3::hash(root.to_string_lossy().as_bytes()).to_hex();
+    fs::create_dir_all(&fixture.journal).unwrap();
+    let pending = fixture.journal.join(format!(".pending-{digest}.json"));
+    fs::write(&pending, b"{").unwrap();
+    assert!(matches!(
+        index.update_and_recover(&other, false),
+        Err(TxnError::Json(_))
+    ));
+    assert_eq!(fs::read(&pending).unwrap(), b"{");
+    let mut reopened = fixture.index();
+    assert_eq!(
+        reopened
+            .hash_coverage_for_library(&fixture.root)
+            .unwrap()
+            .completed_files,
+        count
+    );
+    fs::remove_file(pending).unwrap();
+    reopened.update_and_recover(&other, false).unwrap();
+    assert_eq!(
+        reopened
+            .hash_coverage_for_library(&other)
+            .unwrap()
+            .completed_files,
+        0
+    );
+}
+
+#[test]
 fn pending_recovery_updates_only_bookkeeping_and_preserves_a_third_version() {
     let fixture = Fixture::new();
     let mut index = fixture.index();

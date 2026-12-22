@@ -282,12 +282,14 @@ impl Index {
     /// Synchronize one existing asset after an edit or recovery. Its payload files and
     /// their cached hashes belong to the asset directory and need no new enumeration.
     pub fn refresh_manifest(&mut self, root: &Path, id: &str) -> Result<(), IndexError> {
-        let tx = self
-            .conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let root = active_root(&tx, root)?;
-        current_manifest(&tx, &root, id)?
-            .ok_or_else(|| IndexError::Invalid(format!("索引中没有此资产：{id}")))?;
+        let tx = self.begin_write()?;
+        refresh_manifest_in(&tx, root, id)?;
         Ok(tx.commit()?)
     }
+}
+
+pub(crate) fn refresh_manifest_in(tx: &Transaction<'_>, root: &Path, id: &str) -> Result<(), IndexError> {
+    let root = active_root(tx, root)?;
+    current_manifest(tx, &root, id)?.ok_or_else(|| IndexError::Invalid(format!("索引中没有此资产：{id}")))?;
+    Ok(())
 }

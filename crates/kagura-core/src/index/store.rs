@@ -78,8 +78,7 @@ pub(super) fn rebuild(conn: &mut Connection, root: &Path, scan: &ScanReport) -> 
     Ok(changes)
 }
 
-pub(super) fn update(conn: &mut Connection, root: &Path, restoring: bool) -> Result<IndexChanges> {
-    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+pub(super) fn update(tx: &Transaction<'_>, root: &Path, restoring: bool) -> Result<IndexChanges> {
     let previous: Option<String> = tx
         .query_row("SELECT root FROM meta WHERE id=1", [], |row| row.get(0))
         .optional()?;
@@ -89,7 +88,7 @@ pub(super) fn update(conn: &mut Connection, root: &Path, restoring: bool) -> Res
                 "已保存的库根与索引不一致，已保留原索引".into(),
             ));
         }
-        clear(&tx)?;
+        clear(tx)?;
     }
     let cache = tx
         .prepare("SELECT rel_dir,id,manifest_mtime,manifest_size FROM assets")?
@@ -123,15 +122,14 @@ pub(super) fn update(conn: &mut Connection, root: &Path, restoring: bool) -> Res
     {
         return Err(IndexError::Invalid("原库根下已找不到资产，已保留原索引".into()));
     }
-    let changes = synchronize(&tx, root, &cache, &scan.records, &scan.stamps)?;
+    let changes = synchronize(tx, root, &cache, &scan.records, &scan.stamps)?;
     for (path, stamp) in &ignored {
         if scan.stamps.get(path) != Some(stamp) {
             tx.prepare_cached("DELETE FROM skipped_manifests WHERE path=?")?
                 .execute([path])?;
         }
     }
-    cache_skipped(&tx, &scan)?;
-    tx.commit()?;
+    cache_skipped(tx, &scan)?;
     Ok(changes)
 }
 

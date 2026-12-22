@@ -14,13 +14,15 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use rusqlite::{Connection, TransactionBehavior};
+use rusqlite::{Connection, Transaction, TransactionBehavior};
 use thiserror::Error;
 
 use crate::scan::ScanReport;
+pub(crate) use detail::refresh_manifest_in;
 pub use detail::{AssetDetail, AssetRef, LibraryMeta};
 pub use formats::{CachedParseError, ModelFileInfo, MotionFileInfo, ParseProgress};
 pub use hash::{HashJobProgress, HashProgress, HashReport, DEFAULT_HASH_THREADS};
+pub(crate) use paths::manifest_path_in;
 pub use query::{AssetSummary, IndexStats, Missing, SearchFilters, SearchPage, Sort};
 
 const SCHEMA_VERSION: i32 = 2;
@@ -157,9 +159,27 @@ impl Index {
     }
 
     fn update_cache(&mut self, root: &Path, restoring: bool) -> Result<IndexChanges, IndexError> {
+        let (tx, changes) = self.begin_update(root, restoring)?;
+        tx.commit()?;
+        Ok(changes)
+    }
+
+    pub(crate) fn begin_write(&mut self) -> Result<Transaction<'_>, IndexError> {
+        Ok(self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?)
+    }
+
+    pub(crate) fn begin_update(
+        &mut self,
+        root: &Path,
+        restoring: bool,
+    ) -> Result<(Transaction<'_>, IndexChanges), IndexError> {
         let root = root.canonicalize()?;
         outside_library(&self.path, &root)?;
-        store::update(&mut self.conn, &root, restoring)
+        let tx = self.begin_write()?;
+        let changes = store::update(&tx, &root, restoring)?;
+        Ok((tx, changes))
     }
 }
 

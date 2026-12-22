@@ -17,7 +17,7 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::{
-    index::{Index, IndexError},
+    index::{manifest_path_in, refresh_manifest_in, Index, IndexError},
     layout::{self, SongMap},
     manifest,
     scan::is_reparse,
@@ -140,7 +140,11 @@ impl Index {
     }
 
     fn edit_path(&self, root: &Path, id: &str) -> Result<PathBuf, TxnError> {
-        match self.manifest_path(root, id) {
+        Self::require_edit_path(self.manifest_path(root, id))
+    }
+
+    fn require_edit_path(path: Result<Option<PathBuf>, IndexError>) -> Result<PathBuf, TxnError> {
+        match path {
             Ok(Some(path)) => Ok(path),
             Ok(None) => Err(TxnError::Conflict("资产文件已移除或改名".into())),
             Err(IndexError::Io(e)) if e.kind() == io::ErrorKind::NotFound => {
@@ -203,10 +207,35 @@ impl Index {
         self.recover_locked(&root, &journal)
     }
 
+    /// Open a library without discarding the previous inventory if edit recovery fails.
+    /// As with edits and relocation, acquire the journal lock before the SQLite writer.
+    pub fn update_and_recover(&mut self, root: &Path, restoring: bool) -> Result<(), TxnError> {
+        let root = dunce::canonicalize(root)?;
+        let journal = self.edit_journal(&root)?;
+        let (tx, _) = self.begin_update(&root, restoring)?;
+        if let Some(record) = journal.pending()? {
+            Self::recover_pending(&tx, &root, &journal, record)?;
+        }
+        tx.commit().map_err(IndexError::from)?;
+        Ok(())
+    }
+
     fn recover_locked(&mut self, root: &Path, journal: &Journal) -> Result<(), TxnError> {
         let Some(record) = journal.pending()? else {
             return Ok(());
         };
+        let tx = self.begin_write()?;
+        Self::recover_pending(&tx, root, journal, record)?;
+        tx.commit().map_err(IndexError::from)?;
+        Ok(())
+    }
+
+    fn recover_pending(
+        tx: &rusqlite::Transaction<'_>,
+        root: &Path,
+        journal: &Journal,
+        record: Record,
+    ) -> Result<(), TxnError> {
         let archive = || -> Result<TxnError, TxnError> {
             let path = journal.archive_conflict()?;
             Ok(TxnError::Conflict(format!(
@@ -215,7 +244,7 @@ impl Index {
                 path.display()
             )))
         };
-        let path = match self.edit_path(root, &record.entry.id) {
+        let path = match Self::require_edit_path(manifest_path_in(tx, root, &record.entry.id)) {
             Ok(path) => path,
             Err(TxnError::Conflict(_) | TxnError::Index(IndexError::Invalid(_))) => return Err(archive()?),
             Err(e) => return Err(e),
@@ -229,7 +258,7 @@ impl Index {
         let (_file, bytes) = read_current(&path)?;
         let current = digest(&bytes);
         if current == record.entry.new_hash {
-            self.refresh_manifest(root, &record.entry.id)?;
+            refresh_manifest_in(tx, root, &record.entry.id)?;
             journal.publish(&record)?;
         } else if current != record.entry.old_hash {
             return Err(archive()?);

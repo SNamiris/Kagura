@@ -158,6 +158,15 @@ impl Index {
         coverage(&self.conn)
     }
 
+    /// Background jobs must verify the root and count committed hashes in the same snapshot.
+    pub fn hash_coverage_for_library(&self, root: &Path) -> Result<HashJobProgress, IndexError> {
+        let tx = self.conn.unchecked_transaction()?;
+        active_root(&tx, root)?;
+        let actual = coverage(&tx)?;
+        tx.commit()?;
+        Ok(actual)
+    }
+
     /// Hash indexed payloads on up to four independent file readers. Call update after inventory changes.
     /// Returning false from keep_running pauses/cancels this run. Finished files are durable; call again
     /// with the same library to resume. Incomplete files restart at their first byte.
@@ -256,10 +265,7 @@ impl Index {
             }
             Ok(())
         })?;
-        let tx = self.conn.transaction()?;
-        active_root(&tx, &root)?;
-        let actual = coverage(&tx)?;
-        tx.commit()?;
+        let actual = self.hash_coverage_for_library(&root)?;
         state.stopped = !keep_running();
         if !state.stopped && actual.completed_files != actual.total_files {
             return Err(invalid("哈希运行期间文件清单已更新，请继续计算剩余文件"));

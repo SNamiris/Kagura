@@ -66,6 +66,7 @@ fn library_commands_use_the_mini_library_and_reject_external_paths() {
         invoke("rescan", json!({})).unwrap(),
         serde_json::to_value(IndexChanges::default()).unwrap()
     );
+    super::wait_for_completion(&window, "parse_status");
     let empty = temp.path().join("not-a-library");
     fs::create_dir(&empty).unwrap();
     assert_eq!(

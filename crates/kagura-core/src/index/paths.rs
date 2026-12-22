@@ -4,7 +4,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, Transaction};
 
 use super::{Index, IndexError};
 use crate::{consts::MANIFEST, layout::expected_type, naming::check_rel, scan::is_reparse};
@@ -113,29 +113,47 @@ impl Index {
         entry: IndexedEntry<'_>,
     ) -> Result<Option<PathBuf>, IndexError> {
         let tx = self.conn.unchecked_transaction()?;
-        let root = active_root(&tx, root)?;
-        let (file, payload) = match entry {
-            IndexedEntry::Directory => (None, None),
-            IndexedEntry::Manifest => (Some(MANIFEST), None),
-            IndexedEntry::Payload(rel) => {
-                check_rel(rel).map_err(|e| IndexError::Invalid(e.to_string()))?;
-                (Some(rel), Some(rel))
-            }
-        };
-        let row: Option<(String, String)> = tx
-            .query_row(
-                "SELECT rel_dir,type FROM assets WHERE id=?1
-                AND (?2 IS NULL OR EXISTS(SELECT 1 FROM files WHERE asset_id=?1 AND rel=?2))",
-                params![id, payload],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        let Some((dir, ty)) = row else {
-            return Ok(None);
-        };
-        validate_asset_dir(&dir, &ty)?;
-        let (path, _) = checked_entry(&root, &dir, file)?;
+        let path = indexed_path_in(&tx, root, id, entry)?;
         tx.commit()?;
-        Ok(Some(PathBuf::from(display_path(&path))))
+        Ok(path)
     }
+}
+
+pub(crate) fn manifest_path_in(
+    tx: &Transaction<'_>,
+    root: &Path,
+    id: &str,
+) -> Result<Option<PathBuf>, IndexError> {
+    indexed_path_in(tx, root, id, IndexedEntry::Manifest)
+}
+
+fn indexed_path_in(
+    tx: &Transaction<'_>,
+    root: &Path,
+    id: &str,
+    entry: IndexedEntry<'_>,
+) -> Result<Option<PathBuf>, IndexError> {
+    let root = active_root(tx, root)?;
+    let (file, payload) = match entry {
+        IndexedEntry::Directory => (None, None),
+        IndexedEntry::Manifest => (Some(MANIFEST), None),
+        IndexedEntry::Payload(rel) => {
+            check_rel(rel).map_err(|e| IndexError::Invalid(e.to_string()))?;
+            (Some(rel), Some(rel))
+        }
+    };
+    let row: Option<(String, String)> = tx
+        .query_row(
+            "SELECT rel_dir,type FROM assets WHERE id=?1
+                AND (?2 IS NULL OR EXISTS(SELECT 1 FROM files WHERE asset_id=?1 AND rel=?2))",
+            params![id, payload],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    let Some((dir, ty)) = row else {
+        return Ok(None);
+    };
+    validate_asset_dir(&dir, &ty)?;
+    let (path, _) = checked_entry(&root, &dir, file)?;
+    Ok(Some(PathBuf::from(display_path(&path))))
 }
