@@ -17,9 +17,15 @@ use crate::{
     jobs::hash::HashStatus,
 };
 
-async fn snapshot<R: Runtime>(app: AppHandle<R>, options: DedupOptions) -> Reply<Arc<DuplicateReport>> {
+async fn snapshot<R: Runtime>(
+    app: AppHandle<R>,
+    options: DedupOptions,
+    snapshot_id: Option<String>,
+    first_page: bool,
+) -> Reply<Arc<DuplicateReport>> {
     let (request, database) = with_desktop(app.clone(), move |d, _| {
-        Ok((d.current()?.report_request(options)?, d.database().to_owned()))
+        let request = d.current()?.report_request(options, snapshot_id, first_page)?;
+        Ok((request, d.database().to_owned()))
     })
     .await?;
     let (root, revision) = match request {
@@ -34,10 +40,7 @@ async fn snapshot<R: Runtime>(app: AppHandle<R>, options: DedupOptions) -> Reply
         Ok(Arc::new(report))
     })
     .await?;
-    with_desktop(app, move |d, _| {
-        d.current()?.cache_report(revision, options, report)
-    })
-    .await
+    with_desktop(app, move |d, _| d.current()?.cache_report(&revision, report)).await
 }
 
 #[tauri::command]
@@ -47,8 +50,9 @@ pub(crate) async fn dedup_page<R: Runtime>(
     section: Input<DedupSection>,
     offset: Input<usize>,
     limit: Input<usize>,
+    snapshot_id: Input<Option<String>>,
 ) -> Reply<DedupPage> {
-    let report = snapshot(app, options.0).await?;
+    let report = snapshot(app, options.0, snapshot_id.0, offset.0 == 0).await?;
     background(move || Ok(report.page(section.0, offset.0, limit.0.min(200)))).await
 }
 
@@ -134,8 +138,9 @@ pub(crate) async fn export_duplicates<R: Runtime>(
     app: AppHandle<R>,
     window: tauri::Window<R>,
     options: Input<DedupOptions>,
+    snapshot_id: Input<Option<String>>,
 ) -> Reply<ExportedReport> {
-    let report = snapshot(app, options.0).await?;
+    let report = snapshot(app, options.0, snapshot_id.0, false).await?;
     background(move || {
         let picker = window
             .dialog()

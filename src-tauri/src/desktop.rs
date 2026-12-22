@@ -3,15 +3,14 @@ use std::{
     fs,
     io::{self, Write},
     path::{Path, PathBuf},
-    sync::Arc,
 };
 
-use kagura_core::index::{
-    dedup::{DedupOptions, DuplicateReport},
-    AssetSummary, Index, IndexError,
-};
+use kagura_core::index::{AssetSummary, Index, IndexError};
 use serde::{Deserialize, Serialize};
 use tauri::scope::fs::Scope;
+
+mod reports;
+pub(crate) use reports::ReportRequest;
 
 use crate::{
     ipc::{display, ApiError, Reply},
@@ -52,19 +51,8 @@ pub(crate) struct LibraryStats {
     pub explicit_license: BTreeMap<String, usize>,
 }
 
-struct SavedReport {
-    revision: (i64, u64),
-    options: DedupOptions,
-    report: Arc<DuplicateReport>,
-}
-
-pub(crate) enum ReportRequest {
-    Ready(Arc<DuplicateReport>),
-    Build { root: PathBuf, revision: (i64, u64) },
-}
-
 pub(crate) struct Library {
-    report: Option<SavedReport>,
+    reports: reports::ReportCache,
     pub root: PathBuf,
     pub index: Index,
     granted_previews: bool,
@@ -75,42 +63,9 @@ impl Library {
         Self {
             root,
             index,
-            report: None,
+            reports: Default::default(),
             granted_previews: false,
         }
-    }
-
-    pub fn report_request(&self, options: DedupOptions) -> Reply<ReportRequest> {
-        let revision = self.index.dedup_revision()?;
-        if let Some(saved) = &self.report {
-            if saved.revision == revision && saved.options == options {
-                return Ok(ReportRequest::Ready(saved.report.clone()));
-            }
-        }
-        Ok(ReportRequest::Build {
-            root: self.root.clone(),
-            revision,
-        })
-    }
-
-    pub fn cache_report(
-        &mut self,
-        revision: (i64, u64),
-        options: DedupOptions,
-        report: Arc<DuplicateReport>,
-    ) -> Reply<Arc<DuplicateReport>> {
-        if self.root != report.root() {
-            return Err(ApiError::new("library_changed", "资产库已切换，请重新打开报告"));
-        }
-        // A concurrent write leaves the snapshot readable but invalidates it for future requests.
-        if self.index.dedup_revision()? == revision {
-            self.report = Some(SavedReport {
-                revision,
-                options,
-                report: report.clone(),
-            });
-        }
-        Ok(report)
     }
 
     pub fn stats(&self) -> Reply<LibraryStats> {
@@ -387,7 +342,7 @@ impl Desktop {
         // Reconnection is committed. Restart if the old permissions could not be revoked.
         let restart = lib.revoke_previews(scope).is_err() || scope.is_forbidden(destination.join("Library"));
         lib.root = destination;
-        lib.report = None;
+        lib.reports = Default::default();
         lib.granted_previews = false;
         self.hash_jobs.inventory(&lib.root, &coverage)?;
         if offline.is_some() {

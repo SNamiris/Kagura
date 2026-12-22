@@ -34,9 +34,10 @@ export const api = {
   startHash: (threads: number) => invoke<HashStatus>('start_hash', { threads }),
   pauseHash: () => invoke<HashStatus>('pause_hash'),
   cancelHash: () => invoke<HashStatus>('cancel_hash'),
-  duplicates: (options: DedupOptions, section: DedupSection, limit: number, offset: number) =>
-    invoke<DedupPage>('dedup_page', { options, section, limit, offset }),
-  exportDuplicates: (options: DedupOptions) => invoke<ExportedReport>('export_duplicates', { options }),
+  duplicates: (options: DedupOptions, section: DedupSection, limit: number, offset: number, snapshotId: string) =>
+    invoke<DedupPage>('dedup_page', { options, section, limit, offset, snapshotId }),
+  exportDuplicates: (options: DedupOptions, snapshotId: string) =>
+    invoke<ExportedReport>('export_duplicates', { options, snapshotId }),
   search: (query: string, filters: UiFilters, sort: SortSpec, offset: number) =>
     invoke<SearchPage>('search', { query, filters, sort, limit: pageSize, offset }),
   asset: (id: string) => invoke<AssetDetail>('get_asset', { id }),

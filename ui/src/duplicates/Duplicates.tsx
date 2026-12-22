@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Download, RefreshCw } from 'lucide-react'
-import { api, errorText } from '../api'
+import { api, errorText, isApiError } from '../api'
 import { DedupHashTask } from './DedupHashTask'
 import { DedupOverview, DedupResults } from './DedupResults'
 import type { DedupOptions } from '../generated/DedupOptions'
@@ -28,13 +28,25 @@ export function Duplicates({ root, close }: { root: string, close: () => void })
   const [view, setView] = useState<Tab>('overview')
   const [page, setPage] = useState(0)
   const [options, setOptions] = useState(defaults)
-  const [revision, setRevision] = useState(0)
+  const [snapshotId, setSnapshotId] = useState(() => crypto.randomUUID())
   const [loaded, setLoaded] = useState<{ key: string, data: DedupPage }>()
   const [loadError, setLoadError] = useState<{ key: string, text: string }>()
   const [feedback, setFeedback] = useState<{ text: string, error: boolean }>()
   const [exporting, setExporting] = useState(false)
-  const refresh = useCallback(() => setRevision(value => value + 1), [])
-  const key = JSON.stringify([root, options, view, page, revision])
+  const refresh = useCallback(() => {
+    setPage(0)
+    setSnapshotId(crypto.randomUUID())
+    setFeedback(undefined)
+  }, [])
+  const expired = useCallback(() => {
+    refresh()
+    setFeedback({ text: '报告已过期，已刷新并返回第一页。', error: false })
+  }, [refresh])
+  const refreshAfterJob = useCallback(() => {
+    refresh()
+    setFeedback({ text: '哈希进度已更新，报告已返回第一页。', error: false })
+  }, [refresh])
+  const key = JSON.stringify([root, options, view, page, snapshotId])
   const data = loaded?.key === key ? loaded.data : undefined
   const problem = !data && loadError?.key === key ? loadError.text : undefined
   const section = view === 'overview' ? 'cross' : view
@@ -48,7 +60,7 @@ export function Duplicates({ root, close }: { root: string, close: () => void })
   useEffect(() => {
     let active = true
     const timer = setTimeout(() => {
-      api.duplicates(options, section, view === 'overview' ? 0 : pageSize, page * pageSize).then(result => {
+      api.duplicates(options, section, view === 'overview' ? 0 : pageSize, page * pageSize, snapshotId).then(result => {
         if (!active) return
         if (view !== 'overview' && page > 0 && page * pageSize >= result.total) {
           setPage(Math.max(0, Math.ceil(result.total / pageSize) - 1))
@@ -56,17 +68,21 @@ export function Duplicates({ root, close }: { root: string, close: () => void })
         }
         setLoaded({ key, data: result })
         scroll.current?.scrollTo({ top: 0 })
-      }).catch((e: unknown) => { if (active) setLoadError({ key, text: errorText(e) }) })
+      }).catch((e: unknown) => {
+        if (!active) return
+        if (page > 0 && isApiError(e) && e.code === 'report_expired') expired()
+        else setLoadError({ key, text: errorText(e) })
+      })
     }, 0)
     return () => { active = false; clearTimeout(timer) }
-  }, [key, options, section, view, page])
+  }, [key, options, section, view, page, snapshotId, expired])
 
   function browse(next: Tab) {
     setView(next); setPage(0); setFeedback(undefined)
   }
   function toggle(field: keyof DedupOptions) {
     setOptions(old => ({ ...old, [field]: !old[field] }))
-    setPage(0); setFeedback(undefined)
+    refresh()
   }
   function open(id: string, rel?: string) {
     setFeedback(undefined)
@@ -76,9 +92,12 @@ export function Duplicates({ root, close }: { root: string, close: () => void })
   async function exportReport() {
     setExporting(true); setFeedback(undefined)
     try {
-      const result = await api.exportDuplicates(options)
+      const result = await api.exportDuplicates(options, snapshotId)
       if (result.path) setFeedback({ text: '已导出至 ' + result.path, error: false })
-    } catch (e: unknown) { setFeedback({ text: errorText(e), error: true }) }
+    } catch (e: unknown) {
+      if (isApiError(e) && e.code === 'report_expired') expired()
+      else setFeedback({ text: errorText(e), error: true })
+    }
     finally { setExporting(false) }
   }
 
@@ -93,7 +112,7 @@ export function Duplicates({ root, close }: { root: string, close: () => void })
     </div></header>
     {feedback && <div className={'dedup-feedback' + (feedback.error ? ' dedup-error' : '')} role={feedback.error ? 'alert' : 'status'}>{feedback.text}</div>}
     <div className="dedup-workspace"><aside className="dedup-sidebar">
-      <DedupHashTask root={root} summary={loaded?.data.summary} refresh={refresh}/>
+      <DedupHashTask root={root} summary={loaded?.data.summary} refresh={refreshAfterJob}/>
       <fieldset className="dedup-options"><legend>显示排除项</legend>
         {switches.map(s => <label key={s.key}><input type="checkbox" checked={options[s.key]} onChange={() => toggle(s.key)}/>
           <span>{s.name}<small>{s.hint}</small></span></label>)}

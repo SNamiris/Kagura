@@ -44,6 +44,8 @@ Kagura 会读取资产清单，核对 `Library` 内的相对文件路径和已�
 
 进入跨资产或资产内文件组，展开可查看每份副本所属资产和相对路径。「打开所在文件夹」定位到该文件的实际父目录。小文件、通用 toon 和小型场景控制器可分别显示。整份重复和子集页使用全部已哈希负载，点击目录按钮打开相应资产根。可回收量按内容大小计算。确认两份资产的用途、引用和授权后，再决定是否进入后续整理草稿。
 
+任务进度实时更新。翻页、切换报告视图和导出共用同一份报告，后台新算出的哈希不会改变当前分组顺序。点击「刷新报告」、调整排除项或后台任务结束时会重新读取报告并回到第一页。如果翻页时报告已过期，界面会提示并返回第一页。
+
 「导出 JSON」通过系统保存对话框将当前筛选的完整报告写至库外，包含跨资产组、资产内组、整份和子集。浏览、切换排除项或导出只读取资产库。
 
 ## 编辑与撤回
@@ -64,7 +66,7 @@ Kagura 会读取资产清单，核对 `Library` 内的相对文件路径和已�
 | `rescan`、`stats` | 增量扫描并返回资产和文件变更数，或读取当前库的统计与扫描时间。 |
 | `parse_status`、`parse-progress` 事件 | 读取后台解析快照或订阅当前库的解析进度、完成与中断状态。 |
 | `hash_status`、`start_hash(threads)`、`pause_hash`、`cancel_hash`、`hash-progress` 事件 | 控制可续算的 BLAKE3 任务，查询或订阅进度。 |
-| `dedup_page(options, section, offset, limit)`、`export_duplicates(options)` | 浏览各类重复关系，或使用系统保存对话框导出完整 JSON 报告。 |
+| `dedup_page(options, section, offset, limit, snapshotId?)`、`export_duplicates(options, snapshotId?)` | 传入同一标识浏览或导出同一份报告。新标识从第一页开始，省略时按当前索引读取。 |
 | `open_copy_folder(id, rel)` | 核验文件属于该资产，打开副本的实际父目录。 |
 | `search(query, filters, sort, limit, offset)` | 返回当前页、总数和短词搜索标记。 |
 | `get_asset(id)`、`song_children(songId)` | 读取完整 manifest、绝对路径、文件摘要、双向引用，或列出歌曲的素材。 |

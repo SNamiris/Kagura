@@ -27,13 +27,13 @@ fn report_cache_checks_options_revision_and_library_when_a_worker_returns() {
 
     let library = desktop.current().unwrap();
     let options = DedupOptions::default();
-    let ReportRequest::Build { revision, .. } = library.report_request(options).unwrap() else {
+    let ReportRequest::Build { revision, .. } = library.report_request(options, None, true).unwrap() else {
         panic!("a newly opened library cannot have a cached report");
     };
     let report = Arc::new(DuplicateReport::read_cache(&database, options).unwrap());
-    library.cache_report(revision, options, report.clone()).unwrap();
+    library.cache_report(&revision, report.clone()).unwrap();
     assert!(matches!(
-        library.report_request(options).unwrap(),
+        library.report_request(options, None, true).unwrap(),
         ReportRequest::Ready(saved) if Arc::ptr_eq(&saved, &report)
     ));
     let include_small = DedupOptions {
@@ -41,29 +41,139 @@ fn report_cache_checks_options_revision_and_library_when_a_worker_returns() {
         ..options
     };
     assert!(matches!(
-        library.report_request(include_small).unwrap(),
+        library.report_request(include_small, None, true).unwrap(),
         ReportRequest::Build { .. }
     ));
 
     // Simulate an inventory change between reading a report and acquiring the desktop lock again.
     fs::write(dir.join("new.bin"), b"new payload").unwrap();
     library.index.update(&root).unwrap();
-    let ReportRequest::Build { revision: latest, .. } = library.report_request(options).unwrap() else {
+    let ReportRequest::Build { revision: latest, .. } = library.report_request(options, None, true).unwrap()
+    else {
         panic!("the inventory change must invalidate the cached report");
     };
     let fresh = Arc::new(DuplicateReport::read_cache(&database, options).unwrap());
-    library.cache_report(latest, options, fresh.clone()).unwrap();
-    library.cache_report(revision, options, report.clone()).unwrap();
+    library.cache_report(&latest, fresh.clone()).unwrap();
+    library.cache_report(&revision, report.clone()).unwrap();
     assert!(matches!(
-        library.report_request(options).unwrap(),
+        library.report_request(options, None, true).unwrap(),
         ReportRequest::Ready(saved) if Arc::ptr_eq(&saved, &fresh)
     ));
 
     let other = temp.path().join("second");
     create_box(&other);
     desktop.open(&other, &scope, false).unwrap();
-    let result = desktop.current().unwrap().cache_report(revision, options, report);
+    let result = desktop.current().unwrap().cache_report(&revision, report);
     assert!(matches!(result, Err(error) if error.code == "library_changed"));
+}
+
+#[test]
+fn reopening_the_same_root_rejects_late_reports_even_with_equal_change_counters() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("library");
+    fs::write(create_box(&root).join("one.bin"), b"payload").unwrap();
+    let db = temp.path().join("cache/index.sqlite");
+    let app = mock_app();
+    let scope = app.asset_protocol_scope();
+    let mut desktop = Desktop::new(db.clone());
+    desktop.open(&root, &scope, false).unwrap();
+    // Prime the index first so both connections perform the same no-change scan.
+    desktop.open(&root, &scope, false).unwrap();
+    let options = DedupOptions::default();
+    let library = desktop.current().unwrap();
+    let counters = library.index.dedup_revision().unwrap();
+    let ReportRequest::Build { revision, .. } = library.report_request(options, None, true).unwrap() else {
+        panic!("expected an uncached report")
+    };
+    let original = Arc::new(DuplicateReport::read_cache(&db, options).unwrap());
+    let mut writer = kagura_core::index::Index::open_for_library(&db, &root).unwrap();
+    assert_eq!(writer.hash_all(|_| {}).unwrap().hashed_files, 1);
+    desktop.open(&root, &scope, false).unwrap();
+    let reopened = desktop.current().unwrap();
+    assert_eq!(counters, reopened.index.dedup_revision().unwrap());
+    let result = reopened.cache_report(&revision, original);
+    assert!(matches!(result, Err(e) if e.code == "library_changed"));
+    assert!(matches!(
+        reopened.report_request(options, None, true).unwrap(),
+        ReportRequest::Build { .. }
+    ));
+}
+
+#[test]
+fn refreshed_view_rejects_a_late_read_and_shares_the_first_completed_result() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("library");
+    create_box(&root);
+    let db = temp.path().join("cache/index.sqlite");
+    let app = mock_app();
+    let mut desktop = Desktop::new(db.clone());
+    desktop.open(&root, &app.asset_protocol_scope(), false).unwrap();
+    let lib = desktop.current().unwrap();
+    let options = DedupOptions::default();
+    let mut request = |id: &str| {
+        let ReportRequest::Build { revision, .. } =
+            lib.report_request(options, Some(id.into()), true).unwrap()
+        else {
+            panic!("the report is still being built")
+        };
+        revision
+    };
+    let old = request("old");
+    let current = request("current");
+    let second_tab = request("current");
+    let read = || Arc::new(DuplicateReport::read_cache(&db, options).unwrap());
+    let pinned = lib.cache_report(&current, read()).unwrap();
+    assert!(matches!(lib.cache_report(&old, read()), Err(e) if e.code == "report_expired"));
+    let tab = lib.cache_report(&second_tab, read()).unwrap();
+    assert!(Arc::ptr_eq(&tab, &pinned));
+    let changed = DedupOptions {
+        include_small: true,
+        ..options
+    };
+    assert!(
+        matches!(lib.report_request(changed, Some("current".into()), false),
+        Err(e) if e.code == "report_expired")
+    );
+}
+
+#[test]
+fn report_pages_share_one_inventory_until_refresh_and_expire_together() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("library");
+    let dir = create_box(&root);
+    for name in ["first.bin", "second.bin"] {
+        fs::write(dir.join(name), vec![17; 8192]).unwrap();
+    }
+    let app = mock_app();
+    let window = mock_window(&app, &temp.path().join("cache/index.sqlite"));
+    invoke_on(&window, "open_library", json!({"root":root})).unwrap();
+    let page = |id, section, offset| {
+        invoke_on(
+            &window,
+            "dedup_page",
+            json!({
+                "snapshotId":id, "options":{}, "section":section, "offset":offset, "limit":1
+            }),
+        )
+    };
+    assert_eq!(page("a", "cross", 0).unwrap()["summary"]["hashed_files"], 0);
+    invoke_on(&window, "start_hash", json!({"threads":1})).unwrap();
+    wait_for_completion(&window, "hash_status");
+    assert_eq!(page("a", "within", 0).unwrap()["total"], 0);
+    assert_eq!(page("a", "within", 1).unwrap()["summary"]["hashed_files"], 0);
+    let new = page("b", "within", 0).unwrap();
+    assert_eq!(new["summary"]["hashed_files"], 2);
+    assert_eq!(new["total"], 1);
+    assert_eq!(page("a", "within", 1).unwrap_err()["code"], "report_expired");
+    assert_eq!(
+        invoke_on(
+            &window,
+            "export_duplicates",
+            json!({"snapshotId":"a", "options":{}})
+        )
+        .unwrap_err()["code"],
+        "report_expired"
+    );
 }
 
 #[test]
@@ -120,6 +230,7 @@ fn duplicates_ipc_uses_cached_hashes_and_exports_outside_the_library() {
     }
     let other = temp.path().join("empty-root");
     fs::create_dir_all(other.join("Library")).unwrap();
+    wait_for_completion(&window, "parse_status");
     call("open_library", json!({"root":other})).unwrap();
     assert_eq!(page()["total"], 0);
     assert_eq!(call("hash_status", json!({})).unwrap()["completed_files"], 0);
