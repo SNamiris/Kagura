@@ -8,7 +8,7 @@
 ## 1. 原则
 
 - **核心库与界面分开**：`kagura-core` 不依赖 Tauri。Tauri 应用和以后的 MCP 服务都调用同一个核心库，规则只写一份。
-- **行为与 Python 版一致**：命名、路径、识别规则以 `plan.py` 为准。用 Python 版从真实库导出「标准答案」，Rust 版逐条对照（见第 5 节）。
+- **迁移兼容性**。迁移时已用 Python 参考实现核对命名、路径和识别规则。日常回归与手动复核见[测试范围](#5-测试范围)。
 - **区分浏览和写入**。扫描、解析和哈希只读取资产文件。桌面编辑器通过 `txn` 校验并保存单份清单。按复核决定批量移动资产由独立的归档工具处理。
 - **文件为准**。SQLite 索引可以重建，哈希和解析结果需要重新计算。编辑日志与归档原件须单独保留，重建索引无法恢复这些撤回材料。
 
@@ -171,7 +171,7 @@ pub fn song_map(records: &[Record]) -> Result<SongMap, LayoutError>;
 cargo run -p kagura-core --release --example build_index -- .\.local\tests\mini_library
 ```
 
-`build_index`、`parse_library`、`hash_library` 和 `hash_bench` 默认共用仓库的 `.local/index/index.sqlite`。可在各自参数末尾指定其他开发索引，`hash_bench` 的索引参数位于每轮读取量之前。真实库的扫描、清单、校验与索引测试集中在 `tests/index_real/`，默认全部忽略。索引测试使用 `.local/tmp/` 中的临时数据库。按[交接记录](handoff-20261222.md)确认真实库根并设置 `KAGURA_LIBRARY` 后，单独验证索引可运行 `cargo test --locked -p kagura-core --release --test index_real -- --ignored --exact real_index --nocapture`。
+`build_index`、`parse_library`、`hash_library` 和 `hash_bench` 默认共用仓库的 `.local/index/index.sqlite`。可在各自参数末尾指定其他开发索引，`hash_bench` 的索引参数位于每轮读取量之前。真实库检查默认跳过。索引测试使用 `.local/tmp/` 中的临时数据库。按[交接记录](handoff-20261222.md#复核当前资产库)确认真实库根并设置 `KAGURA_LIBRARY` 后，单独验证索引可运行 `cargo test --locked -p kagura-core --release --test index_real -- --ignored --exact real_index`。
 
 ### 3.8 `hash`
 
@@ -309,22 +309,19 @@ Windows release 版本在空解析缓存上读取 20,953 个文件并写入结�
 
 ---
 
-## 5. 对照测试
+## 5. 测试范围
 
-[export_golden.py](../tools/export_golden.py) 导出的 2026-11-24 初始对照数据保留在仓库内。下表的文件路径相对于 [crates/kagura-core/tests/](../crates/kagura-core/tests/)。
+[日常测试](../crates/kagura-core/tests/)使用 [mini_library](../crates/kagura-core/tests/fixtures/mini_library/) 和临时副本，覆盖扫描与校验、编辑与撤回、索引更新、搜索、解析和去重。归档工具在临时目录验证撤回和外部文件变更保护。历史迁移对照已完成，测试无需保存全库名称或目录快照。
 
-| 文件 | 内容 | 来源 |
-|---|---|---|
-| `golden/safe.jsonl` | 库里出现过的所有作者、名称、歌名、作曲者、版本、后缀 → `safe()` 的结果 | `plan.safe` |
-| `golden/destination.jsonl` | 8,824 份记录的 id → 期望目录 | `plan.destination` + `known_songs` |
-| `golden/scan_summary.json` | 记录数（按类型）、跳过项清单 | `plan.iter_library_metadata` |
-| `fixtures/valid.json`、`fixtures/cases.json` | 合法样本和修改后的校验结果 | [Schema 对照测试](../crates/kagura-core/tests/schema_parity.rs) |
-| [../src/naming.rs](../crates/kagura-core/src/naming.rs) | 保留名、末尾点和空格、全角空格、UTF-16 截断边界、全是非法字符 | 手写单元测试 |
+[手动检查](../crates/kagura-core/tests/index_real.rs)使用 `KAGURA_LIBRARY` 指定的当前资产库，默认跳过。运行方式见[交接记录](handoff-20261222.md#复核当前资产库)。
 
-- `golden/` 保存命名结果、目录映射与扫描摘要。Schema 校验样本单独保存在 `fixtures/`。
-- 日常测试使用 `fixtures/mini_library/` 及临时副本，覆盖外来 `info.json`、保留目录和同名但格式不同的 manifest。重解析点由测试临时创建。
-- [index_real/live_baseline.rs](../crates/kagura-core/tests/index_real/live_baseline.rs) 在初始目录映射上应用 [复核决定](reviews/)，默认对应 2026-12-22 收尾后的 8,550 份记录。调整文档目录时要保留编译期引用的 JSON 清单。
-- [index_real/main.rs](../crates/kagura-core/tests/index_real/main.rs) 集中管理四项真实库测试。日常只用 `cargo test --locked -p kagura-core --test index_real -- --ignored --list` 核对名称。实际运行条件见[交接记录](handoff-20261222.md#复核真实库基线)。
+| 检查 | 验证内容 |
+|---|---|
+| `real_library_is_consistent` | 检查 ID 唯一性、目录与命名规则、引用、文件和换行等问题。 |
+| `real_library_manifest_roundtrip` | 扫描并校验当前清单，在内存中重新编码，与磁盘文件逐字节比较。 |
+| `real_index` | 临时索引重建后重新打开，确认增量更新无变化，核对每份资产的 ID、类型、目录和全库统计。可选抽样检查哈希缓存。 |
+
+这些检查要求库中有资产。它们能检测当前库内部的不一致，无法判断相对历史盘点是否少了一份没有引用的资产。
 
 ---
 
@@ -347,6 +344,6 @@ M3 已于 2026-11-24 完成。各步骤的提交见[里程碑](plan/PLAN.md#6-�
 
 ## 7. 兼容性结论
 
-- [Schema 对照测试](../crates/kagura-core/tests/schema_parity.rs)核对内嵌 schema 编译、合法样本、Python 校验结果和校验前后的原始值。
+- 扫描资产时，[内嵌 Schema](../crates/kagura-core/src/schema.rs)按类型校验清单。[编辑测试](../crates/kagura-core/tests/edit_manifest.rs)验证校验失败不会改写原件。
 - 作者目录与歌曲保留名使用 `unicase` 的 Unicode 大小写折叠。SQLite 短词搜索走 LIKE，大小写折叠限于 ASCII。
 - 2026-11-24 初始对照的 8,824 份记录全部位于预期深度。扫描按 [layout](#32-layout) 规定的层级识别资产。

@@ -110,7 +110,7 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 - 已实现 PMX、PMD 和 VMD 流式解析。读取 readme 文本属于后续 [MCP 查询工具](../mcp-design.md#31-r查询)的规划。
 - 整理协作计划通过 [MCP 服务](../mcp-design.md)让外部 agents 查库、归类和提交元数据草稿。Kagura 本身不调用 LLM，负责校验、预检、执行、记日志和撤回。除符合自动执行条件的低风险草稿外，执行前均须用户确认。
 - [Cargo 工作区](../../Cargo.toml)要求 Rust 1.90+。依赖与特性见[核心库设计](../core-design.md#4-依赖)，实际版本见 [Cargo.lock](../../Cargo.lock)。
-- 用 Python 迁移工具导出的 7,105 个名称、8,824 条初始目录映射做对照。后续归档变更由[真实库测试基线](../../crates/kagura-core/tests/index_real/live_baseline.rs)按批次叠加。
+- 迁移阶段已完成 Python 对照。[真实库检查](../../crates/kagura-core/tests/index_real.rs)直接核对当前目录、清单和临时索引。
 
 ---
 
@@ -171,7 +171,7 @@ effect 类型已于 2026-11-24 停用，schema 已删除。
 
 M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编辑与撤回、并发与中断恢复，以及真实库索引、manifest 往返和目录对照（设 `KAGURA_LIBRARY=G:\MMD` 并加 `--include-ignored`）。
 
-日常检查使用 [开发环境](../../README.md#日常验证)准备的副本，运行 `cargo run --locked -p kagura-core --example check_library -- .\.local\tests\mini_library`。真实库复核见[交接记录](../handoff-20261222.md#复核真实库基线)。
+日常检查使用 [开发环境](../../README.md#日常验证)准备的副本，运行 `cargo run --locked -p kagura-core --example check_library -- .\.local\tests\mini_library`。真实库复核见[交接记录](../handoff-20261222.md#复核当前资产库)。
 
 **和 Python 版的已知差异**（均不影响现有库）：浮点 `1e-05` 写成 `0.00001`；大小写折叠用完整 Unicode casefold，与 Python 3.10 有 116 个码点不同，库内名字均未用到；扫描更严格（错误层级标为 `UnexpectedDepth`，缺 `format` 视为外来文件）。
 

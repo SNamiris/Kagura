@@ -50,6 +50,6 @@ cargo run -p kagura-core --release --example apply_dup_merge -- --undo --dry-run
 
 实际撤回时从第二条命令移除 --dry-run。全量只读预演已通过，296 步包含 141 次反向移动、78 次原字节写回和 77 次撤回时清理空目录。mini_library 上已实测完整撤回，包括 BOM、CRLF、父歌引用和原始字节恢复。
 
-真实库测试以 11 月 24 日的 Python golden 为基础，只应用已执行 78 组的 ID、目录和统计差量。对原始快照可设置 KAGURA_LIBRARY_SNAPSHOT=20261124。
+当次验收以 11 月 24 日的 Python 快照为基础，只应用已执行 78 组的 ID、目录和统计差量。
 
 最终通过 cargo fmt --all --check、全 workspace Clippy -D warnings 及含真实库的 70 项测试。再次传入原报告执行 dry-run 时，78 组均已完成，待执行操作为 0。

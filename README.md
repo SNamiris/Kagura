@@ -17,7 +17,7 @@ src-tauri            Tauri 2 桌面应用，管理库连接、命令、后台任
 ui                   React + TypeScript 界面及离线交互测试
 schemas              JSON Schema 2020-12（编译进 kagura-core）
 docs                 设计与交接、进行中的计划、计划归档和资产复核记录
-tools                本地开发环境、测试基线导出和解析对照
+tools                本地开发环境和解析抽样验证
 archive/VmdManager   旧工具的代码，仅留档
 .local               本地构建、测试副本、开发索引和临时文件，Git 忽略
 ```
@@ -38,7 +38,7 @@ cargo test --locked --workspace
 npm.cmd --prefix ui run test:ui
 ```
 
-工作区测试默认跳过四项[真实库检查](docs/handoff-20261222.md#复核真实库基线)。[离线交互测试](docs/ui.md#离线交互测试)用 Chrome 或 Edge 加载刚构建的界面和模拟接口。试写副本位于 `.local/tests/mini_library`，开发示例默认使用 `.local/index/index.sqlite`。
+工作区测试默认跳过三项[真实库检查](docs/handoff-20261222.md#复核当前资产库)。手动运行时，测试读取指定库的现有清单，在临时目录建索引。[离线交互测试](docs/ui.md#离线交互测试)用 Chrome 或 Edge 加载刚构建的界面和模拟接口。试写副本位于 `.local/tests/mini_library`，开发示例默认使用 `.local/index/index.sqlite`。
 
 ### 桌面应用
 

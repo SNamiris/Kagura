@@ -12,7 +12,6 @@ $env:TMPDIR = $env:TEMP
 $env:CARGO_TARGET_DIR = Join-Path $local 'target'
 $env:npm_config_cache = Join-Path $local 'npm'
 $env:KAGURA_LIBRARY = $null
-$env:KAGURA_LIBRARY_SNAPSHOT = $null
 $env:KAGURA_INDEX_HASH_SAMPLE = $null
 $env:KAGURA_EXPORT_TYPES = $null
 

@@ -96,12 +96,12 @@ Kagura/
 
 ### 1. 隔离真实库测试
 
-扫描、清单往返、一致性检查和索引检查集中在 [tests/index_real/main.rs](../../crates/kagura-core/tests/index_real/main.rs)。同目录的 `live_baseline.rs` 仅由这一个目标编译。日常测试保留原入口。[共用辅助函数](../../crates/kagura-core/tests/common/mod.rs)负责整树复制，按扫描清单复制的测试仍使用自己的逻辑。
+重构当时，扫描、清单往返、一致性检查和索引检查集中在 `tests/index_real/main.rs`，同目录的 `live_baseline.rs` 仅由这一个目标编译。后续移除迁移快照后，入口调整为 [tests/index_real.rs](../../crates/kagura-core/tests/index_real.rs)。[共用辅助函数](../../crates/kagura-core/tests/common/mod.rs)负责整树复制，按扫描清单复制的测试仍使用自己的逻辑。
 
 扫描摘要通过 `include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/scan_summary.json"))` 嵌入。基线继续引用原有的 `destination.jsonl` 和复核清单。
 
 - 四项真实库检查统一标为 `#[ignore]`。设置库根不会触发日常扫描，显式运行时缺少非空 `KAGURA_LIBRARY` 会报错。
-- 在 `tools/local.ps1` 中一并清空 `KAGURA_INDEX_HASH_SAMPLE`，避免会话沿用上次抽样设置。需要抽样时，按[交接记录](../handoff-20261222.md#复核真实库基线)在初始化后显式开启。
+- 在 `tools/local.ps1` 中一并清空 `KAGURA_INDEX_HASH_SAMPLE`，避免会话沿用上次抽样设置。需要抽样时，按[交接记录](../handoff-20261222.md#复核当前资产库)在初始化后显式开启。
 - 保留 `--test index_real` 和四个测试函数名。单选索引需加 `--exact real_index`，见[索引测试说明](../core-design.md#37-index)。日常验证只列出忽略项。
 - 为 `normalize_newlines` 示例启用 `test = true`，工作区默认运行换行转换和防覆盖两个用例。
 

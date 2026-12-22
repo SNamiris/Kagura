@@ -50,7 +50,6 @@ Kagura/
 │   │   │   ├── journal.rs              批次日志、预检和逆序撤回
 │   │   │   ├── plan.rs                 共用计划逻辑
 │   │   │   ├── plan/                   reviewed、subset 和 closeout 批次
-│   │   │   │   ├── reviewed/tests.rs
 │   │   │   │   └── closeout/recovery_tests.rs
 │   │   │   └── tests.rs                共用归档与撤回测试
 │   │   ├── normalize_newlines.rs       清单换行规范化
@@ -58,8 +57,7 @@ Kagura/
 │   └── tests/
 │       ├── common/mod.rs               集成测试共用辅助函数
 │       ├── fixtures/                    样本和 mini_library/
-│       ├── golden/                      初始命名、目录和扫描对照数据
-│       └── index_real/                  四项真实库检查与分批基线
+│       └── index_real.rs                当前库的一致性、清单和索引检查
 ├── src-tauri/
 │   ├── Cargo.toml
 │   ├── build.rs
@@ -99,7 +97,7 @@ Kagura/
 │   │   └── generated/                  从 Rust 导出的 TypeScript 类型
 │   └── tests/                          离线运行器、模拟桌面接口和交互场景
 ├── schemas/                            JSON Schema 源文件
-├── tools/                              开发环境、基线导出和解析对照
+├── tools/                              开发环境和解析抽样验证
 ├── docs/
 │   ├── repository-structure.md         本文
 │   ├── core-design.md                  核心库行为和测试依据
@@ -140,10 +138,10 @@ Kagura/
 
 ## 测试与开发工具
 
-- [核心库集成测试](../crates/kagura-core/tests/)使用固定样本与临时副本。[真实库检查](../crates/kagura-core/tests/index_real/main.rs)默认忽略，基线由 [live_baseline.rs](../crates/kagura-core/tests/index_real/live_baseline.rs) 在初始对照数据上叠加已复核批次。
+- [核心库集成测试](../crates/kagura-core/tests/)使用固定样本与临时副本。[真实库检查](../crates/kagura-core/tests/index_real.rs)默认忽略，手动运行时扫描指定库，在临时目录重建索引并核对扫描结果。
 - [桌面测试](../src-tauri/src/tests/)按 `library.rs`、`reconnect.rs`、`jobs.rs`、`bindings.rs` 分工。共用模拟窗口和 IPC 调用放在 `mod.rs`。
 - [前端离线测试](../ui/tests/)由 `run.js` 加载生产构建，`desktop.js` 模拟 Tauri，`scenarios.js` 验证交互。运行顺序见[日常验证](../README.md#日常验证)。
-- [开发示例](../crates/kagura-core/examples/)包含 `check_library`、`build_index`、`parse_library`、`hash_library`、`hash_bench` 和 `duplicate_report`。[工具脚本](../tools/)提供环境初始化、导出对照数据和解析验证。
+- [开发示例](../crates/kagura-core/examples/)包含 `check_library`、`build_index`、`parse_library`、`hash_library`、`hash_bench` 和 `duplicate_report`。[工具脚本](../tools/)提供环境初始化和解析抽样验证。
 - [批次归档工具](../crates/kagura-core/examples/apply_dup_merge/main.rs)与桌面编辑器使用不同的日志和撤回入口。旧批次默认写入真实库，预演必须显式指定 `--root` 和 `--dry-run`，详见[交接记录](handoff-20261222.md#资产归档与撤回)。
 
 ## 本地文件
@@ -167,5 +165,5 @@ Git 和源码搜索都忽略 `.local/`。源码历史由 Git 管理。依赖目�
 
 - [开发计划](plan/PLAN.md)记录当前里程碑与待办。[归档索引](archive/PLAN.md)收录已完成的计划，包括[本轮目录重构](archive/refactoring.md)。
 - [核心库设计](core-design.md)说明数据、索引和事务。[界面说明](ui.md)列出交互和桌面命令。[MCP](mcp-design.md) 与 [Inbox 导入](import-design.md)仍在设计阶段。
-- [资产复核记录](reviews/)保留归档依据。部分 JSON 由 Rust 归档工具和真实库测试在编译时直接读取，移动时需同步核对引用。
+- [资产复核记录](reviews/)保留归档依据。Rust 归档工具在编译时直接读取部分 JSON，移动时需同步核对引用。
 - [根目录的 archive/VmdManager](../archive/VmdManager/)保存旧工具源码。资产原件及撤回日志保存在资产库的 `_Duplicates` 和 `_design\migration_runs` 下，见[归档与撤回](handoff-20261222.md#资产归档与撤回)。

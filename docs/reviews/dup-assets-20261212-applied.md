@@ -47,7 +47,7 @@
 - 归档根为 `G:\MMD\_Duplicates\dup-assets-20261212\`，下面沿用 Library 内相对路径。退役歌与所属素材作为完整目录一次移动。
 - 日志为 `G:\MMD\_design\migration_runs\dup-assets-20261212\log.jsonl`，共 95 行，包含每组开始和提交标记、28 次移动、23 次写回与 12 次建目录。日志记录移动源和目标、写回前后的完整 UTF-8 文本与 BLAKE3。
 - 撤回 dry-run 共 63 步，全部通过。再次应用的 dry-run 识别 16 组已完成，待执行 0 步。临时 mini_library 上已实际验证嵌套父歌归档、保留目录两级改名、额外文件拒绝和按日志逐字节恢复。
-- Rust 格式检查与全工作区 Clippy 通过。设置 `KAGURA_LIBRARY=G:\MMD` 并启用 ignored，72 项测试通过。旧基线可用 `KAGURA_LIBRARY_SNAPSHOT=20261124` 或 `20261126` 选择。
+- Rust 格式检查与全工作区 Clippy 通过。设置 `KAGURA_LIBRARY=G:\MMD` 并启用 ignored，72 项测试通过。
 
 `--reviewed` 选择本次决定和独立日志。以下命令分别复核已应用状态和预演本批次撤回。
 

@@ -52,7 +52,7 @@
 - `check_library` 九项均为 0，扫描跳过 0。模型 1,993、场景 1,352、歌 2,213、动作素材 3,134。
 - 逐一核对 30 个归档目录和 30 个保留目录，重新读取双方 2,278 个负载文件，BLAKE3 与报告全部匹配。库内其余 8,687 份未编辑记录的目录、时间戳、大小和 manifest 摘要与执行前一致。所有存续负载的相对文件名、大小及 mtime 一致。
 - 剩余 2,719 条 ID 引用与原引用剔除已归档素材的 6 条出边后完全一致，无悬空引用。增量更新桌面索引，100,022 个文件均有哈希。整份重复 0 组，严格子集 263 对，与独立重算结果相同。重跑全批 dry-run 显示已完成 30 对、待执行 0 对。
-- `cargo fmt --all --check`、`cargo clippy --workspace --all-targets -- -D warnings` 均通过。设置 `KAGURA_LIBRARY=G:\MMD` 运行 `cargo test --workspace -- --include-ignored`，74 项通过。真实库测试默认基线为本批之后，`KAGURA_LIBRARY_SNAPSHOT=20261212` 可选归档前基线。
+- `cargo fmt --all --check`、`cargo clippy --workspace --all-targets -- -D warnings` 均通过。设置 `KAGURA_LIBRARY=G:\MMD` 运行 `cargo test --workspace -- --include-ignored`，74 项通过。当次验收采用本批归档后的基线。
 - 临时 mini_library 实际验证了原目录重占、保留方免写、BOM 与 CRLF 保留、日志重开及逐字节撤回。相等集合、哈希变化、工程新增引用、目标已占用和人工候选均被拒绝。
 
 ## 日志和撤回

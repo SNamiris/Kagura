@@ -74,4 +74,4 @@ cargo run --locked --release -p kagura-core --example apply_dup_merge -- --song-
 cargo run --locked --release -p kagura-core --example apply_dup_merge -- --confirmed-subset --root G:\MMD --undo --dry-run
 ```
 
-两种新批次都要求显式绝对库根。只有需要恢复并确认预演结果时，才将对应命令中的 `--dry-run` 换成 `--apply`，保留 `--undo`。恢复后重新检查库并刷新索引。测试默认使用两批完成后的快照。环境变量 `KAGURA_LIBRARY_SNAPSHOT=20261222-subsets` 选择第一批完成状态，`20261220` 选择两批执行前的状态。
+两种新批次都要求显式绝对库根。只有需要恢复并确认预演结果时，才将对应命令中的 `--dry-run` 换成 `--apply`，保留 `--undo`。恢复后[复核当前资产库](../handoff-20261222.md#复核当前资产库)并刷新索引。当次验收使用两批完成后的快照。
