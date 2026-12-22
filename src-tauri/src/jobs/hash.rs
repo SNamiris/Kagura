@@ -91,20 +91,16 @@ impl HashStatus {
 struct State {
     status: HashStatus,
     stop: Arc<AtomicBool>,
+    #[cfg(test)]
+    before_read: Option<Box<dyn FnOnce() + Send>>,
 }
 #[derive(Default, Clone)]
 pub(crate) struct HashJobs(Arc<Mutex<State>>);
 
 impl HashJobs {
     #[cfg(test)]
-    pub(crate) fn running_for_test() -> (Self, Arc<AtomicBool>) {
-        let jobs = Self::default();
-        let stop = {
-            let mut job = jobs.lock().unwrap();
-            job.status.phase = HashPhase::Running;
-            job.stop.clone()
-        };
-        (jobs, stop)
+    pub(crate) fn before_read_for_test(&self, hook: impl FnOnce() + Send + 'static) {
+        self.lock().unwrap().before_read = Some(Box::new(hook));
     }
 
     fn lock(&self) -> Reply<MutexGuard<'_, State>> {
@@ -124,15 +120,18 @@ impl HashJobs {
             job.stop.store(true, Ordering::Release);
             job.status = HashStatus {
                 root: Some(root),
-                generation: job.status.generation.wrapping_add(1),
+                generation: job.status.generation,
                 ..Default::default()
             };
         }
         if !job.status.phase.active() {
+            // A fresh inventory supersedes late events even when the root did not change.
+            job.status.generation = job.status.generation.wrapping_add(1);
             job.status.counts(coverage);
+            job.status.error = None;
             if coverage.completed_files == coverage.total_files && coverage.total_files > 0 {
                 job.status.phase = HashPhase::Complete;
-            } else if job.status.phase == HashPhase::Complete {
+            } else if matches!(job.status.phase, HashPhase::Complete | HashPhase::Failed) {
                 job.status.phase = HashPhase::Idle;
             }
         }
@@ -164,8 +163,12 @@ impl HashJobs {
         if !(1..=4).contains(&threads) {
             return Err(ApiError::new("invalid_argument", "线程数须在 1～4 之间"));
         }
+        let root_name = display(&root);
         let (initial, stop) = {
             let mut job = self.lock()?;
+            if job.status.root.as_deref() != Some(&root_name) {
+                return Err(ApiError::new("library_changed", "资产库已切换，请重新打开报告"));
+            }
             if job.status.phase.active() {
                 return Err(ApiError::new("hash_busy", "哈希任务正在运行或停止中"));
             }
@@ -178,12 +181,20 @@ impl HashJobs {
             let _ = app.emit("hash-progress", &job.status);
             (job.status.clone(), stop)
         };
+        #[cfg(test)]
+        let mut before_read = self.lock()?.before_read.take();
         let jobs = self.clone();
         let generation = initial.generation;
         tauri::async_runtime::spawn_blocking(move || {
+            let current = || {
+                jobs.lock().ok().filter(|job| {
+                    job.status.generation == generation && job.status.root.as_deref() == Some(&root_name)
+                })
+            };
             let mut last = None::<Instant>;
+            let mut committed = None;
             let result = Index::open_for_library(db, &root).and_then(|mut index| {
-                index.hash_all_parallel(
+                let result = index.hash_all_parallel(
                     &root,
                     threads,
                     || !stop.load(Ordering::Acquire),
@@ -191,20 +202,25 @@ impl HashJobs {
                         if last.is_some_and(|t| t.elapsed() < Duration::from_millis(250)) {
                             return;
                         }
-                        if let Ok(mut job) = jobs.lock() {
-                            if job.status.generation == generation {
-                                job.status.counts(&progress);
-                                let _ = app.emit("hash-progress", &job.status);
-                            }
+                        if let Some(mut job) = current() {
+                            job.status.counts(&progress);
+                            let _ = app.emit("hash-progress", &job.status);
+                        }
+                        #[cfg(test)]
+                        if let Some(hook) = before_read.take() {
+                            hook();
                         }
                         last = Some(Instant::now());
                     },
-                )
-            });
-            if let Ok(mut job) = jobs.lock() {
-                if job.status.generation != generation {
-                    return;
+                );
+                if result.is_err() {
+                    // A failed run can still commit its final batch. Keep the original error
+                    // even if the cache is no longer available for a coverage query.
+                    committed = index.hash_coverage_for_library(&root).ok();
                 }
+                result
+            });
+            if let Some(mut job) = current() {
                 match result {
                     Ok(progress) => {
                         job.status.counts(&progress);
@@ -217,6 +233,9 @@ impl HashJobs {
                         };
                     }
                     Err(e) => {
+                        if let Some(progress) = committed {
+                            job.status.counts(&progress);
+                        }
                         job.status.phase = HashPhase::Failed;
                         job.status.error = Some(e.to_string());
                     }

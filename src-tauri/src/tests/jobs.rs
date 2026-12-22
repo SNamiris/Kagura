@@ -1,17 +1,17 @@
 use std::{
     fs,
-    sync::{atomic::Ordering, Arc, Mutex},
+    sync::{mpsc, Arc, Mutex},
+    time::Duration,
 };
 
 use kagura_core::index::dedup::{DedupOptions, DuplicateReport};
 use serde_json::{json, Value};
-use tauri::Manager;
+use tauri::{test::MockRuntime, App, Listener, Manager};
 
 use super::{create_box, invoke_on, mock_app, mock_window, wait_for_completion, write_empty_motion};
 use crate::{
     commands::duplicates::write_export,
     desktop::{Desktop, ReportRequest},
-    jobs::hash::HashJobs,
 };
 
 #[test]
@@ -236,32 +236,219 @@ fn duplicates_ipc_uses_cached_hashes_and_exports_outside_the_library() {
     assert_eq!(call("hash_status", json!({})).unwrap()["completed_files"], 0);
 }
 
-fn check_hash_control(steps: &[(&str, &str)]) {
-    let temp = tempfile::tempdir().unwrap();
-    let app = mock_app();
-    let window = mock_window(&app, &temp.path().join("cache/index.sqlite"));
-    // Simulate a running job without racing a worker that could finish before IPC arrives.
-    let (jobs, stop) = HashJobs::running_for_test();
-    app.state::<Mutex<Desktop>>().lock().unwrap().hash_jobs = jobs;
-    let call = |cmd| invoke_on(&window, cmd, json!({})).unwrap();
-    assert_eq!(call("hash_status")["phase"], "running");
-    assert!(!stop.load(Ordering::Acquire));
-    for &(cmd, phase) in steps {
-        let status = call(cmd);
-        assert_eq!(status["phase"], phase, "{cmd}");
-        assert!(stop.load(Ordering::Acquire), "{cmd}");
-        assert_eq!(call("hash_status"), status);
+fn hash_results(app: &App<MockRuntime>) -> mpsc::Receiver<Value> {
+    let (send, results) = mpsc::channel();
+    app.listen("hash-progress", move |event| {
+        let status: Value = serde_json::from_str(event.payload()).unwrap();
+        if matches!(
+            status["phase"].as_str(),
+            Some("paused" | "cancelled" | "complete" | "failed")
+        ) {
+            let _ = send.send(status);
+        }
+    });
+    results
+}
+
+#[test]
+fn failed_hash_reports_committed_files_and_rescan_clears_the_error() {
+    for replace_missing_file in [false, true] {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("library");
+        let dir = create_box(&root);
+        let second = dir.join("second.bin");
+        fs::write(dir.join("first.bin"), b"first").unwrap();
+        fs::write(&second, b"second").unwrap();
+        let app = mock_app();
+        let window = mock_window(&app, &temp.path().join("cache/index.sqlite"));
+        let call = |cmd, body| invoke_on(&window, cmd, body).unwrap();
+        let check_report = |status: &Value| {
+            let page = call(
+                "dedup_page",
+                json!({"options":{},"section":"within","offset":0,"limit":12}),
+            );
+            assert_eq!(page["summary"]["hashed_files"], status["completed_files"]);
+            assert_eq!(page["summary"]["total_files"], status["total_files"]);
+        };
+        call("open_library", json!({"root":root}));
+        wait_for_completion(&window, "parse_status");
+        fs::remove_file(&second).unwrap();
+        let results = hash_results(&app);
+        call("start_hash", json!({"threads":1}));
+        let failed = results.recv_timeout(Duration::from_secs(15)).unwrap();
+        assert_eq!(failed, call("hash_status", json!({})));
+        assert_eq!(failed["phase"], "failed");
+        assert!(failed["error"].as_str().unwrap().contains("second.bin"));
+        assert_eq!(failed["completed_files"], 1);
+        assert_eq!(failed["total_files"], 2);
+        assert_eq!(failed["completed_bytes"], 5);
+        assert_eq!(failed["total_bytes"], 11);
+        check_report(&failed);
+
+        if replace_missing_file {
+            fs::write(&second, b"new").unwrap();
+        }
+        call("rescan", json!({}));
+        wait_for_completion(&window, "parse_status");
+        let fresh = call("hash_status", json!({}));
+        assert_ne!(fresh["generation"], failed["generation"]);
+        assert!(fresh["error"].is_null());
+        assert_eq!(fresh["completed_files"], 1);
+        assert_eq!(fresh["completed_bytes"], 5);
+        check_report(&fresh);
+        if replace_missing_file {
+            assert_eq!(fresh["phase"], "idle");
+            call("start_hash", json!({"threads":1}));
+            let resumed = wait_for_completion(&window, "hash_status");
+            assert_eq!(resumed["cached_files"], 1);
+            assert_eq!(resumed["completed_files"], 2);
+            assert_eq!(resumed["completed_bytes"], 8);
+            assert!(resumed["error"].is_null());
+            check_report(&resumed);
+        } else {
+            assert_eq!(fresh["phase"], "complete");
+            assert_eq!(fresh["total_files"], 1);
+            assert_eq!(fresh["total_bytes"], 5);
+        }
     }
 }
 
 #[test]
+fn failed_hash_does_not_import_coverage_from_a_replaced_index() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("first");
+    fs::write(create_box(&root).join("one.bin"), b"one").unwrap();
+    let other = temp.path().join("second");
+    create_box(&other);
+    let db = temp.path().join("cache/index.sqlite");
+    let app = mock_app();
+    let window = mock_window(&app, &db);
+    let opened = invoke_on(&window, "open_library", json!({"root":root})).unwrap();
+    wait_for_completion(&window, "parse_status");
+
+    // Simulate another process switching the shared cache after the worker took its snapshot.
+    let mut replacement = kagura_core::index::Index::open_for_library(&db, &other).unwrap();
+    let jobs = app.state::<Mutex<Desktop>>().lock().unwrap().hash_jobs.clone();
+    jobs.before_read_for_test(move || {
+        replacement.update(&other).unwrap();
+    });
+    let results = hash_results(&app);
+    invoke_on(&window, "start_hash", json!({"threads":1})).unwrap();
+    let failed = results.recv_timeout(Duration::from_secs(15)).unwrap();
+    assert_eq!(failed["phase"], "failed");
+    assert!(failed["error"].as_str().unwrap().contains("one.bin"));
+    assert_eq!(failed["root"], opened["root"]);
+    assert_eq!(failed["total_files"], 1);
+    assert_eq!(failed["total_bytes"], 3);
+    assert_eq!(failed["completed_files"], 0);
+}
+
+fn check_hash_control(steps: &[(&str, &str)], terminal: &str) {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("first");
+    fs::write(create_box(&root).join("one.bin"), b"one").unwrap();
+    let app = mock_app();
+    let window = mock_window(&app, &temp.path().join("cache/index.sqlite"));
+    invoke_on(&window, "open_library", json!({"root":root})).unwrap();
+    wait_for_completion(&window, "parse_status");
+    // Block at the worker's initial progress callback, before any reader can finish.
+    let (ready, started) = mpsc::channel();
+    let (release, wait) = mpsc::channel();
+    let jobs = app.state::<Mutex<Desktop>>().lock().unwrap().hash_jobs.clone();
+    jobs.before_read_for_test(move || {
+        let _ = ready.send(());
+        let _ = wait.recv();
+    });
+    let results = hash_results(&app);
+    let initial = invoke_on(&window, "start_hash", json!({"threads":1})).unwrap();
+    started.recv_timeout(Duration::from_secs(15)).unwrap();
+    let call = |cmd| invoke_on(&window, cmd, json!({})).unwrap();
+    assert_eq!(call("hash_status")["phase"], "running");
+    if steps.is_empty() {
+        let other = temp.path().join("second");
+        create_box(&other);
+        let error = invoke_on(&window, "open_library", json!({"root":other})).unwrap_err();
+        assert_eq!(error["code"], "hash_busy");
+    }
+    for &(cmd, phase) in steps {
+        let status = call(cmd);
+        assert_eq!(status["phase"], phase, "{cmd}");
+        assert_eq!(call("hash_status"), status);
+    }
+    release.send(()).unwrap();
+    let status = results.recv_timeout(Duration::from_secs(15)).unwrap();
+    assert_eq!(status, call("hash_status"));
+    assert_eq!(status["root"], initial["root"]);
+    assert_eq!(status["generation"], initial["generation"]);
+    assert_eq!(status["phase"], terminal);
+    assert_eq!(status["completed_files"], usize::from(terminal == "complete"));
+    if terminal == "paused" {
+        let cancelled = call("cancel_hash");
+        assert_eq!(cancelled["phase"], "cancelled");
+        assert_eq!(call("hash_status"), cancelled);
+    }
+}
+
+#[test]
+fn rejected_library_switch_leaves_the_hash_worker_running() {
+    check_hash_control(&[], "complete");
+}
+
+#[test]
+fn paused_worker_can_be_cancelled_without_restarting() {
+    check_hash_control(&[("pause_hash", "pausing")], "paused");
+}
+
+#[test]
 fn pause_hash_signals_the_worker_and_can_be_upgraded_to_cancellation() {
-    check_hash_control(&[("pause_hash", "pausing"), ("cancel_hash", "cancelling")]);
+    check_hash_control(
+        &[("pause_hash", "pausing"), ("cancel_hash", "cancelling")],
+        "cancelled",
+    );
 }
 
 #[test]
 fn cancel_hash_signals_the_worker_and_takes_precedence_over_pause() {
-    check_hash_control(&[("cancel_hash", "cancelling"), ("pause_hash", "cancelling")]);
+    check_hash_control(
+        &[("cancel_hash", "cancelling"), ("pause_hash", "cancelling")],
+        "cancelled",
+    );
+}
+
+#[test]
+fn switching_does_not_contend_with_a_parse_worker_waiting_for_the_database() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("first");
+    let other = temp.path().join("second");
+    create_box(&root);
+    create_box(&other);
+    let db = temp.path().join("cache/index.sqlite");
+    let app = mock_app();
+    let window = mock_window(&app, &db);
+    let opened = invoke_on(&window, "open_library", json!({"root":root})).unwrap();
+    wait_for_completion(&window, "parse_status");
+    // Hold an independent writer until open_library returns, then roll it back.
+    // This keeps the real parser in Running without sleeps or large fixtures.
+    let mut writer = kagura_core::index::Index::open_for_library(&db, &root).unwrap();
+    writer.set_edits_dir(db.with_file_name("edits"));
+    let result = writer.reconnect_library(&root, &other, |_| {
+        app.state::<Mutex<Desktop>>()
+            .lock()
+            .unwrap()
+            .parse_background(app.handle())
+            .unwrap();
+        let error = invoke_on(&window, "open_library", json!({"root":other})).unwrap_err();
+        assert_eq!(error["code"], "parse_busy");
+        Err(kagura_core::index::IndexError::Invalid("test rollback".into()))
+    });
+    assert!(result.is_err());
+    let parsed = wait_for_completion(&window, "parse_status");
+    assert_eq!(parsed["generation"], 2);
+    assert_eq!(parsed["root"], opened["root"]);
+    assert_eq!(
+        invoke_on(&window, "get_settings", json!({})).unwrap()["root"],
+        opened["root"]
+    );
 }
 
 #[test]

@@ -8,7 +8,7 @@ use kagura_core::{
     txn::{EditEntry, EditPatch, EditResult},
 };
 use serde::Serialize;
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -126,6 +126,7 @@ pub(crate) async fn rescan<R: Runtime>(app: AppHandle<R>) -> Reply<IndexChanges>
         let library = desktop.current()?;
         let changes = library.index.update(&library.root)?;
         desktop.hash_inventory()?;
+        let _ = app.emit("hash-progress", desktop.hash_jobs.status()?);
         desktop.parse_background(app)?;
         Ok(changes)
     })

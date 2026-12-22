@@ -51,8 +51,7 @@ export function DedupHashTask({ root, summary, refresh }: {
     }
     latest.current = next
     setStatus(next)
-    if (prev && (prev.generation !== next.generation || prev.phase !== next.phase) &&
-        next.phase !== 'idle' && !active(next.phase)) refresh()
+    if (prev && (prev.generation !== next.generation || prev.phase !== next.phase) && !active(next.phase)) refresh()
   }, [root, refresh])
 
   useEffect(() => {
@@ -73,15 +72,16 @@ export function DedupHashTask({ root, summary, refresh }: {
   const running = active(phase)
   const settling = phase === 'pausing' || phase === 'cancelling'
   const threads = running && status ? status.threads : threadChoice ?? status?.threads ?? 1
-  const useJob = !!status && phase !== 'idle'
+  const useJob = status?.root === root
   const done = useJob ? status.completed_files : summary?.hashed_files ?? 0
   const total = useJob ? status.total_files : summary?.total_files ?? 0
-  const knownBytes = !!status && (useJob || status.total_files > 0)
+  const knownBytes = useJob && (phase !== 'idle' || status.total_files > 0)
   const bytes = knownBytes ? status.completed_bytes : 0
   const totalBytes = knownBytes ? status.total_bytes : 0
   const ratio = totalBytes ? bytes / totalBytes : total ? done / total : 0
   const percent = Math.min(100, Math.max(0, Math.floor(ratio * 100)))
   const complete = total > 0 && done === total
+  const problem = error || (phase === 'failed' && status?.error)
 
   async function run(action: 'start' | 'pause' | 'cancel') {
     setBusy(true); setError('')
@@ -117,6 +117,6 @@ export function DedupHashTask({ root, summary, refresh }: {
       {(running || phase === 'paused') && <button disabled={busy || settling}
         onClick={() => void run('cancel')}><CircleStop size={14}/>取消</button>}
     </div>
-    {(error || status?.error) && <p role="alert" className="dedup-error">{error || status?.error}</p>}
+    {problem && <p role="alert" className="dedup-error">{problem}</p>}
   </section>
 }
