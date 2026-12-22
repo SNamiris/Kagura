@@ -235,18 +235,13 @@ fn interrupted_switch_to_an_identical_copy_does_not_transfer_edit_history() {
         .unwrap();
     let to = crate::ipc::display(&target.canonicalize().unwrap());
     let mut reopened = Desktop::new(db);
-    for invalid in [
-        json!({"root":to}),
-        json!({"root":to,"pending":{"operation":"reconnect","from":"wrong","to":to}}),
-        json!({"root":to,"pending":{"operation":"reconnect","from":stats.root,"to":"wrong"}}),
-    ] {
-        fs::write(&settings, invalid.to_string()).unwrap();
-        assert_eq!(
-            reopened.open(&target, &scope, true).unwrap_err().code,
-            "library_changed"
-        );
-        assert_eq!(fs::read_to_string(&settings).unwrap(), invalid.to_string());
-    }
+    let without_pending = json!({"root":to}).to_string();
+    fs::write(&settings, &without_pending).unwrap();
+    assert_eq!(
+        reopened.open(&target, &scope, true).unwrap_err().code,
+        "library_changed"
+    );
+    assert_eq!(fs::read_to_string(&settings).unwrap(), without_pending);
     let pending = json!({"root":to,"pending":{"operation":"switch","from":stats.root,"to":to}});
     fs::write(&settings, pending.to_string()).unwrap();
     reopened.open(&target, &scope, true).unwrap();

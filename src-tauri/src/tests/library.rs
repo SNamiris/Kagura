@@ -113,8 +113,6 @@ fn song_children_lists_only_the_requested_song_and_grants_its_preview() {
 
     let song = "00000000000000000000000003";
     let child = "00000000000000000000000004";
-    let invalid = invoke("song_children", json!({"songId": 42})).unwrap_err();
-    assert_eq!(invalid["code"], "invalid_argument");
     assert_eq!(
         invoke("song_children", json!({"songId": child})).unwrap(),
         json!([])

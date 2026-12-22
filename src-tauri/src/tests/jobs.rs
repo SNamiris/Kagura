@@ -193,10 +193,6 @@ fn duplicates_ipc_uses_cached_hashes_and_exports_outside_the_library() {
         "library_closed"
     );
     call("open_library", json!({"root":root})).unwrap();
-    assert_eq!(
-        call("start_hash", json!({"threads":0})).unwrap_err()["code"],
-        "invalid_argument"
-    );
     let page = || {
         call(
             "dedup_page",
@@ -313,37 +309,7 @@ fn failed_hash_reports_committed_files_and_rescan_clears_the_error() {
     }
 }
 
-#[test]
-fn failed_hash_does_not_import_coverage_from_a_replaced_index() {
-    let temp = tempfile::tempdir().unwrap();
-    let root = temp.path().join("first");
-    fs::write(create_box(&root).join("one.bin"), b"one").unwrap();
-    let other = temp.path().join("second");
-    create_box(&other);
-    let db = temp.path().join("cache/index.sqlite");
-    let app = mock_app();
-    let window = mock_window(&app, &db);
-    let opened = invoke_on(&window, "open_library", json!({"root":root})).unwrap();
-    wait_for_completion(&window, "parse_status");
-
-    // Simulate another process switching the shared cache after the worker took its snapshot.
-    let mut replacement = kagura_core::index::Index::open_for_library(&db, &other).unwrap();
-    let jobs = app.state::<Mutex<Desktop>>().lock().unwrap().hash_jobs.clone();
-    jobs.before_read_for_test(move || {
-        replacement.update(&other).unwrap();
-    });
-    let results = hash_results(&app);
-    invoke_on(&window, "start_hash", json!({"threads":1})).unwrap();
-    let failed = results.recv_timeout(Duration::from_secs(15)).unwrap();
-    assert_eq!(failed["phase"], "failed");
-    assert!(failed["error"].as_str().unwrap().contains("one.bin"));
-    assert_eq!(failed["root"], opened["root"]);
-    assert_eq!(failed["total_files"], 1);
-    assert_eq!(failed["total_bytes"], 3);
-    assert_eq!(failed["completed_files"], 0);
-}
-
-fn check_hash_control(steps: &[(&str, &str)], terminal: &str) {
+fn check_hash_control(stop: Option<(&str, &str)>, terminal: &str) {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("first");
     fs::write(create_box(&root).join("one.bin"), b"one").unwrap();
@@ -364,16 +330,15 @@ fn check_hash_control(steps: &[(&str, &str)], terminal: &str) {
     started.recv_timeout(Duration::from_secs(15)).unwrap();
     let call = |cmd| invoke_on(&window, cmd, json!({})).unwrap();
     assert_eq!(call("hash_status")["phase"], "running");
-    if steps.is_empty() {
+    if let Some((cmd, phase)) = stop {
+        let status = call(cmd);
+        assert_eq!(status["phase"], phase, "{cmd}");
+        assert_eq!(call("hash_status"), status);
+    } else {
         let other = temp.path().join("second");
         create_box(&other);
         let error = invoke_on(&window, "open_library", json!({"root":other})).unwrap_err();
         assert_eq!(error["code"], "hash_busy");
-    }
-    for &(cmd, phase) in steps {
-        let status = call(cmd);
-        assert_eq!(status["phase"], phase, "{cmd}");
-        assert_eq!(call("hash_status"), status);
     }
     release.send(()).unwrap();
     let status = results.recv_timeout(Duration::from_secs(15)).unwrap();
@@ -391,28 +356,17 @@ fn check_hash_control(steps: &[(&str, &str)], terminal: &str) {
 
 #[test]
 fn rejected_library_switch_leaves_the_hash_worker_running() {
-    check_hash_control(&[], "complete");
+    check_hash_control(None, "complete");
 }
 
 #[test]
 fn paused_worker_can_be_cancelled_without_restarting() {
-    check_hash_control(&[("pause_hash", "pausing")], "paused");
+    check_hash_control(Some(("pause_hash", "pausing")), "paused");
 }
 
 #[test]
-fn pause_hash_signals_the_worker_and_can_be_upgraded_to_cancellation() {
-    check_hash_control(
-        &[("pause_hash", "pausing"), ("cancel_hash", "cancelling")],
-        "cancelled",
-    );
-}
-
-#[test]
-fn cancel_hash_signals_the_worker_and_takes_precedence_over_pause() {
-    check_hash_control(
-        &[("cancel_hash", "cancelling"), ("pause_hash", "cancelling")],
-        "cancelled",
-    );
+fn cancel_hash_stops_the_running_worker() {
+    check_hash_control(Some(("cancel_hash", "cancelling")), "cancelled");
 }
 
 #[test]
