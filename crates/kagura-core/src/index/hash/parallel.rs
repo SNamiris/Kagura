@@ -14,6 +14,7 @@ use serde::Serialize;
 use super::{
     checked_path, invalid, read_digest, stamp, store_digests, DigestUpdate, Index, IndexError, BUFFER_SIZE,
 };
+use crate::index::paths::active_root;
 
 pub const DEFAULT_HASH_THREADS: usize = 4;
 const MAX_THREADS: usize = 4;
@@ -171,7 +172,7 @@ impl Index {
             return Err(invalid("哈希线程数应为 1～4"));
         }
         let tx = self.conn.transaction()?;
-        let root = super::super::detail::active_root(&tx, root)?;
+        let root = active_root(&tx, root)?;
         let root_text = root.to_str().ok_or_else(|| invalid("库根路径不是有效 Unicode"))?;
         let jobs = tx
             .prepare(
@@ -256,7 +257,7 @@ impl Index {
             Ok(())
         })?;
         let tx = self.conn.transaction()?;
-        super::super::detail::active_root(&tx, &root)?;
+        active_root(&tx, &root)?;
         let actual = coverage(&tx)?;
         tx.commit()?;
         state.stopped = !keep_running();

@@ -8,13 +8,12 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::{
-    paths::{checked_entry, display_path, open_input},
+    paths::{active_root, checked_entry, display_path, open_input, validate_asset_dir},
     query::SUMMARY_COLUMNS,
     store, AssetSummary, Index, IndexError,
 };
 use crate::{
     consts::MANIFEST,
-    layout::expected_type,
     manifest::{self, MetadataRole},
     naming::check_rel,
     scan::{is_reparse, mtime_ns, Record},
@@ -57,34 +56,10 @@ pub struct AssetDetail {
     pub motion_info: Vec<super::MotionFileInfo>,
 }
 
-pub(super) fn active_root(conn: &Connection, root: &Path) -> Result<PathBuf, IndexError> {
-    let root = root.canonicalize()?;
-    let indexed: Option<String> = conn
-        .query_row("SELECT root FROM meta WHERE id=1", [], |row| row.get(0))
-        .optional()?;
-    if indexed.as_deref().map(Path::new) != Some(root.as_path()) {
-        return Err(IndexError::Invalid("索引与当前库不一致，请重新扫描".into()));
-    }
-    Ok(root)
-}
-
-fn validate_asset_dir(dir: &str, asset_type: &str) -> Result<(), IndexError> {
-    if check_rel(dir).is_err() || expected_type(dir) != Some(asset_type) {
-        return Err(IndexError::Invalid(format!("无效的资产目录：{dir}")));
-    }
-    Ok(())
-}
-
 struct Snapshot {
     value: Value,
     base_hash: String,
     directory: PathBuf,
-}
-
-enum IndexedEntry<'a> {
-    Directory,
-    Manifest,
-    Payload(&'a str),
 }
 
 /// Read one file under the current index identity. Sync its metadata in this same
@@ -244,58 +219,6 @@ impl Index {
                 })
             })
             .optional()?)
-    }
-
-    /// Resolve a directory from its cached asset ID, using the caller's active root as the boundary.
-    pub fn asset_directory(&self, root: &Path, id: &str) -> Result<Option<PathBuf>, IndexError> {
-        self.indexed_path(root, id, IndexedEntry::Directory)
-    }
-
-    pub fn manifest_path(&self, root: &Path, id: &str) -> Result<Option<PathBuf>, IndexError> {
-        self.indexed_path(root, id, IndexedEntry::Manifest)
-    }
-
-    /// Parent directory of a payload owned by this asset in the active index.
-    pub fn payload_directory(&self, root: &Path, id: &str, rel: &str) -> Result<Option<PathBuf>, IndexError> {
-        Ok(self
-            .indexed_path(root, id, IndexedEntry::Payload(rel))?
-            .map(|mut file| {
-                file.pop();
-                file
-            }))
-    }
-
-    fn indexed_path(
-        &self,
-        root: &Path,
-        id: &str,
-        entry: IndexedEntry<'_>,
-    ) -> Result<Option<PathBuf>, IndexError> {
-        let tx = self.conn.unchecked_transaction()?;
-        let root = active_root(&tx, root)?;
-        let (file, payload) = match entry {
-            IndexedEntry::Directory => (None, None),
-            IndexedEntry::Manifest => (Some(MANIFEST), None),
-            IndexedEntry::Payload(rel) => {
-                check_rel(rel).map_err(|e| IndexError::Invalid(e.to_string()))?;
-                (Some(rel), Some(rel))
-            }
-        };
-        let row: Option<(String, String)> = tx
-            .query_row(
-                "SELECT rel_dir,type FROM assets WHERE id=?1
-                AND (?2 IS NULL OR EXISTS(SELECT 1 FROM files WHERE asset_id=?1 AND rel=?2))",
-                params![id, payload],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        let Some((dir, ty)) = row else {
-            return Ok(None);
-        };
-        validate_asset_dir(&dir, &ty)?;
-        let (path, _) = checked_entry(&root, &dir, file)?;
-        tx.commit()?;
-        Ok(Some(PathBuf::from(display_path(&path))))
     }
 
     pub fn load_previews(&self, root: &Path, items: &mut [AssetSummary]) -> Result<(), IndexError> {

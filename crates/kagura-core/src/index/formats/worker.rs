@@ -9,8 +9,7 @@ use rusqlite::{params, Connection, TransactionBehavior};
 use super::{cache, CachedParseError, ParseProgress};
 use crate::{
     index::{
-        detail::active_root,
-        paths::{checked_entry, open_input},
+        paths::{active_root, checked_entry, open_input},
         Index, IndexError,
     },
     naming::check_rel,
