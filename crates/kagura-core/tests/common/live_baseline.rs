@@ -49,6 +49,24 @@ fn review() -> Value {
         .expect("committed duplicate review")
 }
 
+fn song_aliases() -> Vec<Value> {
+    if !december()
+        || matches!(
+            std::env::var("KAGURA_LIBRARY_SNAPSHOT").as_deref(),
+            Ok("20261212" | "20261220" | "20261222-subsets")
+        )
+    {
+        return Vec::new();
+    }
+    let doc: Value = serde_json::from_str(include_str!(
+        "../../../../docs/reviews/song-aliases-20261222-decisions.json"
+    ))
+    .expect("confirmed song alias decisions");
+    let items = doc["items"].as_array().unwrap();
+    assert_eq!(items.len(), 6);
+    items.clone()
+}
+
 fn archived_subsets(mut visit: impl FnMut(&Value, &Value, &Value)) {
     if !december() || std::env::var("KAGURA_LIBRARY_SNAPSHOT").as_deref() == Ok("20261212") {
         return;
@@ -75,6 +93,29 @@ fn archived_subsets(mut visit: impl FnMut(&Value, &Value, &Value)) {
         archived += 1;
     }
     assert_eq!(archived, 30);
+    if std::env::var("KAGURA_LIBRARY_SNAPSHOT").as_deref() == Ok("20261220") {
+        return;
+    }
+    let batch: Value = serde_json::from_str(include_str!(
+        "../../../../docs/reviews/subset-20261222-decisions.json"
+    ))
+    .expect("confirmed subset decisions");
+    let items = batch["items"].as_array().unwrap();
+    assert_eq!(items.len(), 103);
+    for item in items.iter().chain(song_aliases().iter()) {
+        let smaller = &report["assets"][text(&item["smaller_id"])];
+        let larger = &report["assets"][text(&item["larger_id"])];
+        let fields: Vec<_>=item["fields"].as_object().unwrap().iter().map(|(name,value)|
+            serde_json::json!({"pointer":format!("/{name}"),"before":larger["manifest"][name],"value":value})
+        ).collect();
+        visit(
+            smaller,
+            larger,
+            &serde_json::json!({
+                "proposed_fields":fields, "proposed_target_dir":item["target_dir"]
+            }),
+        );
+    }
 }
 
 pub fn destinations() -> BTreeMap<String, (String, String)> {
@@ -127,6 +168,14 @@ pub fn destinations() -> BTreeMap<String, (String, String)> {
         assert_eq!(kept.1, text(&larger["rel_dir"]));
         kept.1 = text(&plan["proposed_target_dir"]);
     });
+    for item in song_aliases() {
+        let song = &item["decision"]["song"];
+        let old = rows.remove(&text(&song["retire"])).unwrap();
+        assert_eq!(old.0, "song");
+        let kept = rows.get_mut(&text(&song["keep"])).unwrap();
+        assert_eq!(kept.0, "song");
+        kept.1 = layout::song_dir(&song["key"]).unwrap();
+    }
     rows
 }
 
@@ -144,6 +193,12 @@ pub fn unknown_composers() -> usize {
             }
             unknown += usize::from(song["key"]["composer"] == "_Unknown");
         }
+    }
+    for item in song_aliases() {
+        for parent in item["parents"]["parents"].as_array().unwrap() {
+            unknown -= usize::from(parent["manifest"]["key"]["composer"] == "_Unknown");
+        }
+        unknown += usize::from(item["decision"]["song"]["key"]["composer"] == "_Unknown");
     }
     unknown
 }

@@ -1,5 +1,6 @@
-//! Select the December 12 decisions with --reviewed or December 20 with --subset.
-//! Repeat the same flag on --undo. Each batch has its own journal.
+//! December 22 batches require --root and explicit --apply, including for undo.
+//! Pick one of --confirmed-subset or --song-aliases. The prior --reviewed
+//! and --subset batches still require --dry-run for a preview.
 #[path = "dup_merge/journal.rs"]
 mod journal;
 #[path = "dup_merge/plan.rs"]
@@ -21,6 +22,11 @@ const REVIEWED_RUN: &str = "_design/migration_runs/dup-assets-20261212";
 const SUBSET_ARCHIVE: &str = "_Duplicates/subset-20261220";
 const SUBSET_RUN: &str = "_design/migration_runs/subset-20261220";
 const SUBSET_DATE: &str = "2026-12-20";
+const CONFIRMED_ARCHIVE: &str = "_Duplicates/subset-20261222";
+const CONFIRMED_RUN: &str = "_design/migration_runs/subset-20261222";
+const CONFIRMED_DATE: &str = "2026-12-22";
+const ALIAS_ARCHIVE: &str = "_Duplicates/song-aliases-20261222";
+const ALIAS_RUN: &str = "_design/migration_runs/song-aliases-20261222";
 
 fn ensure(condition: bool, message: impl FnOnce() -> String) -> Result<()> {
     if condition {
@@ -77,9 +83,19 @@ fn main() -> Result<()> {
     let mut undo = false;
     let mut reviewed = false;
     let mut subset = false;
+    let mut confirmed = false;
+    let mut aliases = false;
+    let mut explicit_root = false;
+    let mut apply = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            "--root" => root = args.next().ok_or("缺少库根路径")?.into(),
+            "--root" => {
+                root = args.next().ok_or("缺少库根路径")?.into();
+                explicit_root = true;
+            }
+            "--confirmed-subset" => confirmed = true,
+            "--song-aliases" => aliases = true,
+            "--apply" => apply = true,
             "--dry-run" => dry_run = true,
             "--undo" => undo = true,
             "--reviewed" => reviewed = true,
@@ -93,15 +109,33 @@ fn main() -> Result<()> {
             _ => report = Some(PathBuf::from(arg)),
         }
     }
-    ensure(!(reviewed && subset), || {
-        "--reviewed 和 --subset 不能同时使用".into()
+    ensure(!(aliases && confirmed), || "不能同时指定两个确认批次".into())?;
+    confirmed |= aliases;
+    ensure(
+        !(reviewed && subset) && (!confirmed || (!reviewed && !subset)),
+        || "一次只能选择一个历史批次".into(),
+    )?;
+    ensure(!apply || (confirmed && !dry_run), || {
+        "--apply 只用于本次确认批次，不能同时指定 --dry-run".into()
     })?;
+    if confirmed {
+        ensure(
+            explicit_root && root.is_absolute() && report.is_none() && only.is_empty(),
+            || {
+                "用法：(--confirmed-subset | --song-aliases) --root <绝对库根> [--undo] [--dry-run | --apply]，只接受内置清单"
+                    .into()
+            },
+        )?;
+        dry_run = !apply;
+    }
     let usage = "用法：apply_dup_merge <报告 JSON> [--reviewed|--subset] [--root <库根>] [--dry-run] [--only <组号,...>]；撤回使用 --undo [--reviewed|--subset] [--dry-run]";
     let report = if undo {
         ensure(only.is_empty(), || {
             "--undo 撤回整次迁移，不能与 --only 一起使用".into()
         })?;
         None
+    } else if confirmed {
+        Some(plan::Report::confirmed_subsets(aliases)?)
     } else {
         let raw = fs::read(report.ok_or(usage)?)?;
         let mut report = if subset {
@@ -117,7 +151,11 @@ fn main() -> Result<()> {
     let eligible = report.as_ref().map(|report| report.eligible(&only)).transpose()?;
     let root = dunce::canonicalize(root)?;
     let _desk = desktop_index_guard(&root)?;
-    let (run, archive) = if subset {
+    let (run, archive) = if aliases {
+        (ALIAS_RUN, ALIAS_ARCHIVE)
+    } else if confirmed {
+        (CONFIRMED_RUN, CONFIRMED_ARCHIVE)
+    } else if subset {
         (SUBSET_RUN, SUBSET_ARCHIVE)
     } else if reviewed {
         (REVIEWED_RUN, REVIEWED_ARCHIVE)
@@ -125,6 +163,11 @@ fn main() -> Result<()> {
         (RUN, ARCHIVE)
     };
     journal::check_run_paths(&root, run, archive)?;
+    if undo {
+        ensure(root.join(run).join("log.jsonl").metadata()?.len() > 0, || {
+            "撤回日志为空".into()
+        })?;
+    }
     let mut journal = if dry_run {
         journal::Journal::read(&root, run)?
     } else {
@@ -134,6 +177,12 @@ fn main() -> Result<()> {
         return journal.undo(&root, dry_run);
     };
     let applied = journal.completed()?;
+    if confirmed {
+        ensure(
+            applied.iter().all(|n| eligible.iter().any(|g| g.number() == *n)),
+            || "已有日志包含未确认的编号".into(),
+        )?;
+    }
     let prepared = plan::prepare(&root, eligible, &applied)?;
     if !dry_run {
         for group in prepared {

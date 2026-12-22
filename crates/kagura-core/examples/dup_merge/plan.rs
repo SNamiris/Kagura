@@ -50,8 +50,18 @@ pub struct Group {
 }
 
 impl Group {
+    pub fn number(&self) -> u32 {
+        self.group
+    }
+
+    fn confirmed(&self) -> bool {
+        self.subset && self.review.category == "confirmed-20261222"
+    }
+
     fn archive(&self) -> &'static str {
-        if self.subset {
+        if self.confirmed() {
+            crate::CONFIRMED_ARCHIVE
+        } else if self.subset {
             SUBSET_ARCHIVE
         } else {
             ARCHIVE
@@ -159,7 +169,7 @@ impl Report {
             .groups
             .iter()
             .filter(|g| {
-                (g.review.automatic_draft || g.decision.is_some())
+                (g.review.automatic_draft || g.decision.is_some() || g.confirmed())
                     && (only.is_empty() || only.contains(&g.group))
             })
             .collect();
@@ -695,10 +705,12 @@ fn group_plan(
             // A quarantine alone must not touch the keeper, even its timestamp.
             return validate_document(root, lib, view, &d, &drops, previously_retired);
         }
-        (
-            SUBSET_DATE,
-            format!("{SUBSET_DATE} 归档子集 {ids}（内容为本资产子集）"),
-        )
+        let date = if group.confirmed() {
+            crate::CONFIRMED_DATE
+        } else {
+            SUBSET_DATE
+        };
+        (date, format!("{date} 归档子集 {ids}（内容为本资产子集）"))
     } else {
         (DATE, format!("{DATE} 合并同内容资产 {ids}"))
     };
@@ -830,6 +842,9 @@ pub fn prepare(root: &Path, groups: Vec<&Group>, applied: &BTreeSet<u32>) -> Res
                 });
             }
             Err(e) => {
+                if group.confirmed() {
+                    return Err(format!("第 {} 对复核失败，整批停止：{e}", group.group).into());
+                }
                 view.0.truncate(start);
                 skipped += 1;
                 println!("跳过组 {:02}：{e}", group.group);

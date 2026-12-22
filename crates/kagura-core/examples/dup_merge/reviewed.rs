@@ -68,9 +68,14 @@ impl Report {
     }
 }
 
-fn archive_path(source: &str) -> Result<String> {
+fn archive_path(source: &str, aliases: bool) -> Result<String> {
     let inside = source.strip_prefix("Library/").ok_or("归档来源超出 Library")?;
-    Ok(format!("{REVIEWED_ARCHIVE}/{inside}"))
+    let archive = if aliases {
+        crate::ALIAS_ARCHIVE
+    } else {
+        REVIEWED_ARCHIVE
+    };
+    Ok(format!("{archive}/{inside}"))
 }
 
 fn append(doc: &mut Document, line: &str) {
@@ -82,8 +87,15 @@ fn append(doc: &mut Document, line: &str) {
     };
 }
 
-fn annotate(doc: &mut Document, id: &str) {
-    append(doc, &format!("{REVIEW_DATE} 合并同内容资产 {id}"));
+fn annotate(doc: &mut Document, id: &str, aliases: bool) {
+    if aliases {
+        append(
+            doc,
+            &format!("{} 合并同曲别名包，原记录 {id}", crate::CONFIRMED_DATE),
+        );
+    } else {
+        append(doc, &format!("{REVIEW_DATE} 合并同内容资产 {id}"));
+    }
 }
 
 fn move_to(root: &Path, view: &mut View, doc: &mut Document, target: String) -> Result<()> {
@@ -209,6 +221,24 @@ pub(super) fn plan_group(
     let original = keep.path.clone();
     let retired_parent = retire.path.rsplit_once('/').ok_or("缺少归档父目录")?.0.to_owned();
     let mut archive_from = retire.clone();
+    let aliases = group.confirmed();
+    let date = if aliases {
+        crate::CONFIRMED_DATE
+    } else {
+        REVIEW_DATE
+    };
+    if aliases {
+        ensure(
+            d.group == group.group
+                && d.song.is_some()
+                && d.set.is_empty()
+                && keep.updated["type"] == "motion_part"
+                && retire.updated["type"] == "motion_part"
+                && keep.updated["frames"] == retire.updated["frames"]
+                && keep.updated["key"]["part"] == retire.updated["key"]["part"],
+            || "歌曲素材或轨道类型不匹配".into(),
+        )?;
+    }
 
     if let Some(song) = &d.song {
         let parents = group.parent_song_review.as_ref().ok_or("缺少父歌复核记录")?;
@@ -222,9 +252,11 @@ pub(super) fn plan_group(
         retired.insert(song.retire.clone());
         parent.updated["key"] = song.key.clone();
         parent.updated["title_alias"] = serde_json::to_value(&song.title_alias)?;
-        annotate(&mut parent, &song.retire);
+        annotate(&mut parent, &song.retire, aliases);
         let target = layout::song_dir(&song.key)?;
-        validate_destination(root, lib, view, &parent.path, &target)?;
+        if !(aliases && target == archive_from.path) {
+            validate_destination(root, lib, view, &parent.path, &target)?;
+        }
         songs.insert(song.keep.clone(), target);
         songs.remove(&song.retire);
         parent_edit = Some(parent);
@@ -233,7 +265,7 @@ pub(super) fn plan_group(
             "跨歌组缺少合并父歌的决定".into()
         })?;
     }
-    let archive = archive_path(&archive_from.path)?;
+    let archive = archive_path(&archive_from.path, aliases)?;
     validate_destination(root, lib, view, &archive_from.path, &archive)?;
     move_to(root, view, &mut archive_from, archive)?;
 
@@ -259,18 +291,26 @@ pub(super) fn plan_group(
     if let Some(note) = &d.append_note {
         append(&mut keep, note)
     }
-    annotate(&mut keep, &d.retire);
+    annotate(&mut keep, &d.retire, aliases);
     let target = layout::destination(&keep.updated, &songs)?;
+    if aliases {
+        ensure(group.review.canonical_dir.as_ref() == Some(&target), || {
+            "歌曲目标路径不符".into()
+        })?;
+    }
     validate_destination(root, lib, view, &original, &target)?;
     if let Some(mut parent) = parent_edit {
         let final_song = layout::song_dir(&parent.updated["key"])?;
+        if aliases {
+            validate_destination(root, lib, view, &parent.path, &final_song)?;
+        }
         move_to(root, view, &mut parent, final_song)?;
         let child_name = original.rsplit_once('/').ok_or("缺少素材名")?.1;
         keep.path = format!("{}/{child_name}", parent.path);
-        add_edit(root, lib, view, parent, REVIEW_DATE, &retired, previously_retired)?;
+        add_edit(root, lib, view, parent, date, &retired, previously_retired)?;
     }
     move_to(root, view, &mut keep, target)?;
-    add_edit(root, lib, view, keep, REVIEW_DATE, &retired, previously_retired)?;
+    add_edit(root, lib, view, keep, date, &retired, previously_retired)?;
 
     for dir in [source_parent, retired_parent] {
         if view.kind(root, &dir)?.is_some() {
@@ -294,7 +334,10 @@ pub(super) fn check_completed(root: &Path, lib: &Library, group: &Group, d: &Dec
         .iter()
         .find(|a| a.id == d.retire)
         .ok_or("报告缺少归档 ID")?;
-    let rel = format!("{}/{MANIFEST}", archive_path(&retired.rel_dir)?);
+    let rel = format!(
+        "{}/{MANIFEST}",
+        archive_path(&retired.rel_dir, group.confirmed())?
+    );
     naming::check_rel(&rel)?;
     let raw = View::default().bytes(root, &rel)?;
     ensure(
@@ -306,7 +349,7 @@ pub(super) fn check_completed(root: &Path, lib: &Library, group: &Group, d: &Dec
         let dir = if asset.id == d.keep {
             path.clone()
         } else {
-            archive_path(&asset.rel_dir)?
+            archive_path(&asset.rel_dir, group.confirmed())?
         };
         for file in &asset.payload {
             let rel = format!("{dir}/{}", file.rel);
@@ -326,7 +369,10 @@ pub(super) fn check_completed(root: &Path, lib: &Library, group: &Group, d: &Dec
             .as_ref()
             .and_then(|p| p.parents.iter().find(|p| p.id == song.retire))
             .ok_or("缺少退役歌快照")?;
-        let rel = format!("{}/{MANIFEST}", archive_path(&retired.rel_dir)?);
+        let rel = format!(
+            "{}/{MANIFEST}",
+            archive_path(&retired.rel_dir, group.confirmed())?
+        );
         naming::check_rel(&rel)?;
         ensure(
             lib.songs.contains_key(&song.keep)

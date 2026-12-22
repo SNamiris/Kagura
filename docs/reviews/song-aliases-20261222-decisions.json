@@ -1,0 +1,450 @@
+{
+  "date": "2026-12-22",
+  "source_sha256": "517035c180d540cca54a100778f7ef07fb76aca08fbf8739793acd8c13dbec8a",
+  "items": [
+    {
+      "rank": 143,
+      "smaller_id": "01M81T9BY65HJZ0V22B2139ECQ",
+      "larger_id": "01M81TAAMNRYBS963JEVP38CP3",
+      "target_dir": "Library/Motions/PLAY我呸__Unknown/pack__Unknown",
+      "fields": {},
+      "parents": {
+        "keeper": "01M81TAAMN6K9AV3TH1X86W983",
+        "retire": "01M81T9BY67YRWTCEXH0HFNM74",
+        "parents": [
+          {
+            "id": "01M81T9BY67YRWTCEXH0HFNM74",
+            "rel_dir": "Library/Motions/PLAY 我呸__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81T9BY67YRWTCEXH0HFNM74",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "PLAY 我呸",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81T9BY65HJZ0V22B2139ECQ",
+                "rel_dir": "Library/Motions/PLAY 我呸__Unknown/pack__Unknown"
+              }
+            ]
+          },
+          {
+            "id": "01M81TAAMN6K9AV3TH1X86W983",
+            "rel_dir": "Library/Motions/PLAY我呸__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81TAAMN6K9AV3TH1X86W983",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "PLAY我呸",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81TAAMNRYBS963JEVP38CP3",
+                "rel_dir": "Library/Motions/PLAY我呸__Unknown/pack__Unknown"
+              }
+            ]
+          }
+        ]
+      },
+      "decision": {
+        "group": 143,
+        "keep": "01M81TAAMNRYBS963JEVP38CP3",
+        "retire": "01M81T9BY65HJZ0V22B2139ECQ",
+        "set": {},
+        "song": {
+          "keep": "01M81TAAMN6K9AV3TH1X86W983",
+          "retire": "01M81T9BY67YRWTCEXH0HFNM74",
+          "key": {
+            "title": "PLAY我呸",
+            "composer": "_Unknown"
+          },
+          "title_alias": [
+            "PLAY 我呸"
+          ]
+        }
+      }
+    },
+    {
+      "rank": 148,
+      "smaller_id": "01M81T96BCNDCYAYB8Z1WQHP7G",
+      "larger_id": "01M81TA5E8JY9NP1G8QEJFV8XC",
+      "target_dir": "Library/Motions/Bon Appetit__Unknown/pack_曦歪（CY）",
+      "fields": {},
+      "parents": {
+        "keeper": "01M81TA5E8KW9SZ7A3WH18BS5M",
+        "retire": "01M81T96BCN9C3S3G8KSSDZD5N",
+        "parents": [
+          {
+            "id": "01M81T96BCN9C3S3G8KSSDZD5N",
+            "rel_dir": "Library/Motions/Bon Appetit__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81T96BCN9C3S3G8KSSDZD5N",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "Bon Appetit",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81T96BCNDCYAYB8Z1WQHP7G",
+                "rel_dir": "Library/Motions/Bon Appetit__Unknown/pack__Unknown"
+              }
+            ]
+          },
+          {
+            "id": "01M81TA5E8KW9SZ7A3WH18BS5M",
+            "rel_dir": "Library/Motions/Bon Appetit Motion&__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81TA5E8KW9SZ7A3WH18BS5M",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "Bon Appetit Motion&",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81TA5E8JY9NP1G8QEJFV8XC",
+                "rel_dir": "Library/Motions/Bon Appetit Motion&__Unknown/pack_曦歪（CY）"
+              }
+            ]
+          }
+        ]
+      },
+      "decision": {
+        "group": 148,
+        "keep": "01M81TA5E8JY9NP1G8QEJFV8XC",
+        "retire": "01M81T96BCNDCYAYB8Z1WQHP7G",
+        "set": {},
+        "song": {
+          "keep": "01M81TA5E8KW9SZ7A3WH18BS5M",
+          "retire": "01M81T96BCN9C3S3G8KSSDZD5N",
+          "key": {
+            "title": "Bon Appetit",
+            "composer": "_Unknown"
+          },
+          "title_alias": [
+            "Bon Appetit Motion&"
+          ]
+        }
+      }
+    },
+    {
+      "rank": 149,
+      "smaller_id": "01M81T979WBPJNY0V261WQ5HH6",
+      "larger_id": "01M81TA5F3CJHHZ5KEBZE3W3FY",
+      "target_dir": "Library/Motions/BTS - DNA__Unknown/pack_ureshiiiiii",
+      "fields": {},
+      "parents": {
+        "keeper": "01M81TA5F3JK6BQGNMA7S5AVZW",
+        "retire": "01M81T979WDCGE0ZEJDY2WSWE8",
+        "parents": [
+          {
+            "id": "01M81T979WDCGE0ZEJDY2WSWE8",
+            "rel_dir": "Library/Motions/DNA__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81T979WDCGE0ZEJDY2WSWE8",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "DNA",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81T979WBPJNY0V261WQ5HH6",
+                "rel_dir": "Library/Motions/DNA__Unknown/pack__Unknown"
+              }
+            ]
+          },
+          {
+            "id": "01M81TA5F3JK6BQGNMA7S5AVZW",
+            "rel_dir": "Library/Motions/BTS - DNA__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81TA5F3JK6BQGNMA7S5AVZW",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "BTS - DNA",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81TA5F3CJHHZ5KEBZE3W3FY",
+                "rel_dir": "Library/Motions/BTS - DNA__Unknown/pack_ureshiiiiii"
+              }
+            ]
+          }
+        ]
+      },
+      "decision": {
+        "group": 149,
+        "keep": "01M81TA5F3CJHHZ5KEBZE3W3FY",
+        "retire": "01M81T979WBPJNY0V261WQ5HH6",
+        "set": {},
+        "song": {
+          "keep": "01M81TA5F3JK6BQGNMA7S5AVZW",
+          "retire": "01M81T979WDCGE0ZEJDY2WSWE8",
+          "key": {
+            "title": "BTS - DNA",
+            "composer": "_Unknown"
+          },
+          "title_alias": [
+            "DNA"
+          ]
+        }
+      }
+    },
+    {
+      "rank": 152,
+      "smaller_id": "01M81T9HX8ZBNKJM5A3PFSJDB7",
+      "larger_id": "01M81TAKADR2EZ1CS941KAG5KH",
+      "target_dir": "Library/Motions/红昭愿__Unknown/pack__Unknown",
+      "fields": {},
+      "parents": {
+        "keeper": "01M81TAKAD82B37W4A154WQXXS",
+        "retire": "01M81T9HX8HJE1NX2XEWQ6780S",
+        "parents": [
+          {
+            "id": "01M81T9HX8HJE1NX2XEWQ6780S",
+            "rel_dir": "Library/Motions/红昭愿__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81T9HX8HJE1NX2XEWQ6780S",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "红昭愿",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81T9HX8ZBNKJM5A3PFSJDB7",
+                "rel_dir": "Library/Motions/红昭愿__Unknown/pack__Unknown"
+              }
+            ]
+          },
+          {
+            "id": "01M81TAKAD82B37W4A154WQXXS",
+            "rel_dir": "Library/Motions/红昭愿动作配布-2TIG__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81TAKAD82B37W4A154WQXXS",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "红昭愿动作配布-2TIG",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81TAKADR2EZ1CS941KAG5KH",
+                "rel_dir": "Library/Motions/红昭愿动作配布-2TIG__Unknown/pack__Unknown"
+              }
+            ]
+          }
+        ]
+      },
+      "decision": {
+        "group": 152,
+        "keep": "01M81TAKADR2EZ1CS941KAG5KH",
+        "retire": "01M81T9HX8ZBNKJM5A3PFSJDB7",
+        "set": {},
+        "song": {
+          "keep": "01M81TAKAD82B37W4A154WQXXS",
+          "retire": "01M81T9HX8HJE1NX2XEWQ6780S",
+          "key": {
+            "title": "红昭愿",
+            "composer": "_Unknown"
+          },
+          "title_alias": [
+            "红昭愿动作配布-2TIG"
+          ]
+        }
+      }
+    },
+    {
+      "rank": 160,
+      "smaller_id": "01M81T9ENYG9BK9SM1FAXR2VBX",
+      "larger_id": "01M81TAD2E58VE436E2P08FCBD",
+      "target_dir": "Library/Motions/Young Blood__Unknown/pack_AHK",
+      "fields": {},
+      "parents": {
+        "keeper": "01M81TAD2E5FNKSVKVE8XMDMD2",
+        "retire": "01M81T9ENY3NEDQS89YZM4XBH4",
+        "parents": [
+          {
+            "id": "01M81T9ENY3NEDQS89YZM4XBH4",
+            "rel_dir": "Library/Motions/Young Blood__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81T9ENY3NEDQS89YZM4XBH4",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "Young Blood",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81T9ENYG9BK9SM1FAXR2VBX",
+                "rel_dir": "Library/Motions/Young Blood__Unknown/pack__Unknown"
+              }
+            ]
+          },
+          {
+            "id": "01M81TAD2E5FNKSVKVE8XMDMD2",
+            "rel_dir": "Library/Motions/YoungBlood__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81TAD2E5FNKSVKVE8XMDMD2",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "YoungBlood",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81TAD2E58VE436E2P08FCBD",
+                "rel_dir": "Library/Motions/YoungBlood__Unknown/pack_AHK"
+              }
+            ]
+          }
+        ]
+      },
+      "decision": {
+        "group": 160,
+        "keep": "01M81TAD2E58VE436E2P08FCBD",
+        "retire": "01M81T9ENYG9BK9SM1FAXR2VBX",
+        "set": {},
+        "song": {
+          "keep": "01M81TAD2E5FNKSVKVE8XMDMD2",
+          "retire": "01M81T9ENY3NEDQS89YZM4XBH4",
+          "key": {
+            "title": "Young Blood",
+            "composer": "_Unknown"
+          },
+          "title_alias": [
+            "YoungBlood"
+          ]
+        }
+      }
+    },
+    {
+      "rank": 163,
+      "smaller_id": "01M81T9CW9J2Y5AXB3ZS57YYXK",
+      "larger_id": "01M81TABGM2HHFE5PFBCZZPXTT",
+      "target_dir": "Library/Motions/Shots__Unknown/motion__Unknown",
+      "fields": {},
+      "parents": {
+        "keeper": "01M81TABGMK069EYZ32WF81AS6",
+        "retire": "01M81T9CW9A0AJ8RJ3ZMR4FKCW",
+        "parents": [
+          {
+            "id": "01M81T9CW9A0AJ8RJ3ZMR4FKCW",
+            "rel_dir": "Library/Motions/Shots M2__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81T9CW9A0AJ8RJ3ZMR4FKCW",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "Shots M2",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81T9CW9J2Y5AXB3ZS57YYXK",
+                "rel_dir": "Library/Motions/Shots M2__Unknown/motion__Unknown"
+              }
+            ]
+          },
+          {
+            "id": "01M81TABGMK069EYZ32WF81AS6",
+            "rel_dir": "Library/Motions/Shots__Unknown",
+            "manifest": {
+              "format": "kagura-asset-manifest",
+              "schema": 1,
+              "id": "01M81TABGMK069EYZ32WF81AS6",
+              "classified_by": "llm",
+              "type": "song",
+              "key": {
+                "title": "Shots",
+                "composer": "_Unknown"
+              }
+            },
+            "direct_payload_files": [],
+            "children": [
+              {
+                "id": "01M81TABGM2HHFE5PFBCZZPXTT",
+                "rel_dir": "Library/Motions/Shots__Unknown/motion__Unknown"
+              }
+            ]
+          }
+        ]
+      },
+      "decision": {
+        "group": 163,
+        "keep": "01M81TABGM2HHFE5PFBCZZPXTT",
+        "retire": "01M81T9CW9J2Y5AXB3ZS57YYXK",
+        "set": {},
+        "song": {
+          "keep": "01M81TABGMK069EYZ32WF81AS6",
+          "retire": "01M81T9CW9A0AJ8RJ3ZMR4FKCW",
+          "key": {
+            "title": "Shots",
+            "composer": "_Unknown"
+          },
+          "title_alias": [
+            "Shots M2"
+          ]
+        }
+      }
+    }
+  ]
+}

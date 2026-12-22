@@ -127,9 +127,15 @@ impl Step {
         for path in self.paths() {
             naming::check_rel(path)?;
             let library = path.starts_with("Library/");
-            let archive = [ARCHIVE, REVIEWED_ARCHIVE, SUBSET_ARCHIVE]
-                .iter()
-                .any(|base| path == *base || path.starts_with(&format!("{base}/")));
+            let archive = [
+                ARCHIVE,
+                REVIEWED_ARCHIVE,
+                SUBSET_ARCHIVE,
+                crate::CONFIRMED_ARCHIVE,
+                crate::ALIAS_ARCHIVE,
+            ]
+            .iter()
+            .any(|base| path == *base || path.starts_with(&format!("{base}/")));
             ensure(library || archive, || format!("路径超出迁移范围：{path}"))?;
             ensure(
                 naming::utf16_len(&root.join(path).to_string_lossy()) <= 240,
@@ -370,6 +376,8 @@ impl Journal {
         let archive = match run {
             REVIEWED_RUN => REVIEWED_ARCHIVE,
             SUBSET_RUN => SUBSET_ARCHIVE,
+            crate::CONFIRMED_RUN => crate::CONFIRMED_ARCHIVE,
+            crate::ALIAS_RUN => crate::ALIAS_ARCHIVE,
             _ => ARCHIVE,
         };
         for event in &events {

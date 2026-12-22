@@ -1,0 +1,1342 @@
+{
+  "date": "2026-12-22",
+  "source_sha256": "517035c180d540cca54a100778f7ef07fb76aca08fbf8739793acd8c13dbec8a",
+  "items": [
+    {
+      "rank": 2,
+      "smaller_id": "01M81T6RG8WSMV0FHQ929112A2",
+      "larger_id": "01M822G3ABTS407MNAKNVBYVKM",
+      "target_dir": "Library/Models/Characters/HarukaSakurai/TDA Empress Luka",
+      "fields": {
+        "key": {
+          "author": "HarukaSakurai",
+          "name": "TDA Empress Luka"
+        },
+        "note": "合并前目录：Characters/aga/TDA Empress Luka；Characters/aga/TDA Empress Luka (巡音模型)"
+      }
+    },
+    {
+      "rank": 4,
+      "smaller_id": "01M81T6S619JSJ8RN15EP55W7Y",
+      "larger_id": "01M822G3CNQJA8P6DBZR8WMQTP",
+      "target_dir": "Library/Models/Characters/HarukaSakurai/TDA Nagisa Replica Luka",
+      "fields": {
+        "key": {
+          "author": "HarukaSakurai",
+          "name": "TDA Nagisa Replica Luka"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Nagisa Replica Luka；Characters/_Unknown/TDA Nagisa Replica Luka (巡音模型)"
+      }
+    },
+    {
+      "rank": 5,
+      "smaller_id": "01M826SDEX5DY4NX5BSSS3XCBG",
+      "larger_id": "01M826SDJ7DRRKFR753PPE2DDH",
+      "target_dir": "Library/Models/Characters/pangyarbo/時崎狂三_MMD",
+      "fields": {
+        "key": {
+          "author": "pangyarbo",
+          "name": "時崎狂三_MMD"
+        },
+        "note": "原目录 模型/约会大作战模型/時崎狂三_MMD\n缺失贴图\nKurumi.pmx → tex2\\hair_s.bmp\nKurumi.pmx → tex2\\toon_hair.bmp\n原目录 模型/Model/時崎狂三_MMD\n缺失贴图\nKurumi.pmx → tex2\\hair_s.bmp\nKurumi.pmx → tex2\\toon_hair.bmp\n合并前目录：Characters/_Unknown/時崎狂三_MMD；Characters/_Unknown/時崎狂三_MMD (约会大作战模型)"
+      }
+    },
+    {
+      "rank": 7,
+      "smaller_id": "01M81T6RH2PD8ZTHTTTN2CT3M3",
+      "larger_id": "01M822G3F128DYYZM3BMW94E20",
+      "target_dir": "Library/Models/Characters/やまもと/TDA Goth Haku ver1.2 (弱音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/やまもと/TDA Goth Haku ver1.2"
+      }
+    },
+    {
+      "rank": 9,
+      "smaller_id": "01M81T6SXB4S7Z3FBBX8FC1ZYE",
+      "larger_id": "01M822G2TFE57KHPWSSJ28D9Y7",
+      "target_dir": "Library/Models/Characters/_Unknown/TDA赛车MIKU2012 (初音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/TDA赛车MIKU2012"
+      }
+    },
+    {
+      "rank": 10,
+      "smaller_id": "01M81TXDCJCYGQ6WB6TJJGZ4HT",
+      "larger_id": "01M822G4370MQVG345W720G73M",
+      "target_dir": "Library/Models/Characters/_Unknown/时尚露胸装弱音 (弱音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/时尚露胸装弱音"
+      }
+    },
+    {
+      "rank": 11,
+      "smaller_id": "01M81T6RHBG79MMYV1SRBVGRNY",
+      "larger_id": "01M822G3AS1X0TWRXCZPNZYBH9",
+      "target_dir": "Library/Models/Characters/やまもと/TDA Goth Luka ver1.1 (巡音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/やまもと/TDA Goth Luka ver1.1"
+      }
+    },
+    {
+      "rank": 13,
+      "smaller_id": "01M81TXH970GNQEGMS5FBE6V4F",
+      "larger_id": "01M822G3D2DAEJJ6K4KTQZA13Y",
+      "target_dir": "Library/Models/Characters/Aさん/tda夏日装luka",
+      "fields": {
+        "key": {
+          "author": "Aさん",
+          "name": "tda夏日装luka"
+        },
+        "note": "合并前目录：Characters/_Unknown/tda夏日装luka；Characters/_Unknown/tda夏日装luka (巡音模型)"
+      }
+    },
+    {
+      "rank": 14,
+      "smaller_id": "01M81RK1YZVF48RGDV2JN322VR",
+      "larger_id": "01M81TXK0VT1C3TH5W1MZEPE13",
+      "target_dir": "Library/Models/Characters/HarukaSakurai/TDA Elegant Miku",
+      "fields": {
+        "key": {
+          "author": "HarukaSakurai",
+          "name": "TDA Elegant Miku"
+        },
+        "name_original": "Tda式ミク・水着",
+        "note": "合并前目录：Characters/Tda/TDA Elegant Miku；Characters/aga/TDA Elegant Miku"
+      }
+    },
+    {
+      "rank": 17,
+      "smaller_id": "01M81T6S9JNQ6SS0HP9Z27M4G3",
+      "larger_id": "01M822G41MJDZ3P0X9AS2HETYD",
+      "target_dir": "Library/Models/Characters/醋6土豆丝/Tda 弱音 警察",
+      "fields": {
+        "key": {
+          "author": "醋6土豆丝",
+          "name": "Tda 弱音 警察"
+        },
+        "note": "合并前目录：Characters/aga/Tda 弱音 警察；Characters/aga/Tda 弱音 警察 (弱音模型)"
+      }
+    },
+    {
+      "rank": 18,
+      "smaller_id": "01M81T6RG1HWGE1R88PK8ZA5JX",
+      "larger_id": "01M822G3EQ0C3RP3P4Q884PFNR",
+      "target_dir": "Library/Models/Characters/顾霏tadayo/TDA Elegant short skirt Haku young Girl",
+      "fields": {
+        "key": {
+          "author": "顾霏tadayo",
+          "name": "TDA Elegant short skirt Haku young Girl"
+        },
+        "note": "合并前目录：Characters/顾霏tadayo/TDA Elegant short skirt Haku （young Girl；Characters/顾霏tadayo/TDA Elegant short skirt Ha (弱音模型)"
+      }
+    },
+    {
+      "rank": 19,
+      "smaller_id": "01M81TXH6PH4CV8VRE8S24QEV9",
+      "larger_id": "01M822G243V19AGM387QHY388P",
+      "target_dir": "Library/Models/Characters/_Unknown/Rin (TDA Secret)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/Rin"
+      }
+    },
+    {
+      "rank": 20,
+      "smaller_id": "01M81RK2T4ZJEFD7YVRXYJGY57",
+      "larger_id": "01M81TXK1KRM8BS5DQEYZZ14VN",
+      "target_dir": "Library/Models/Characters/InoriAruma On DeviantArt/Tda Miku LUVORATORRRRY!",
+      "fields": {
+        "name_original": "Tda Miku LUVORATORRRRRY!",
+        "note": "合并前目录：Characters/_Unknown/Tda Miku LUVORATORRRRY!"
+      }
+    },
+    {
+      "rank": 21,
+      "smaller_id": "01M81TXH8AS0NXPSG6P4WVT571",
+      "larger_id": "01M822G440ND67R2AK1MBHA014",
+      "target_dir": "Library/Models/Characters/SAMSINK/HMS Illustrious Tea Dress v1.00 Silver",
+      "fields": {
+        "key": {
+          "author": "SAMSINK",
+          "name": "HMS Illustrious Tea Dress v1.00 Silver"
+        },
+        "note": "合并前目录：Characters/_Unknown/Tda HMS illustrious Tea party Dress Ver1；Characters/_Unknown/Tda HMS illustrious Tea pa (碧蓝航线)"
+      }
+    },
+    {
+      "rank": 22,
+      "smaller_id": "01M81T6STEJDH0HAWTSDFRD7Y1",
+      "larger_id": "01M822G2SFHY1YRVR6TXE0E6EX",
+      "target_dir": "Library/Models/Characters/うにDX/tda_dress___mermaid_miku_b (初音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/うにDX/tda_dress___mermaid_miku_by_palcario-d82"
+      }
+    },
+    {
+      "rank": 23,
+      "smaller_id": "01M81TXH6EC2S6XDZB05EAHYAB",
+      "larger_id": "01M822G23V5F0QQJAA51V8B776",
+      "target_dir": "Library/Models/Characters/_Unknown/Gumi (TDA Secret)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/Gumi"
+      }
+    },
+    {
+      "rank": 24,
+      "smaller_id": "01M81TXDA6P8X2C0HPC7RR9QNA",
+      "larger_id": "01M822G3EARX19WQJG96R6QSR5",
+      "target_dir": "Library/Models/Characters/SAMSINK/TDA china dress Haku young girl",
+      "fields": {
+        "key": {
+          "author": "SAMSINK",
+          "name": "TDA china dress Haku young girl"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA china dress Haku young girl；Characters/_Unknown/TDA china dress Haku young (弱音模型)"
+      }
+    },
+    {
+      "rank": 31,
+      "smaller_id": "01M81T6QVYFK9N8PBQK217SB84",
+      "larger_id": "01M822G1YMYX697ZBD0HQ5DJNP",
+      "target_dir": "Library/Models/Characters/柒月雪/Sexy overalls GUMI Tda式改変モデル v0.2",
+      "fields": {
+        "key": {
+          "author": "柒月雪",
+          "name": "Sexy overalls GUMI Tda式改変モデル v0.2"
+        },
+        "note": "合并前目录：Characters/お遊戯Ｐ/Sexy overalls GUMI Tda式改変モデル v0.2；Characters/お遊戯Ｐ/Sexy overalls GUMI Tda式改変モ (GUMI模型)"
+      }
+    },
+    {
+      "rank": 32,
+      "smaller_id": "01M81T6TCHF5TS514JH5VTNYK2",
+      "larger_id": "01M822G42VF15GZMFQX6C1Y879",
+      "target_dir": "Library/Models/Characters/_Unknown/Wild Haku (弱音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/Wild Haku"
+      }
+    },
+    {
+      "rank": 34,
+      "smaller_id": "01M83FBH5Y3HJK9NK9YP78KDF0",
+      "larger_id": "01M81T0C1B7X1J106G6RAJTW7V",
+      "target_dir": "Library/Stages/torisutsuki/千本鳥居風ステージ",
+      "fields": {
+        "source": {
+          "archive": "场景/精致场景 - 副本/千本鳥居風ステージ.zip"
+        },
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\n合并前目录：torisutsuki/千本鳥居風ステージ 原档cc4016"
+      }
+    },
+    {
+      "rank": 36,
+      "smaller_id": "01M81T6QYSYKKMKEFYQ87B7CA8",
+      "larger_id": "01M822G24HZX1W1XBYZKNA0ZVR",
+      "target_dir": "Library/Models/Characters/湘墨/TDA China Dress Dongfang Zhizi Canary",
+      "fields": {
+        "key": {
+          "author": "湘墨",
+          "name": "TDA China Dress Dongfang Zhizi Canary"
+        },
+        "note": "合并前目录：Characters/湘墨/TDA China Dress Dongfang Z (东方栀子模型)"
+      }
+    },
+    {
+      "rank": 37,
+      "smaller_id": "01M81TXCQP7DQBSW1MZ877W84J",
+      "larger_id": "01M822G44QG7V4XF511TQB3XVX",
+      "target_dir": "Library/Models/Characters/Maydayfireball/Eraser",
+      "fields": {
+        "key": {
+          "author": "Maydayfireball",
+          "name": "Eraser"
+        },
+        "note": "合并前目录：Characters/_Unknown/Eraser；Characters/_Unknown/Eraser (镜音连模型)"
+      }
+    },
+    {
+      "rank": 38,
+      "smaller_id": "01M81T6QW52JM2VFJZS12E2VFQ",
+      "larger_id": "01M822G22DQ7MYGEABMZYXHG8K",
+      "target_dir": "Library/Models/Characters/柒月雪/Sexy overalls IA Tda式改変モデル v0.2",
+      "fields": {
+        "key": {
+          "author": "柒月雪",
+          "name": "Sexy overalls IA Tda式改変モデル v0.2"
+        },
+        "note": "合并前目录：Characters/_Unknown/Sexy overalls IA Tda式改変モデル v0.2；Characters/_Unknown/Sexy overalls IA Tda式改変モデル (IA模型)"
+      }
+    },
+    {
+      "rank": 39,
+      "smaller_id": "01M81TXDAFCX47FHAQ7BFE9KBV",
+      "larger_id": "01M822G3FJ2TVQHQ0H7D2PDZHD",
+      "target_dir": "Library/Models/Characters/iRon0129/Tda Haku China Dress Ver.1.1 By iRon0129",
+      "fields": {
+        "key": {
+          "author": "iRon0129",
+          "name": "Tda Haku China Dress Ver.1.1 By iRon0129"
+        },
+        "note": "合并前目录：Characters/やまもと/Tda Haku China Dress Ver.1.1 By iRon0129；Characters/やまもと/Tda Haku China Dress Ver.1 (弱音模型)"
+      }
+    },
+    {
+      "rank": 40,
+      "smaller_id": "01M81T6SY0Y09KBCAG5C3Z9HRH",
+      "larger_id": "01M822G3DC2WZHWXHG14AYKR9X",
+      "target_dir": "Library/Models/Characters/_Unknown/White Devil Luka (巡音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/White Devil Luka"
+      }
+    },
+    {
+      "rank": 41,
+      "smaller_id": "01M81T6QWAFYDM8909SJCHDNC5",
+      "larger_id": "01M822G2QFV07M8EYY727GHC1D",
+      "target_dir": "Library/Models/Characters/柒月雪/Sexy overalls ミク Tda式改変モデル v0.2",
+      "fields": {
+        "key": {
+          "author": "柒月雪",
+          "name": "Sexy overalls ミク Tda式改変モデル v0.2"
+        },
+        "note": "合并前目录：Characters/お遊戯Ｐ/Sexy overalls ミク Tda式改変モデル v0.2；Characters/お遊戯Ｐ/Sexy overalls ミク Tda式改変モデル (初音模型)"
+      }
+    },
+    {
+      "rank": 42,
+      "smaller_id": "01M81T6QWGTB0AA2EAN2TMKKBE",
+      "larger_id": "01M822G45KM7P3R2ZPESVQFAV3",
+      "target_dir": "Library/Models/Characters/柒月雪/Sexy overalls リン Tda式改変モデル v0.2",
+      "fields": {
+        "key": {
+          "author": "柒月雪",
+          "name": "Sexy overalls リン Tda式改変モデル v0.2"
+        },
+        "note": "合并前目录：Characters/お遊戯Ｐ/Sexy overalls リン Tda式改変モデル v0.2；Characters/お遊戯Ｐ/Sexy overalls リン Tda式改変モデル (镜音铃模型)"
+      }
+    },
+    {
+      "rank": 43,
+      "smaller_id": "01M81RK2SN0PJXCGTYA7HX25EV",
+      "larger_id": "01M81TXK1BRS17XWWCJZK0BJ5F",
+      "target_dir": "Library/Models/Characters/HarukaSakurai/TDA Icarus Miku",
+      "fields": {
+        "key": {
+          "author": "HarukaSakurai",
+          "name": "TDA Icarus Miku"
+        },
+        "name_original": "Tda式ミク・水着",
+        "note": "合并前目录：Characters/Tda/TDA Icarus Miku；Characters/aga/TDA Icarus Miku"
+      }
+    },
+    {
+      "rank": 44,
+      "smaller_id": "01M81T6SVCGYAWPJE0ZB4FM1DN",
+      "larger_id": "01M822G2SSDRR2CPKCS9WXEFC2",
+      "target_dir": "Library/Models/Characters/アラン・スミシー/Tdaセパンミク配布",
+      "fields": {
+        "key": {
+          "author": "アラン・スミシー",
+          "name": "Tdaセパンミク配布"
+        },
+        "note": "合并前目录：Characters/Tda/Tdaセパンミク配布；Characters/Tda/Tdaセパンミク配布 (初音模型)"
+      }
+    },
+    {
+      "rank": 45,
+      "smaller_id": "01M81T6QWVV29KK7G71YFFQ91E",
+      "larger_id": "01M822G2NS6E0RVHMRJKJZVYCF",
+      "target_dir": "Library/Models/Characters/Spartan-743/Shimakaze19",
+      "fields": {
+        "key": {
+          "author": "Spartan-743",
+          "name": "Shimakaze19"
+        },
+        "note": "合并前目录：Characters/_Unknown/Shimakaze19；Characters/_Unknown/Shimakaze19 (其它模型)"
+      }
+    },
+    {
+      "rank": 46,
+      "smaller_id": "01M81T6QYMEGZDEN3T3NHZ7ST7",
+      "larger_id": "01M822G3E21XTN7Z5K4BPCBGMD",
+      "target_dir": "Library/Models/Characters/nya兽/TDA Bunny Haku",
+      "fields": {
+        "key": {
+          "author": "nya兽",
+          "name": "TDA Bunny Haku"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Bunny Haku；Characters/_Unknown/TDA Bunny Haku (弱音模型)"
+      }
+    },
+    {
+      "rank": 47,
+      "smaller_id": "01M81T6RGXSSZQ9QH8Q58KN2BT",
+      "larger_id": "01M822G2R7F54869TR3S9YV0NB",
+      "target_dir": "Library/Models/Characters/Xoriu/TDA GAME OVER Miku",
+      "fields": {
+        "key": {
+          "author": "Xoriu",
+          "name": "TDA GAME OVER Miku"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA GAME OVER Miku；Characters/_Unknown/TDA GAME OVER Miku (初音模型)"
+      }
+    },
+    {
+      "rank": 48,
+      "smaller_id": "01M81T6S5WHQZGD8BX1WM0SM7G",
+      "larger_id": "01M822G3HFY8V6YGG8A3P0ZGJW",
+      "target_dir": "Library/Models/Characters/HarukaSakurai/TDA Monochrome Doll Haku",
+      "fields": {
+        "key": {
+          "author": "HarukaSakurai",
+          "name": "TDA Monochrome Doll Haku"
+        },
+        "note": "2026-11-26 合并同内容资产 01M822G21ZEB0KSSW23FN78ZX5\n合并前目录：Characters/aga/TDA Monochrome Doll Haku (弱音模型)"
+      }
+    },
+    {
+      "rank": 50,
+      "smaller_id": "01M81T6QWPWPY4FB70BWN8RH4D",
+      "larger_id": "01M822G3A3E5WTP81RG3S3HPDZ",
+      "target_dir": "Library/Models/Characters/柒月雪/Sexy overalls ルカ Tda式改変モデル v0.2",
+      "fields": {
+        "key": {
+          "author": "柒月雪",
+          "name": "Sexy overalls ルカ Tda式改変モデル v0.2"
+        },
+        "note": "合并前目录：Characters/お遊戯Ｐ/Sexy overalls ルカ Tda式改変モデル v0.2；Characters/お遊戯Ｐ/Sexy overalls ルカ Tda式改変モデル (巡音模型)"
+      }
+    },
+    {
+      "rank": 51,
+      "smaller_id": "01M81T6RK3YB4CXPGD0Z9DH6NB",
+      "larger_id": "01M822G43SVRFFCNB75VWVZEQ7",
+      "target_dir": "Library/Models/Characters/Foam（某F）/TDA late Dress LuoTianyi BY 某F",
+      "fields": {
+        "key": {
+          "author": "Foam（某F）",
+          "name": "TDA late Dress LuoTianyi BY 某F"
+        },
+        "note": "合并前目录：Characters/NatsuYoru(kooooi)/TDA late Dress LuoTianyi BY 某F；Characters/NatsuYoru(kooooi)/TDA late Dress LuoTianyi B (洛天依模型)"
+      }
+    },
+    {
+      "rank": 55,
+      "smaller_id": "01M822G23DW74815TBNF9WHX6A",
+      "larger_id": "01M822G3G97C65SN6JAXCKY8KD",
+      "target_dir": "Library/Models/Characters/InoriAruma On DeviantArt/Tda Haku Long Pajama Shirt",
+      "fields": {
+        "key": {
+          "author": "InoriAruma On DeviantArt",
+          "name": "Tda Haku Long Pajama Shirt"
+        },
+        "note": "2026-11-26 合并同内容资产 01M81TXDB02VGE6R58FQNFHB76、01M822G23MQHXPDVEGJJ01X1PM\n合并前目录：Characters/InoriAruma On DeviantArt/Tda Haku Long Pajama Shirt (弱音模型)"
+      }
+    },
+    {
+      "rank": 57,
+      "smaller_id": "01M81TXCQXBKCDSCYJ28VNJXG4",
+      "larger_id": "01M822G26R8JZAT16Q5DR4D3NJ",
+      "target_dir": "Library/Models/Characters/Maydayfireball/Originator",
+      "fields": {
+        "key": {
+          "author": "Maydayfireball",
+          "name": "Originator"
+        },
+        "note": "合并前目录：Characters/_Unknown/Originator；Characters/_Unknown/Originator (其它模型)"
+      }
+    },
+    {
+      "rank": 58,
+      "smaller_id": "01M81T6TD7MR5839R5G4GKH2CF",
+      "larger_id": "01M822G45D0C1303XRQP06EP3A",
+      "target_dir": "Library/Models/Characters/Len MJPU/YYB Tell your world Len",
+      "fields": {
+        "key": {
+          "author": "Len MJPU",
+          "name": "YYB Tell your world Len"
+        },
+        "note": "合并前目录：Characters/_Unknown/YYB Tell your world Len；Characters/_Unknown/YYB Tell your world Len (镜音连模型)"
+      }
+    },
+    {
+      "rank": 59,
+      "smaller_id": "01M81TXGQ0P9P9DQEZE0Y9HPVK",
+      "larger_id": "01M81TXM97YXJ85S950EM0D5F9",
+      "target_dir": "Library/Models/Characters/MMDFantasy1126/TDA Fluffy Luka",
+      "fields": {
+        "key": {
+          "author": "MMDFantasy1126",
+          "name": "TDA Fluffy Luka"
+        },
+        "note": "合并前目录：Characters/MMDFantasy1126/Luka；Characters/_Unknown/TDA Fluffy Luka"
+      }
+    },
+    {
+      "rank": 63,
+      "smaller_id": "01M81RK1YC24VYBXRTF1JQE6TH",
+      "larger_id": "01M81RK1XJ98RXJQA4WKEHMZ98",
+      "target_dir": "Library/Models/Characters/ままま/Api Miku V3",
+      "fields": {
+        "key": {
+          "author": "ままま",
+          "name": "Api Miku V3"
+        },
+        "note": "合并前目录：Characters/_Unknown/Miku V3；Characters/_Unknown/Api Miku V3"
+      }
+    },
+    {
+      "rank": 64,
+      "smaller_id": "01M81T6REM9GKWVGC8VQ6X1721",
+      "larger_id": "01M822G258D6184EKPDSH3G4Y1",
+      "target_dir": "Library/Models/Characters/NatsuYoru(kooooi)/Tda China Dress Neru Ver2.0",
+      "fields": {
+        "key": {
+          "author": "NatsuYoru(kooooi)",
+          "name": "Tda China Dress Neru Ver2.0"
+        },
+        "note": "合并前目录：Characters/やまもと/Tda China Dress Neru Ver2.0；Characters/やまもと/Tda China Dress Neru Ver2 (亚北模型)"
+      }
+    },
+    {
+      "rank": 66,
+      "smaller_id": "01M81T6TFW1FS2SVZF8MF3M4A9",
+      "larger_id": "01M81TXK44YB6MQJXV400KX33K",
+      "target_dir": "Library/Models/Characters/icemega5/康娜卡姆依 Ver. 1.03",
+      "fields": {
+        "key": {
+          "author": "icemega5",
+          "name": "康娜卡姆依 Ver. 1.03"
+        },
+        "note": "合并前目录：Characters/OK/カンナカムイ Ver. 1.03；Characters/OK/康娜卡姆依 Ver. 1.03"
+      }
+    },
+    {
+      "rank": 67,
+      "smaller_id": "01M81RK1YQY8ZMJ6QF8JDEEX0D",
+      "larger_id": "01M81TXK0DQ3WX9JE715TTJAET",
+      "target_dir": "Library/Models/Characters/Yami Sweet/Tda bella Miku -normal-",
+      "fields": {
+        "name_original": "Tda bella",
+        "note": "合并前目录：Characters/Tda/Tda bella Miku -normal-"
+      }
+    },
+    {
+      "rank": 69,
+      "smaller_id": "01M81T6TD348PKYCKTKT34R7BV",
+      "larger_id": "01M822G458ZRBVCC78FN2Z3X98",
+      "target_dir": "Library/Models/Characters/_Unknown/YYB Punkish Len (镜音连模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/YYB Punkish Len"
+      }
+    },
+    {
+      "rank": 70,
+      "smaller_id": "01M81T6QZH3JJ8TCYZA5085KKH",
+      "larger_id": "01M822G22NW730E2FYZMXJ21SC",
+      "target_dir": "Library/Models/Characters/NatsuYoru(kooooi)/Tda China Dress IA Ver.1.5",
+      "fields": {
+        "key": {
+          "author": "NatsuYoru(kooooi)",
+          "name": "Tda China Dress IA Ver.1.5"
+        },
+        "note": "合并前目录：Characters/やまもと/Tda China Dress IA Ver.1.5；Characters/やまもと/Tda China Dress IA Ver.1.5 (IA模型)"
+      }
+    },
+    {
+      "rank": 75,
+      "smaller_id": "01M822G21S0BAN49ANCFMVSHJ1",
+      "larger_id": "01M81T6S4AEB65RXDWP7SDZHBZ",
+      "target_dir": "Library/Models/Characters/iRon0129/Tda Maid Haku Ver.1.0 by iRon0129",
+      "fields": {
+        "license": {
+          "modify": true,
+          "readme": "readme/iRon0129.txt"
+        }
+      }
+    },
+    {
+      "rank": 76,
+      "smaller_id": "01M81T6QYZCG15VXE9DWNPKAS3",
+      "larger_id": "01M822G214Q2CXK6BRPTCM39B3",
+      "target_dir": "Library/Models/Characters/NatsuYoru(kooooi)/Tda China Dress GUMI ver1.55",
+      "fields": {
+        "key": {
+          "author": "NatsuYoru(kooooi)",
+          "name": "Tda China Dress GUMI ver1.55"
+        },
+        "note": "合并前目录：Characters/やまもと/Tda China Dress GUMI ver1.55；Characters/やまもと/Tda China Dress GUMI ver1 (GUMI模型)"
+      }
+    },
+    {
+      "rank": 78,
+      "smaller_id": "01M81T6RJ959EWAQWM3CZB3922",
+      "larger_id": "01M822G3FSY2SH2KRJ5BSRMAEB",
+      "target_dir": "Library/Models/Characters/InoriAruma On DeviantArt/Tda Haku Crazy",
+      "fields": {
+        "key": {
+          "author": "InoriAruma On DeviantArt",
+          "name": "Tda Haku Crazy"
+        },
+        "note": "2026-11-26 合并同内容资产 01M81TXDAQ2C6WGVBAKKPBSSP3\n合并前目录：Characters/_Unknown/Tda Haku Crazy (弱音模型)"
+      }
+    },
+    {
+      "rank": 80,
+      "smaller_id": "01M81T6RF4DZH76A1QX8QNS6NR",
+      "larger_id": "01M822G44CRK8BSW6N6EKRA9Y7",
+      "target_dir": "Library/Models/Characters/NatsuYoru(kooooi)/Tda China Dress Teto Ver1.0",
+      "fields": {
+        "key": {
+          "author": "NatsuYoru(kooooi)",
+          "name": "Tda China Dress Teto Ver1.0"
+        },
+        "note": "合并前目录：Characters/NatsuYoru(kooooi)/Tda China Dress Teto Ver1 (重音模型)"
+      }
+    },
+    {
+      "rank": 81,
+      "smaller_id": "01M81T6RHSH5YYGS71B6W9HG5H",
+      "larger_id": "01M822G3FCPGPW155C4M5QAB1B",
+      "target_dir": "Library/Models/Characters/_Unknown/TDA Hagane Haku 1.00 (弱音模型)",
+      "fields": {
+        "author": [
+          "Aia-Aria",
+          "Kodd84"
+        ],
+        "note": "成品为 Aia-Aria 与 Kodd84 合作。\n仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/TDA Hagane Haku 1.00"
+      }
+    },
+    {
+      "rank": 82,
+      "smaller_id": "01M83FBMTAS4KNXJGRWWFC8AWP",
+      "larger_id": "01M81T0DDKNW9ZBCWHWS1KY3E0",
+      "target_dir": "Library/Stages/にくきゅー/教会",
+      "fields": {
+        "key": {
+          "author": "にくきゅー",
+          "name": "教会"
+        },
+        "source": {
+          "archive": "场景/精致场景 - 副本/教会配布用.zip"
+        },
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\n合并前目录：_Unknown/教会配布用"
+      }
+    },
+    {
+      "rank": 84,
+      "smaller_id": "01M81T6NTQ5X5TWVCHHCTFH292",
+      "larger_id": "01M822G22509ZKYYQGSXNN76ZM",
+      "target_dir": "Library/Models/Characters/CD/IAx_水着",
+      "fields": {
+        "key": {
+          "author": "CD",
+          "name": "IAx_水着"
+        },
+        "note": "合并前目录：Characters/_Unknown/IAx_水着；Characters/_Unknown/IAx_水着 (IA模型)"
+      }
+    },
+    {
+      "rank": 85,
+      "smaller_id": "01M826SDF1PW11NJND4RA8PMMR",
+      "larger_id": "01M826SDJQFM519MDHWPC7AKQR",
+      "target_dir": "Library/Models/Characters/_Unknown/TDA Rin_华风—丹 (镜音铃模型)",
+      "fields": {
+        "note": "原目录 模型/镜音铃模型/TDA Rin_华风—丹\n缺失贴图\nTDA Rin 华风—丹3.pmx → body.spa\nTDA Rin 华风—丹3.pmx → body01_s.bmp\nTDA Rin 华风—丹3.pmx → sph\\hair_s.bmp\nTDA Rin 华风—丹3.pmx → tga\\glass.png\n原目录 模型/TDA Rin_华风—丹\n缺失贴图\nTDA Rin 华风—丹3.pmx → body.spa\nTDA Rin 华风—丹3.pmx → body01_s.bmp\nTDA Rin 华风—丹3.pmx → sph\\hair_s.bmp\nTDA Rin 华风—丹3.pmx → tga\\glass.png\n仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/TDA Rin_华风—丹"
+      }
+    },
+    {
+      "rank": 86,
+      "smaller_id": "01M81T6SXJV26P7ZJZSH1ZDE0K",
+      "larger_id": "01M822G2TSGT15K5SDZ7BEYGD0",
+      "target_dir": "Library/Models/Characters/やまもと/TDA追加单马尾",
+      "fields": {
+        "license": {
+          "readme": "山本README.txt"
+        },
+        "note": "单马尾改造原署名为山本（やまもと），基础模型为 Tda 式初音ミク・アペンド Ver1.00。另见 tda様README.txt。",
+        "key": {
+          "author": "やまもと",
+          "name": "TDA追加单马尾"
+        }
+      }
+    },
+    {
+      "rank": 88,
+      "smaller_id": "01M81T6N8AFATVPGFZKTGV5A93",
+      "larger_id": "01M822G2Q54JGKXS4Y2BCTPW1S",
+      "target_dir": "Library/Models/Characters/ChocoFudge98/Deep Sea",
+      "fields": {
+        "key": {
+          "author": "ChocoFudge98",
+          "name": "Deep Sea"
+        },
+        "note": "合并前目录：Characters/aga/Deep Sea；Characters/aga/Deep Sea (初音模型)"
+      }
+    },
+    {
+      "rank": 90,
+      "smaller_id": "01M81T6RF0E3822Z8NDA1X4H5F",
+      "larger_id": "01M822G2P928GB8DP0FHB2B5MR",
+      "target_dir": "Library/Models/Characters/NatsuYoru(kooooi)/TDA China Dress SeeU Ver2.0",
+      "fields": {
+        "key": {
+          "author": "NatsuYoru(kooooi)",
+          "name": "TDA China Dress SeeU Ver2.0"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA China Dress SeeU Ver2.0；Characters/_Unknown/TDA China Dress SeeU Ver2 (其它模型)"
+      }
+    },
+    {
+      "rank": 91,
+      "smaller_id": "01M81TXH91W4V2BK6MJ22F6MNQ",
+      "larger_id": "01M822G2SAKT4C1HVEHT4DH95T",
+      "target_dir": "Library/Models/Characters/Xoriu/TDA Snow Miku",
+      "fields": {
+        "key": {
+          "author": "Xoriu",
+          "name": "TDA Snow Miku"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Snow Miku；Characters/_Unknown/TDA Snow Miku (初音模型)"
+      }
+    },
+    {
+      "rank": 92,
+      "smaller_id": "01M83FBBH0AWZKHVQVKE8H99Z4",
+      "larger_id": "01M81T061RTS4BDR2PV9S4WXVD",
+      "target_dir": "Library/Stages/Somni/折鶴の巻",
+      "fields": {
+        "key": {
+          "author": "Somni",
+          "name": "折鶴の巻"
+        },
+        "source": {
+          "archive": "场景/精致场景 - 副本/somni_67room.zip"
+        },
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\n合并前目录：_Unknown/somni_67room"
+      }
+    },
+    {
+      "rank": 94,
+      "smaller_id": "01M81T6S99ZVJCBSZTDZ1MGJYV",
+      "larger_id": "01M822G21H783RB9TY35NQF0M9",
+      "target_dir": "Library/Models/Characters/_Unknown/TDA White Dress Gumi (GUMI模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/TDA White Dress Gumi"
+      }
+    },
+    {
+      "rank": 95,
+      "smaller_id": "01M81RK1YSQFZ8R7WSPQWHWCMM",
+      "larger_id": "01M822G2QW1DY039HSWK31JJX1",
+      "target_dir": "Library/Models/Characters/Xoriu/TDA Devil Dancer Miku",
+      "fields": {
+        "key": {
+          "author": "Xoriu",
+          "name": "TDA Devil Dancer Miku"
+        },
+        "name_original": "TDA Devil Dancer Miku",
+        "note": "合并前目录：Characters/_Unknown/TDA Devil Dancer Miku；Characters/_Unknown/TDA Devil Dancer Miku (初音模型)"
+      }
+    },
+    {
+      "rank": 97,
+      "smaller_id": "01M81TXH8XM4NQNX3JPY5X1CPV",
+      "larger_id": "01M822G2QQV55X4F35FC77N6DK",
+      "target_dir": "Library/Models/Characters/Xoriu/TDA Default Miku (Xoriu Ver.)",
+      "fields": {
+        "key": {
+          "author": "Xoriu",
+          "name": "TDA Default Miku (Xoriu Ver.)"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Default Miku (Xoriu Ver.)；Characters/_Unknown/TDA Default Miku (Xoriu Ve (初音模型)"
+      }
+    },
+    {
+      "rank": 98,
+      "smaller_id": "01M81RK2SWY4K5AVNX1Y135DQV",
+      "larger_id": "01M822G2RDDF7DX8DFDD9MRXV8",
+      "target_dir": "Library/Models/Characters/Xoriu/TDA Melody Line Miku",
+      "fields": {
+        "key": {
+          "author": "Xoriu",
+          "name": "TDA Melody Line Miku"
+        },
+        "name_original": "TDA Melody Line Miku",
+        "note": "合并前目录：Characters/_Unknown/TDA Melody Line Miku；Characters/_Unknown/TDA Melody Line Miku (初音模型)"
+      }
+    },
+    {
+      "rank": 99,
+      "smaller_id": "01M81RK2T69213R48CF8XYPGZY",
+      "larger_id": "01M822G2S0YQB17ZY3E71E0SWB",
+      "target_dir": "Library/Models/Characters/Xoriu/TDA raDioACtive Miku",
+      "fields": {
+        "key": {
+          "author": "Xoriu",
+          "name": "TDA raDioACtive Miku"
+        },
+        "name_original": "TDA raDioACtive Miku",
+        "note": "合并前目录：Characters/_Unknown/TDA raDioACtive Miku；Characters/_Unknown/TDA raDioACtive Miku (初音模型)"
+      }
+    },
+    {
+      "rank": 100,
+      "smaller_id": "01M81TXH7Q9S4EA6VBH8MPNZCF",
+      "larger_id": "01M81TXGN2AVW2V0KEQAN6N255",
+      "target_dir": "Library/Models/Characters/HarukaSakurai/Gumi — TDA Crasy Edits",
+      "fields": {
+        "key": {
+          "author": "HarukaSakurai",
+          "name": "Gumi — TDA Crasy Edits"
+        },
+        "note": "合并前目录：Characters/_Unknown/Gumi — TDA Crasy Edits；Characters/_Unknown/Gumi — TDA Crasy Edits 5个"
+      }
+    },
+    {
+      "rank": 101,
+      "smaller_id": "01M81T6SX0KBMZ90B9NC6X6XXQ",
+      "larger_id": "01M822G44Y38J1C0CGCKTP7HJZ",
+      "target_dir": "Library/Models/Characters/じゆるん/Tda式鏡音レンアペンド配布用_015",
+      "fields": {
+        "key": {
+          "author": "じゆるん",
+          "name": "Tda式鏡音レンアペンド配布用_015"
+        },
+        "note": "合并前目录：Characters/_Unknown/Tda式鏡音レンアペンド配布用_015；Characters/_Unknown/Tda式鏡音レンアペンド配布用_015 (镜音连模型)"
+      }
+    },
+    {
+      "rank": 104,
+      "smaller_id": "01M81TXH80NN9AAVDK35K3D0NX",
+      "larger_id": "01M81TXGNP1CZHBA6F2A0JJP0F",
+      "target_dir": "Library/Models/Characters/HarukaSakurai/Luka — TDA Crasy Edits",
+      "fields": {
+        "key": {
+          "author": "HarukaSakurai",
+          "name": "Luka — TDA Crasy Edits"
+        },
+        "note": "合并前目录：Characters/_Unknown/Luka — TDA Crasy Edits；Characters/_Unknown/Luka — TDA Crasy Edits 5个"
+      }
+    },
+    {
+      "rank": 105,
+      "smaller_id": "01M81T6SVXJDC1CTT6G9BRQKQ2",
+      "larger_id": "01M822G2T8K78HFZ57A98A5XF0",
+      "target_dir": "Library/Models/Characters/WYKP/Tda式初音ミク・サイクルウェアVer1.00 (初音模型)",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/WYKP/Tda式初音ミク・サイクルウェアVer1.00"
+      }
+    },
+    {
+      "rank": 106,
+      "smaller_id": "01M81T6RKWHQ6EVZ0EJVWXMJ9D",
+      "larger_id": "01M822G3BGG37FM9JJ1ZAFH6FT",
+      "target_dir": "Library/Models/Characters/[H]estiaSama/TDA Luka Lace Dress 2",
+      "fields": {
+        "key": {
+          "author": "[H]estiaSama",
+          "name": "TDA Luka Lace Dress 2"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Luka Lace Dress 2；Characters/_Unknown/TDA Luka Lace Dress 2 (巡音模型)"
+      }
+    },
+    {
+      "rank": 107,
+      "smaller_id": "01M81TXG3DSQ0E0XGD78WNSPZ4",
+      "larger_id": "01M822G26YQFXCN2TCHWKH11AW",
+      "target_dir": "Library/Models/Characters/オッティー/Otthi3 Garry",
+      "fields": {
+        "key": {
+          "author": "オッティー",
+          "name": "Otthi3 Garry"
+        },
+        "note": "合并前目录：Characters/_Unknown/Otthi3 Garry；Characters/_Unknown/Otthi3 Garry (其它模型)"
+      }
+    },
+    {
+      "rank": 108,
+      "smaller_id": "01M81TXG3HNS2A3WMR59J96RMG",
+      "larger_id": "01M822G273QXSZGQE7RKQ9HZ1D",
+      "target_dir": "Library/Models/Characters/オッティー/Otthi3 Ib",
+      "fields": {
+        "key": {
+          "author": "オッティー",
+          "name": "Otthi3 Ib"
+        },
+        "note": "合并前目录：Characters/_Unknown/Otthi3 Ib；Characters/_Unknown/Otthi3 Ib (其它模型)"
+      }
+    },
+    {
+      "rank": 109,
+      "smaller_id": "01M81TXG3QK844ZQJ6NNRK7NH4",
+      "larger_id": "01M822G2NNRP9AGRK5NT1WHYMB",
+      "target_dir": "Library/Models/Characters/オッティー/Otthi3 Mary",
+      "fields": {
+        "key": {
+          "author": "オッティー",
+          "name": "Otthi3 Mary"
+        },
+        "note": "合并前目录：Characters/_Unknown/Otthi3 Mary；Characters/_Unknown/Otthi3 Mary (其它模型)"
+      }
+    },
+    {
+      "rank": 111,
+      "smaller_id": "01M81T6PB100EEE2CN40R55K96",
+      "larger_id": "01M81T6N5RS2A7VN4X9P2QFGCZ",
+      "target_dir": "Library/Models/Characters/_Unknown/APH模型",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/_Unknown/kiali式ロシア_ver0.1"
+      }
+    },
+    {
+      "rank": 112,
+      "smaller_id": "01M81T6RJG93RVMSGJCF8VA0FQ",
+      "larger_id": "01M822G3G2278BNG95GMB9CXZ6",
+      "target_dir": "Library/Models/Characters/[H]estiaSama/TDA Haku Lingerie Dress",
+      "fields": {
+        "key": {
+          "author": "[H]estiaSama",
+          "name": "TDA Haku Lingerie Dress"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Haku Lingerie Dress；Characters/_Unknown/TDA Haku Lingerie Dress (弱音模型)"
+      }
+    },
+    {
+      "rank": 113,
+      "smaller_id": "01M81T6QC2SS8H1N48DYBXR7NH",
+      "larger_id": "01M81T6QCAH03H0BXQ5270W0B9",
+      "target_dir": "Library/Models/Characters/エナメル（ハッチ）さん/nendoroid_Momo",
+      "fields": {}
+    },
+    {
+      "rank": 115,
+      "smaller_id": "01M83FBJJNSXHSJSJTVK6P3WQM",
+      "larger_id": "01M83FBJ9SJGF6Z65JE0ZT7FVC",
+      "target_dir": "Library/Stages/kotami cafe/夜明けと蛍ステージ",
+      "fields": {
+        "note": "另一来源归档：场景/精致场景 - 副本/夜明けと蛍ステージ (3).zip\n合并前目录：kotami cafe/夜明けと蛍ステージ 原档e81d36"
+      }
+    },
+    {
+      "rank": 116,
+      "smaller_id": "01M83FBSRFJ7AW8Z1103MMB05F",
+      "larger_id": "01M81TX71BGKBQEKJ07RNMVRWM",
+      "target_dir": "Library/Stages/マシシ/マシシのお家 ver1.2",
+      "fields": {
+        "key": {
+          "author": "マシシ",
+          "name": "マシシのお家 ver1.2"
+        },
+        "source": {
+          "archive": "动作/#他人包/MMD/剧情动作/PS4/MasisiHouse_ver1.2/MasisiHouse_ver1.2.zip"
+        },
+        "license": {
+          "readme": "readme.txt",
+          "modify": true,
+          "commercial": false
+        },
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\nPMX 注释与随包文件均题为マシシのお家，ground.x 和 TV.x 与原本体保持原相对路径。\n合并前目录：_Unknown/MasisiHouse_ver1.2"
+      }
+    },
+    {
+      "rank": 117,
+      "smaller_id": "01M81T6RHMRYJWWPQD7BXKKDVF",
+      "larger_id": "01M822G21B4WP28W296FY08PPQ",
+      "target_dir": "Library/Models/Characters/[H]estiaSama/TDA Gumi Lace Dress 2",
+      "fields": {
+        "key": {
+          "author": "[H]estiaSama",
+          "name": "TDA Gumi Lace Dress 2"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Gumi Lace Dress 2；Characters/_Unknown/TDA Gumi Lace Dress 2 (GUMI模型)"
+      }
+    },
+    {
+      "rank": 118,
+      "smaller_id": "01M81TXG07HBVEWZ1RCEFB7Q5Y",
+      "larger_id": "01M822G24SSH6SACKXS9F0JQSC",
+      "target_dir": "Library/Models/Characters/わたべななみ/八雲紫(130120)",
+      "fields": {
+        "key": {
+          "author": "わたべななみ",
+          "name": "八雲紫(130120)"
+        },
+        "note": "合并前目录：Characters/_Unknown/八雲紫(130120)；Characters/_Unknown/八雲紫(130120) (东方模型)"
+      }
+    },
+    {
+      "rank": 120,
+      "smaller_id": "01M83FBCCWGF5744DN8SYY2Y9J",
+      "larger_id": "01M81T0754E77Y9NY6CTJGEYX9",
+      "target_dir": "Library/Stages/ムムム/天満宮風ステージ",
+      "fields": {
+        "key": {
+          "author": "ムムム",
+          "name": "天満宮風ステージ"
+        },
+        "source": {
+          "archive": "场景/精致场景 - 副本/tenmangu.zip"
+        },
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\n合并前目录：_Unknown/tenmangu"
+      }
+    },
+    {
+      "rank": 123,
+      "smaller_id": "01M81T6RM3VDXYBDB512A86T0F",
+      "larger_id": "01M822G3BQTE8TDBBRF9C279DH",
+      "target_dir": "Library/Models/Characters/[H]estiaSama/TDA Luka Lingerie Dress",
+      "fields": {
+        "key": {
+          "author": "[H]estiaSama",
+          "name": "TDA Luka Lingerie Dress"
+        },
+        "note": "合并前目录：Characters/_Unknown/TDA Luka Lingerie Dress；Characters/_Unknown/TDA Luka Lingerie Dress (巡音模型)"
+      }
+    },
+    {
+      "rank": 124,
+      "smaller_id": "01M81T6P92SMVZB3QKZ703EN5N",
+      "larger_id": "01M822G267S5PYA940PXY4ZPTV",
+      "target_dir": "Library/Models/Characters/AkikoKamui97/Kaito - Politican",
+      "fields": {
+        "key": {
+          "author": "AkikoKamui97",
+          "name": "Kaito - Politican"
+        },
+        "note": "合并前目录：Characters/_Unknown/Kaito - Politican；Characters/_Unknown/Kaito - Politican (其它模型)"
+      }
+    },
+    {
+      "rank": 125,
+      "smaller_id": "01M825AYFB9AD0M0X3FPCECS8W",
+      "larger_id": "01M821CKTMDX82KZY20JCXXAW1",
+      "target_dir": "Library/Models/Characters/icemega5/香风智乃 Ver1.02",
+      "fields": {
+        "key": {
+          "author": "icemega5",
+          "name": "香风智乃 Ver1.02"
+        },
+        "note": "随包配件：香风智乃 Ver 1.02/Chino's Accessory.pmx、香风智乃 Ver 1.02/Tippy.pmx\n原目录 模型/圣诞绷带服弱音/Stage 38/Anime House -Otaku's Room-/僠僲偪傖傫 Ver 1.02\n子包登记日期 2026-11-23，原名 Chino Kafuu Ver. 1.02。\n合并前目录：Characters/_Unknown/Chino Kafuu Ver. 1.02；Characters/OK/香风智乃 Ver1.02",
+        "variants": [
+          {
+            "file": "香风智乃 Ver 1.02/Chino and Tippy.pmx",
+            "label": "Chino and Tippy",
+            "main": true
+          },
+          {
+            "file": "香风智乃 Ver 1.02/Chino Kafuu Ver. 1.02.pmx",
+            "label": "Chino Kafuu Ver. 1.02",
+            "main": false
+          },
+          {
+            "file": "香风智乃 Ver 1.02/Chino Winter Uniform.pmx",
+            "label": "Chino Winter Uniform",
+            "main": false
+          },
+          {
+            "file": "香风智乃 Ver 1.02/Tippy.pmx",
+            "label": "Tippy",
+            "main": false
+          },
+          {
+            "file": "香风智乃 Ver 1.02/Chino's Accessory.pmx",
+            "label": "Chino's Accessory",
+            "main": false
+          }
+        ],
+        "name_original": "Chino Kafuu Ver. 1.02"
+      }
+    },
+    {
+      "rank": 130,
+      "smaller_id": "01M81T6QER0677QT8ETT19H6A3",
+      "larger_id": "01M81TXHY7MTYSZSKZ0VGEGZCJ",
+      "target_dir": "Library/Models/Characters/モト/はしれ！コード学園RubyちゃんVer1",
+      "fields": {
+        "key": {
+          "author": "モト",
+          "name": "はしれ！コード学園RubyちゃんVer1"
+        },
+        "note": "合并前目录：Characters/_Unknown/Rubychan_Ver1；Characters/_Unknown/はしれ！コード学園RubyちゃんVer1"
+      }
+    },
+    {
+      "rank": 131,
+      "smaller_id": "01M81T6P8ZZ1EJZW258YEKRG9M",
+      "larger_id": "01M81TXHY3XRZK1GSH27TWNM38",
+      "target_dir": "Library/Models/Characters/モト/はしれ！コード学園JavaちゃんVer1.01",
+      "fields": {
+        "key": {
+          "author": "モト",
+          "name": "はしれ！コード学園JavaちゃんVer1.01"
+        },
+        "note": "合并前目录：Characters/_Unknown/Javachan_Ver1.01；Characters/_Unknown/はしれ！コード学園JavaちゃんVer1.01"
+      }
+    },
+    {
+      "rank": 132,
+      "smaller_id": "01M81T6WT7935GQXMMDVDQ0231",
+      "larger_id": "01M822G2PRP3ZKD49WCH63CC2Q",
+      "target_dir": "Library/Models/Characters/_Unknown/铃音4套合辑2017-4-14",
+      "fields": {
+        "key": {
+          "author": "_Unknown",
+          "name": "铃音4套合辑2017-4-14"
+        },
+        "note": "保留选模清单所用的四套服装原路径，PMX 署名见幻天领域。\n合并前目录：Characters/_Unknown/铃音4套合辑2017-4-14 (其它模型)"
+      }
+    },
+    {
+      "rank": 133,
+      "smaller_id": "01M81T6PX9AA6G1K4BKZ9N63MA",
+      "larger_id": "01M81TXHYATX0V54SZDFZ8VHRP",
+      "target_dir": "Library/Models/Characters/_Unknown/机巧少女不会受伤_夜夜",
+      "fields": {
+        "name_original": "夜々",
+        "note": "合并前目录：Characters/_Unknown/夜々"
+      }
+    },
+    {
+      "rank": 134,
+      "smaller_id": "01M81T04BAXHJMVZM89JWGKXZE",
+      "larger_id": "01M81T0ACWS3PDQ72HXTDDR6H6",
+      "target_dir": "Library/Stages/ヌルテカ/スクエア空間２AL",
+      "fields": {
+        "key": {
+          "author": "ヌルテカ",
+          "name": "スクエア空間２AL"
+        },
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\n合并前目录：_Unknown/8.スクエア纹理空间；_Unknown/スクエア空間２AL"
+      }
+    },
+    {
+      "rank": 135,
+      "smaller_id": "01M821CJHSFVMW8MBVTYVEA183",
+      "larger_id": "01M81TXPTCRQCKAGV1YSHMPWAH",
+      "target_dir": "Library/Models/Characters/_Unknown/神威灵装·五番",
+      "fields": {
+        "character": "五河琴里",
+        "series": "デート・ア・ライブ",
+        "name_original": "Kotori Effret",
+        "note": "合并前目录：Characters/_Unknown/Kotori Effret"
+      }
+    },
+    {
+      "rank": 136,
+      "smaller_id": "01M821CJHWANZSBWTD2G2SBSBE",
+      "larger_id": "01M821CMF7NSVPS0Y8C2C3WVX1",
+      "target_dir": "Library/Models/Characters/_Unknown/五河琴里 Normal",
+      "fields": {
+        "key": {
+          "author": "_Unknown",
+          "name": "五河琴里 Normal"
+        },
+        "note": "合并前目录：Characters/_Unknown/Kotori Normal；Characters/_Unknown/五河琴里 (约会大作战)"
+      }
+    },
+    {
+      "rank": 137,
+      "smaller_id": "01M81RJTYWX70F4C1RA4NTCKQ7",
+      "larger_id": "01M81TX88JX3VJFEWBS5D4AJJS",
+      "target_dir": "Library/Stages/（）/御神木桜ステージ",
+      "fields": {
+        "variants": [
+          {
+            "file": "御神木桜ステージ.x",
+            "label": "原版",
+            "main": true
+          }
+        ],
+        "parts": [],
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\n合并前目录：_Unknown/ステージ：御神木桜"
+      }
+    },
+    {
+      "rank": 138,
+      "smaller_id": "01M81S9RJHSN0JX0H2TG7WJSRW",
+      "larger_id": "01M81TXPT12TNPDMY7N05VJDYQ",
+      "target_dir": "Library/Models/Characters/_Unknown/四糸乃",
+      "fields": {
+        "character": "Yoshino",
+        "note": "合并前目录：Characters/_Unknown/Yoshino"
+      }
+    },
+    {
+      "rank": 139,
+      "smaller_id": "01M81T96SQ90BZYMN3B9KYE327",
+      "larger_id": "01M81TA5XGW2938T7R1G1BG2FQ",
+      "target_dir": "Library/Motions/CALL ME CALL ME__Unknown/pack_すとろん_CALL ME CALL ME モーション",
+      "fields": {
+        "key": {
+          "part": "pack",
+          "author": "すとろん",
+          "suffix": "CALL ME CALL ME モーション"
+        },
+        "note": "合并前目录：CALL ME CALL ME__Unknown/pack__Unknown；CALL ME CALL ME__Unknown/pack__Unknown_CALL ME CALL ME モーション"
+      }
+    },
+    {
+      "rank": 144,
+      "smaller_id": "01M81S9RGWV7EXQNGPBHXTZ503",
+      "larger_id": "01M821CJMXS2JBRV80QNBCQKMZ",
+      "target_dir": "Library/Models/Characters/_Unknown/No.17 海恶龙 Leviathan Dragon",
+      "fields": {
+        "character": "No.17 海恶龙",
+        "note": "合并前目录：Characters/_Unknown/No.17 海恶龙"
+      }
+    },
+    {
+      "rank": 145,
+      "smaller_id": "01M81S9RH5HMHQQ1JRYX0FSHSQ",
+      "larger_id": "01M821CJMZQQJAA2Y5HE5CTEJG",
+      "target_dir": "Library/Models/Characters/_Unknown/No.39 希望皇霍普 Utopia",
+      "fields": {
+        "character": "No.39 希望皇霍普",
+        "note": "合并前目录：Characters/_Unknown/No.39 希望皇霍普"
+      }
+    },
+    {
+      "rank": 151,
+      "smaller_id": "01M81T9ENCJW9RZP4BB431H3NB",
+      "larger_id": "01M81TACH5GX8FNFS7HSZ5GCYH",
+      "target_dir": "Library/Motions/Wrapped Up__Unknown/pack_浪潮小汐_Wrapped Up motion",
+      "fields": {
+        "key": {
+          "part": "pack",
+          "author": "浪潮小汐",
+          "suffix": "Wrapped Up motion"
+        },
+        "note": "合并前目录：Wrapped Up__Unknown/pack__Unknown；Wrapped Up__Unknown/pack__Unknown_Wrapped Up motion"
+      }
+    },
+    {
+      "rank": 153,
+      "smaller_id": "01M81T9JC75YJMZ7GDNRD7XWZP",
+      "larger_id": "01M81TAT0QJA13F8T3QFA5SGWX",
+      "target_dir": "Library/Motions/采薇__Unknown/pack_科学狂人T800_采薇",
+      "fields": {
+        "license": {
+          "readme": "读我.txt"
+        },
+        "key": {
+          "part": "pack",
+          "author": "科学狂人T800",
+          "suffix": "采薇"
+        },
+        "note": "合并前目录：采薇__Unknown/pack__Unknown；采薇__Unknown/pack__Unknown_采薇"
+      }
+    },
+    {
+      "rank": 156,
+      "smaller_id": "01M81T9GGBNPR81D1QVW9Y4YTK",
+      "larger_id": "01M81TAHFRNPF93P74ENABSN0F",
+      "target_dir": "Library/Motions/小埋体操__Unknown/motion_Spade_冬菇_小埋体操",
+      "fields": {
+        "key": {
+          "part": "motion",
+          "author": "Spade_冬菇",
+          "suffix": "小埋体操"
+        },
+        "note": "合并前目录：小埋体操__Unknown/motion__Unknown；小埋体操__Unknown/motion__Unknown_小埋体操"
+      }
+    },
+    {
+      "rank": 159,
+      "smaller_id": "01M81T9AH0XD92VAQFT6HPJBPC",
+      "larger_id": "01M81TA98MJ723ERXFDCGWJHJM",
+      "target_dir": "Library/Motions/Love Yourself__Unknown/pack_Spade_冬菇_Love Yourself",
+      "fields": {
+        "license": {
+          "readme": "读我.txt"
+        },
+        "key": {
+          "part": "pack",
+          "author": "Spade_冬菇",
+          "suffix": "Love Yourself"
+        },
+        "note": "镜头另署 Platinum丶庭園，见 Love Yourself camera/rm.txt。\n合并前目录：Love Yourself__Unknown/pack__Unknown；Love Yourself__Unknown/pack__Unknown_Love Yourself"
+      }
+    },
+    {
+      "rank": 161,
+      "smaller_id": "01M81T9FK25818SC6RHYESGK1E",
+      "larger_id": "01M81TAFZYFWX1952W0WJ10EVV",
+      "target_dir": "Library/Motions/一花依世界__Unknown/pack_小怪兽粉刷月球_一花依世界",
+      "fields": {
+        "key": {
+          "part": "pack",
+          "author": "小怪兽粉刷月球",
+          "suffix": "一花依世界"
+        },
+        "note": "中文使用说明与教程见（不想动作出问题，必读）READ ME.txt。\n合并前目录：一花依世界__Unknown/pack__Unknown；一花依世界__Unknown/pack__Unknown_一花依世界"
+      }
+    },
+    {
+      "rank": 166,
+      "smaller_id": "01M81TXH7DRB17MGGKCRS7YX7Z",
+      "larger_id": "01M81T6PWFJSQRCA3DJCQDCDA6",
+      "target_dir": "Library/Models/Characters/金子卵黄様/miku公式",
+      "fields": {
+        "note": "仅整理同内容包，沿用当前登记，未重新认定作者、版本或授权。\n合并前目录：Characters/金子卵黄様/TDA 公式"
+      }
+    },
+    {
+      "rank": 167,
+      "smaller_id": "01M81T6B84FJ5CYCKEMS5Y1F2G",
+      "larger_id": "01M81TX8VR7A1NN3WR4NFE9QB3",
+      "target_dir": "Library/Stages/JMatt379/Island Ver.3",
+      "fields": {
+        "key": {
+          "author": "JMatt379",
+          "name": "Island Ver.3"
+        },
+        "variants": [
+          {
+            "file": "Island Ver.3.1NORig.pmx",
+            "label": "Island Ver.3.1NORig",
+            "main": false
+          },
+          {
+            "file": "Island Ver.3.pmx",
+            "label": "Island Ver.3",
+            "main": true
+          }
+        ],
+        "parts": [],
+        "note": "按原发行目录保留所有模型入口和配套文件。部件列表中的同名不同格式不必同时加载。\n合并前目录：_Unknown/Island Ver.3；JMatt379/Island Ver.3ステージ配布あり"
+      }
+    },
+    {
+      "rank": 168,
+      "smaller_id": "01M81TXB08VKCH60XYV437HQMJ",
+      "larger_id": "01M81RJV20C8MC9E5HADC42Y2N",
+      "target_dir": "Library/Stages/にくきゅー/有刺鉄線ステージ",
+      "fields": {
+        "key": {
+          "author": "にくきゅー",
+          "name": "有刺鉄線ステージ"
+        },
+        "license": {
+          "readme": "りどみ.txt"
+        },
+        "note": "合并前目录：_Unknown/风扇；_Unknown/有刺鉄線ステージ配布用"
+      }
+    },
+    {
+      "rank": 173,
+      "smaller_id": "01M81TXB0FVCW340SVA4HD8X7Z",
+      "larger_id": "01M81RJSXSTBQZA5NS0JQ1VRTN",
+      "target_dir": "Library/Stages/和菜/鸟笼",
+      "fields": {
+        "key": {
+          "author": "和菜",
+          "name": "鸟笼"
+        },
+        "license": {
+          "readme": "Readme.txt"
+        },
+        "note": "另一份记录名为「鸟笼」。\n舞台原名「鳥籠」。\n合并前目录：_Unknown/02_tori_0713"
+      }
+    }
+  ]
+}

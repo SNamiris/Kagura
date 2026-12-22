@@ -5,6 +5,29 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 
+#[test]
+fn confirmed_batch_pins_the_review_and_excludes_deferred_pairs() -> Result<()> {
+    let report = plan::Report::confirmed_subsets(false)?;
+    let ranks: BTreeSet<_> = report
+        .eligible(&BTreeSet::new())?
+        .iter()
+        .map(|g| g.number())
+        .collect();
+    assert_eq!(ranks.len(), 103);
+    assert!([75, 86, 113].iter().all(|n| ranks.contains(n)));
+    assert!([74, 87, 114, 121, 122, 164].iter().all(|n| !ranks.contains(n)));
+    assert!(report.eligible(&BTreeSet::from([75, 121])).is_err());
+    let songs = plan::Report::confirmed_subsets(true)?;
+    let other: BTreeSet<_> = songs
+        .eligible(&BTreeSet::new())?
+        .iter()
+        .map(|g| g.number())
+        .collect();
+    assert!(other.is_disjoint(&ranks));
+    assert_eq!(other, BTreeSet::from([143, 148, 149, 152, 160, 163]));
+    Ok(())
+}
+
 const HALL: &str = "Library/Stages/Artist/Hall";
 const OLD: &str = "Library/Stages/Artist/Double";
 const NEW: &str = "Library/Stages/Artist/Canonical";

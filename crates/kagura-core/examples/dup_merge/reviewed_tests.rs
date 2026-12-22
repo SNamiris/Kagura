@@ -99,7 +99,7 @@ fn nested_song_merge_checks_membership_and_undo_restores_both_trees() -> Result<
         json!(["Beat", "Other"])
     );
     assert_eq!(
-        fs::read(root.join(archive_path(&originals[1].1)?).join(MANIFEST))?,
+        fs::read(root.join(archive_path(&originals[1].1, false)?).join(MANIFEST))?,
         originals[1].3
     );
     log.undo(root, true)?;
