@@ -1,59 +1,30 @@
-use kagura_core::index::dedup::{DedupOptions, DedupPage, DedupSection, DuplicateReport};
-use serde::Serialize;
 use std::{
     fs,
     io::{BufWriter, Write},
     path::{Path, PathBuf},
     sync::Arc,
 };
+
+use kagura_core::index::dedup::{DedupOptions, DedupPage, DedupSection, DuplicateReport};
+use serde::Serialize;
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 
+use super::{background, with_desktop};
 use crate::{
-    commands::{background, with_desktop, Input},
-    desktop::{display, ApiError, Reply},
-    hash_jobs::HashStatus,
+    desktop::ReportRequest,
+    ipc::{display, ApiError, Input, Reply},
+    jobs::hash::HashStatus,
 };
 
-pub(crate) struct SavedReport {
-    rev: (i64, u64),
-    options: DedupOptions,
-    report: Arc<DuplicateReport>,
-}
-
-enum Snapshot {
-    Ready(Arc<DuplicateReport>),
-    Build {
-        root: PathBuf,
-        database: PathBuf,
-        revision: (i64, u64),
-    },
-}
-
 async fn snapshot<R: Runtime>(app: AppHandle<R>, options: DedupOptions) -> Reply<Arc<DuplicateReport>> {
-    let request = with_desktop(app.clone(), move |d, _| {
-        let database = d.database().to_owned();
-        let lib = d.current()?;
-        let revision = lib.index.dedup_revision()?;
-        if let Some(saved) = &lib.report {
-            if saved.rev == revision && saved.options == options {
-                return Ok(Snapshot::Ready(saved.report.clone()));
-            }
-        }
-        Ok(Snapshot::Build {
-            root: lib.root.clone(),
-            database,
-            revision,
-        })
+    let (request, database) = with_desktop(app.clone(), move |d, _| {
+        Ok((d.current()?.report_request(options)?, d.database().to_owned()))
     })
     .await?;
-    let (root, database, revision) = match request {
-        Snapshot::Ready(report) => return Ok(report),
-        Snapshot::Build {
-            root,
-            database,
-            revision,
-        } => (root, database, revision),
+    let (root, revision) = match request {
+        ReportRequest::Ready(report) => return Ok(report),
+        ReportRequest::Build { root, revision } => (root, revision),
     };
     let report = background(move || {
         let report = DuplicateReport::read_cache(&database, options)?;
@@ -64,18 +35,7 @@ async fn snapshot<R: Runtime>(app: AppHandle<R>, options: DedupOptions) -> Reply
     })
     .await?;
     with_desktop(app, move |d, _| {
-        let lib = d.current()?;
-        if lib.root != report.root() {
-            return Err(ApiError::new("library_changed", "资产库已切换，请重新打开报告"));
-        }
-        if lib.index.dedup_revision()? == revision {
-            lib.report = Some(SavedReport {
-                rev: revision,
-                options,
-                report: report.clone(),
-            });
-        }
-        Ok(report)
+        d.current()?.cache_report(revision, options, report)
     })
     .await
 }

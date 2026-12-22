@@ -8,7 +8,7 @@ use kagura_core::index::{Index, ParseProgress};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime};
 
-use crate::desktop::{display, ApiError, Reply};
+use crate::ipc::{display, ApiError, Reply};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]

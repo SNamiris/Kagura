@@ -1,6 +1,3 @@
-use crate::desktop::{display, ApiError, Reply};
-use kagura_core::index::{HashJobProgress, Index, DEFAULT_HASH_THREADS};
-use serde::Serialize;
 use std::{
     path::{Path, PathBuf},
     sync::{
@@ -9,7 +6,12 @@ use std::{
     },
     time::{Duration, Instant},
 };
+
+use kagura_core::index::{HashJobProgress, Index, DEFAULT_HASH_THREADS};
+use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime};
+
+use crate::ipc::{display, ApiError, Reply};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -94,6 +96,17 @@ struct State {
 pub(crate) struct HashJobs(Arc<Mutex<State>>);
 
 impl HashJobs {
+    #[cfg(test)]
+    pub(crate) fn running_for_test() -> (Self, Arc<AtomicBool>) {
+        let jobs = Self::default();
+        let stop = {
+            let mut job = jobs.lock().unwrap();
+            job.status.phase = HashPhase::Running;
+            job.stop.clone()
+        };
+        (jobs, stop)
+    }
+
     fn lock(&self) -> Reply<MutexGuard<'_, State>> {
         self.0
             .lock()

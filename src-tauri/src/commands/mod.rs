@@ -1,3 +1,5 @@
+pub(crate) mod duplicates;
+
 use std::{path::Path, sync::Mutex};
 
 use kagura_core::{
@@ -5,27 +7,16 @@ use kagura_core::{
     index::{AssetDetail, AssetSummary, IndexChanges, SearchPage},
     txn::{EditEntry, EditPatch, EditResult},
 };
-use serde::{Deserialize, Serialize};
-use tauri::{
-    ipc::{CommandArg, CommandItem, InvokeError},
-    AppHandle, Manager, Runtime,
-};
+use serde::Serialize;
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
-use crate::desktop::{display, ApiError, Desktop, LibraryStats, Reply, Settings, SortSpec, UiFilters};
-
-/// Keep IPC deserialization failures in the same error format as command failures.
-pub(crate) struct Input<T>(pub(crate) T);
-
-impl<'de, R: Runtime, T: Deserialize<'de>> CommandArg<'de, R> for Input<T> {
-    fn from_command(command: CommandItem<'de, R>) -> Result<Self, InvokeError> {
-        let key = command.key;
-        T::deserialize(command)
-            .map(Self)
-            .map_err(|error| ApiError::new("invalid_argument", format!("参数 {key} 无效：{error}")).into())
-    }
-}
+use crate::{
+    desktop::{Desktop, LibraryStats, Settings},
+    ipc::{display, ApiError, Input, Reply, SortSpec, UiFilters},
+    jobs::parse::ParseStatus,
+};
 
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -43,13 +34,13 @@ pub(crate) struct RecentEdits(Vec<EditEntry>);
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub(crate) struct TagSuggestions(Vec<String>);
 
-pub(crate) async fn background<T: Send + 'static>(f: impl FnOnce() -> Reply<T> + Send + 'static) -> Reply<T> {
+async fn background<T: Send + 'static>(f: impl FnOnce() -> Reply<T> + Send + 'static) -> Reply<T> {
     tauri::async_runtime::spawn_blocking(f)
         .await
         .map_err(|e| ApiError::new("worker_error", e))?
 }
 
-pub(crate) async fn with_desktop<R: Runtime, T: Send + 'static>(
+async fn with_desktop<R: Runtime, T: Send + 'static>(
     app: AppHandle<R>,
     job: impl FnOnce(&mut Desktop, &AppHandle<R>) -> Reply<T> + Send + 'static,
 ) -> Reply<T> {
@@ -116,13 +107,13 @@ pub(crate) async fn reconnect_library<R: Runtime>(
 pub(crate) async fn open_library<R: Runtime>(
     app: AppHandle<R>,
     root: Input<String>,
-    restore: Option<bool>,
+    restore: Input<Option<bool>>,
 ) -> Reply<LibraryStats> {
     with_desktop(app, move |desktop, app| {
         let result = desktop.open(
             Path::new(&root.0),
             &app.asset_protocol_scope(),
-            restore.unwrap_or(false),
+            restore.0.unwrap_or(false),
         )?;
         activate(desktop, app, result)
     })
@@ -142,7 +133,7 @@ pub(crate) async fn rescan<R: Runtime>(app: AppHandle<R>) -> Reply<IndexChanges>
 }
 
 #[tauri::command]
-pub(crate) async fn parse_status<R: Runtime>(app: AppHandle<R>) -> Reply<crate::parse_jobs::ParseStatus> {
+pub(crate) async fn parse_status<R: Runtime>(app: AppHandle<R>) -> Reply<ParseStatus> {
     with_desktop(app, |desktop, _| desktop.parse_jobs.status()).await
 }
 

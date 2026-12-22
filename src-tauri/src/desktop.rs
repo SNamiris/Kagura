@@ -1,48 +1,25 @@
 use std::{
     collections::BTreeMap,
-    fmt::Display,
     fs,
     io::{self, Write},
     path::{Path, PathBuf},
+    sync::Arc,
 };
 
-use kagura_core::index::{AssetSummary, Index, IndexError, Missing, SearchFilters, Sort};
+use kagura_core::index::{
+    dedup::{DedupOptions, DuplicateReport},
+    AssetSummary, Index, IndexError,
+};
 use serde::{Deserialize, Serialize};
 use tauri::scope::fs::Scope;
 
-pub(crate) type Reply<T> = Result<T, ApiError>;
-
-#[derive(Debug, Serialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-pub(crate) struct ApiError {
-    pub code: String,
-    pub message: String,
-}
-
-impl ApiError {
-    pub fn new(code: &str, message: impl Display) -> Self {
-        Self {
-            code: code.to_owned(),
-            message: message.to_string(),
-        }
-    }
-
-    pub fn missing() -> Self {
-        Self::new("asset_not_found", "当前库中没有此资产")
-    }
-}
-
-impl From<IndexError> for ApiError {
-    fn from(error: IndexError) -> Self {
-        Self::new("index_error", error)
-    }
-}
-
-impl From<kagura_core::txn::TxnError> for ApiError {
-    fn from(error: kagura_core::txn::TxnError) -> Self {
-        Self::new(error.code(), error)
-    }
-}
+use crate::{
+    ipc::{display, ApiError, Reply},
+    jobs::{
+        hash::HashJobs,
+        parse::{ParseJobs, ParsePhase},
+    },
+};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -75,55 +52,67 @@ pub(crate) struct LibraryStats {
     pub explicit_license: BTreeMap<String, usize>,
 }
 
-#[derive(Debug, Default, Deserialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[serde(default)]
-pub(crate) struct UiFilters {
-    pub types: Vec<String>,
-    pub kinds: Vec<String>,
-    pub author: Option<String>,
-    pub tag: Option<String>,
-    pub missing: Vec<Missing>,
-    pub missing_textures: bool,
-    pub nonstandard_bones: bool,
+struct SavedReport {
+    revision: (i64, u64),
+    options: DedupOptions,
+    report: Arc<DuplicateReport>,
 }
 
-#[derive(Debug, Deserialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-pub(crate) struct SortSpec {
-    pub field: Sort,
-    pub descending: bool,
-}
-
-impl UiFilters {
-    pub fn into_core(self, sort: SortSpec) -> SearchFilters {
-        SearchFilters {
-            types: self.types,
-            kinds: self.kinds,
-            author_contains: self.author.filter(|s| !s.is_empty()),
-            tag: self.tag.filter(|s| !s.is_empty()),
-            missing_any: self.missing,
-            missing_textures: self.missing_textures,
-            nonstandard_bones: self.nonstandard_bones,
-            sort: sort.field,
-            descending: Some(sort.descending),
-            ..Default::default()
-        }
-    }
-}
-
-pub(crate) fn display(path: &Path) -> String {
-    dunce::simplified(path).to_string_lossy().into_owned()
+pub(crate) enum ReportRequest {
+    Ready(Arc<DuplicateReport>),
+    Build { root: PathBuf, revision: (i64, u64) },
 }
 
 pub(crate) struct Library {
-    pub report: Option<crate::duplicates::SavedReport>,
+    report: Option<SavedReport>,
     pub root: PathBuf,
     pub index: Index,
     granted_previews: bool,
 }
 
 impl Library {
+    fn new(root: PathBuf, index: Index) -> Self {
+        Self {
+            root,
+            index,
+            report: None,
+            granted_previews: false,
+        }
+    }
+
+    pub fn report_request(&self, options: DedupOptions) -> Reply<ReportRequest> {
+        let revision = self.index.dedup_revision()?;
+        if let Some(saved) = &self.report {
+            if saved.revision == revision && saved.options == options {
+                return Ok(ReportRequest::Ready(saved.report.clone()));
+            }
+        }
+        Ok(ReportRequest::Build {
+            root: self.root.clone(),
+            revision,
+        })
+    }
+
+    pub fn cache_report(
+        &mut self,
+        revision: (i64, u64),
+        options: DedupOptions,
+        report: Arc<DuplicateReport>,
+    ) -> Reply<Arc<DuplicateReport>> {
+        if self.root != report.root() {
+            return Err(ApiError::new("library_changed", "资产库已切换，请重新打开报告"));
+        }
+        // A concurrent write leaves the snapshot readable but invalidates it for future requests.
+        if self.index.dedup_revision()? == revision {
+            self.report = Some(SavedReport {
+                revision,
+                options,
+                report: report.clone(),
+            });
+        }
+        Ok(report)
+    }
+
     pub fn stats(&self) -> Reply<LibraryStats> {
         let stats = self.index.stats()?;
         let meta = self
@@ -160,11 +149,21 @@ impl Library {
         }
         Ok(())
     }
+
+    fn revoke_previews(&self, scope: &Scope) -> Reply<()> {
+        if self.granted_previews {
+            // Tauri gives forbidden patterns precedence for the lifetime of this process.
+            scope
+                .forbid_directory(self.root.join("Library"), true)
+                .map_err(|e| ApiError::new("preview_scope", e))?;
+        }
+        Ok(())
+    }
 }
 
 pub(crate) struct Desktop {
-    pub hash_jobs: crate::hash_jobs::HashJobs,
-    pub parse_jobs: crate::parse_jobs::ParseJobs,
+    pub hash_jobs: HashJobs,
+    pub parse_jobs: ParseJobs,
     database: PathBuf,
     settings: PathBuf,
     active: Option<Library>,
@@ -209,6 +208,13 @@ impl Desktop {
 
     fn save_settings(&self, bytes: &[u8]) -> Reply<()> {
         Self::write_settings(&self.settings, bytes).map_err(|e| ApiError::new("settings_write", e))
+    }
+
+    fn restore_settings(&self, previous: Option<&[u8]>) -> Reply<()> {
+        match previous {
+            Some(bytes) => self.save_settings(bytes),
+            None => fs::remove_file(&self.settings).map_err(|e| ApiError::new("settings_write", e)),
+        }
     }
 
     pub fn current(&mut self) -> Reply<&mut Library> {
@@ -296,28 +302,16 @@ impl Desktop {
         });
         if let Err(error) = ready {
             if changed {
-                if let Some(previous) = previous {
-                    self.save_settings(&previous)?;
-                } else {
-                    fs::remove_file(&self.settings).map_err(|e| ApiError::new("settings_write", e))?;
-                }
+                self.restore_settings(previous.as_deref())?;
             }
             return Err(error);
         }
-        let mut library = Library {
-            report: None,
-            root,
-            index,
-            granted_previews: false,
-        };
+        let mut library = Library::new(root, index);
         if let Some(old) = &self.active {
             if old.root == library.root {
                 library.granted_previews = old.granted_previews;
-            } else if old.granted_previews {
-                // Tauri gives forbidden patterns precedence for the lifetime of this process.
-                scope
-                    .forbid_directory(old.root.join("Library"), true)
-                    .map_err(|error| ApiError::new("preview_scope", error))?;
+            } else {
+                old.revoke_previews(scope)?;
             }
         }
         let restart = scope.is_forbidden(library.root.join("Library"));
@@ -344,7 +338,7 @@ impl Desktop {
                 "请先在「重复」中暂停哈希任务，等待读取结束后重试",
             ));
         }
-        if self.parse_jobs.status()?.phase == crate::parse_jobs::ParsePhase::Running {
+        if self.parse_jobs.status()?.phase == ParsePhase::Running {
             return Err(ApiError::new("parse_busy", "请等待模型与动作解析完成后重试"));
         }
 
@@ -363,12 +357,7 @@ impl Desktop {
                 }
                 let mut index = Index::open_existing_for_library(&self.database, target)?;
                 index.set_edits_dir(self.settings.with_file_name("edits"));
-                offline.insert(Library {
-                    root: PathBuf::from(source),
-                    index,
-                    report: None,
-                    granted_previews: false,
-                })
+                offline.insert(Library::new(PathBuf::from(source), index))
             }
         };
         let mut library = lib.stats()?;
@@ -386,7 +375,7 @@ impl Desktop {
             Ok(path) => path,
             Err(error) => {
                 if saved {
-                    self.save_settings(&previous)?;
+                    self.restore_settings(Some(&previous))?;
                 }
                 return Err(ApiError::new(
                     "reconnect_failed",
@@ -395,10 +384,10 @@ impl Desktop {
             }
         };
         library.root = display(&destination);
-        let root = std::mem::replace(&mut lib.root, destination);
+        // Reconnection is committed. Restart if the old permissions could not be revoked.
+        let restart = lib.revoke_previews(scope).is_err() || scope.is_forbidden(destination.join("Library"));
+        lib.root = destination;
         lib.report = None;
-        let restart = (lib.granted_previews && scope.forbid_directory(root.join("Library"), true).is_err())
-            || scope.is_forbidden(lib.root.join("Library"));
         lib.granted_previews = false;
         self.hash_jobs.inventory(&lib.root, &coverage)?;
         if offline.is_some() {
