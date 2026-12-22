@@ -1,6 +1,8 @@
+mod common;
+
 use std::{
     fs,
-    path::{Path, PathBuf},
+    path::PathBuf,
     sync::{Arc, Barrier},
     thread,
 };
@@ -15,19 +17,6 @@ use tempfile::{tempdir, TempDir};
 const ID: &str = "00000000000000000000000002";
 const REL: &str = "Library/Stages/Artist/Hall/_asset.manifest.json";
 
-fn copy_tree(source: &Path, target: &Path) {
-    fs::create_dir_all(target).unwrap();
-    for entry in fs::read_dir(source).unwrap() {
-        let entry = entry.unwrap();
-        let dest = target.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_tree(&entry.path(), &dest);
-        } else {
-            fs::copy(entry.path(), dest).unwrap();
-        }
-    }
-}
-
 struct Fixture {
     _temp: TempDir,
     root: PathBuf,
@@ -39,10 +28,7 @@ impl Fixture {
     fn new() -> Self {
         let temp = tempdir().unwrap();
         let root = temp.path().join("MMD");
-        copy_tree(
-            &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mini_library"),
-            &root,
-        );
+        common::copy_mini_library(&root);
         let cache = temp.path().join("app/index.sqlite");
         let journal = temp.path().join("app/edits");
         let fixture = Self {

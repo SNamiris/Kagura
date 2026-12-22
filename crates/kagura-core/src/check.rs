@@ -11,7 +11,7 @@ use unicase::UniCase;
 
 use crate::consts::{MANIFEST, PATH_LIMIT};
 use crate::layout::{destination, expected_type, song_dir, SongMap};
-use crate::manifest::NewlineStyle;
+use crate::manifest::{self, NewlineStyle};
 use crate::naming::utf16_len;
 use crate::scan::{is_reparse, Record, ScanReport};
 
@@ -136,7 +136,7 @@ pub fn check_library(root: &Path) -> CheckReport {
             Err(error) => report.add(Check::PathMatchesKey, &record.dir, error.to_string()),
             _ => {}
         }
-        check_references(record, |field, id| {
+        for (field, id) in manifest::references(&record.value) {
             if !ids.contains_key(id) {
                 report.add(
                     Check::RefsResolve,
@@ -144,7 +144,7 @@ pub fn check_library(root: &Path) -> CheckReport {
                     format!("{field}: unknown id {id}"),
                 );
             }
-        });
+        }
         check_files(&root, record, &mut report);
     }
     check_directories(&root, &scan, &mut report);
@@ -160,34 +160,6 @@ fn check_newline(record: &Record, report: &mut CheckReport) {
         NewlineStyle::Mixed { crlf, lf } => format!("Mixed (CRLF={crlf}, LF={lf})"),
     };
     report.add(Check::NewlineStyle, &format!("{}/{MANIFEST}", record.dir), detail);
-}
-
-pub(crate) fn check_references(record: &Record, mut visit: impl FnMut(&str, &str)) {
-    let value = &record.value;
-    for field in ["song", "derived_from"] {
-        if let Some(id) = value[field].as_str() {
-            visit(field, id);
-        }
-    }
-    for field in ["related", "requires", "tested_with"] {
-        for (i, id) in array(&value[field]).iter().enumerate() {
-            if let Some(id) = id.as_str() {
-                visit(&format!("{field}[{i}]"), id);
-            }
-        }
-    }
-    for (i, set) in array(&value["sets"]).iter().enumerate() {
-        for (j, id) in array(&set["motion"]).iter().enumerate() {
-            if let Some(id) = id.as_str() {
-                visit(&format!("sets[{i}].motion[{j}]"), id);
-            }
-        }
-        for field in ["face", "lip", "camera", "pack"] {
-            if let Some(id) = set[field].as_str() {
-                visit(&format!("sets[{i}].{field}"), id);
-            }
-        }
-    }
 }
 
 fn array(value: &Value) -> &[Value] {

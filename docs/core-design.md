@@ -182,7 +182,7 @@ pub fn song_map(records: &[Record]) -> Result<SongMap>;   // 对应 known_songs(
 cargo run -p kagura-core --release --example build_index -- .\.local\tests\mini_library
 ```
 
-`build_index`、`parse_library`、`hash_library` 和 `hash_bench` 默认共用仓库的 `.local/index/index.sqlite`。可在各自参数末尾指定其他开发索引，`hash_bench` 的索引参数位于每轮读取量之前。真实库对照测试使用 `.local/tmp/` 中的临时数据库。设置 `KAGURA_LIBRARY` 后运行 `cargo test -p kagura-core --release --test index_real -- --ignored --nocapture`。
+`build_index`、`parse_library`、`hash_library` 和 `hash_bench` 默认共用仓库的 `.local/index/index.sqlite`。可在各自参数末尾指定其他开发索引，`hash_bench` 的索引参数位于每轮读取量之前。真实库的扫描、清单、校验与索引测试集中在 `tests/index_real/`，默认全部忽略。索引测试使用 `.local/tmp/` 中的临时数据库。按[交接记录](handoff-20261222.md)确认真实库根并设置 `KAGURA_LIBRARY` 后，单独验证索引可运行 `cargo test --locked -p kagura-core --release --test index_real -- --ignored --exact real_index --nocapture`。
 
 ### 3.8 `hash`
 

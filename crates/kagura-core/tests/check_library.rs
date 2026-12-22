@@ -1,32 +1,14 @@
-#[path = "common/live_baseline.rs"]
-mod live_baseline;
+mod common;
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use kagura_core::check::{check_library, Check};
 use kagura_core::consts::MANIFEST;
 use kagura_core::naming::utf16_len;
 use serde_json::{json, Value};
 use tempfile::tempdir;
-
-fn fixture() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mini_library")
-}
-
-fn copy_tree(source: &Path, dest: &Path) {
-    fs::create_dir_all(dest).unwrap();
-    for entry in fs::read_dir(source).unwrap() {
-        let entry = entry.unwrap();
-        let target = dest.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_tree(&entry.path(), &target);
-        } else {
-            fs::copy(entry.path(), target).unwrap();
-        }
-    }
-}
 
 fn change_manifest(dir: &Path, change: impl FnOnce(&mut Value)) {
     let path = dir.join(MANIFEST);
@@ -37,7 +19,7 @@ fn change_manifest(dir: &Path, change: impl FnOnce(&mut Value)) {
 
 #[test]
 fn clean_mini_library() {
-    let report = check_library(&fixture());
+    let report = check_library(common::mini_library());
     assert!(report.findings.is_empty(), "{:#?}", report.findings);
     assert_eq!(report.check_counts[&Check::NewlineStyle], 0);
     assert_eq!(report.counts.values().sum::<usize>(), 5);
@@ -47,7 +29,7 @@ fn clean_mini_library() {
 fn newline_findings_list_only_assets_and_leave_files_untouched() {
     let temp = tempdir().unwrap();
     let root = temp.path();
-    copy_tree(&fixture(), root);
+    common::copy_mini_library(root);
     let model = format!("Library/Models/Props/Builder/Box/{MANIFEST}");
     let stage = format!("Library/Stages/Artist/Hall/{MANIFEST}");
     let foreign_dir = "Library/Stages/Artist/Foreign";
@@ -100,7 +82,7 @@ fn newline_findings_list_only_assets_and_leave_files_untouched() {
 fn reports_all_seven_checks_and_each_reference_field() {
     let temp = tempdir().unwrap();
     let root = temp.path();
-    copy_tree(&fixture(), root);
+    common::copy_mini_library(root);
     let model = root.join("Library/Models/Props/Builder/Box");
     let stage = root.join("Library/Stages/Artist/Hall");
     let song = root.join("Library/Motions/Beat(Live)_Composer");
@@ -214,16 +196,4 @@ fn reports_all_seven_checks_and_each_reference_field() {
         &format!("{relative}/{long_name}"),
         "UTF-16"
     ));
-}
-
-#[test]
-#[ignore = "set KAGURA_LIBRARY to the MMD root and run with --ignored"]
-fn real_library_is_consistent() {
-    let root = std::env::var_os("KAGURA_LIBRARY").expect("set KAGURA_LIBRARY");
-    let report = check_library(Path::new(&root));
-    assert_eq!(
-        report.counts,
-        live_baseline::counts(&live_baseline::destinations())
-    );
-    assert!(report.findings.is_empty(), "{:#?}", report.findings);
 }

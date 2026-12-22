@@ -1,8 +1,3 @@
-#[path = "common/live_baseline.rs"]
-mod live_baseline;
-
-use std::collections::BTreeMap;
-use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -10,7 +5,6 @@ use kagura_core::consts::MANIFEST;
 use kagura_core::layout::{destination, LayoutError};
 use kagura_core::manifest::NewlineStyle;
 use kagura_core::scan::{scan_library, scan_library_for_check, song_map, SkipReason};
-use serde_json::{json, Value};
 
 fn mini() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mini_library")
@@ -166,58 +160,4 @@ fn reparse_subtrees_are_not_followed() {
     assert_eq!(report.pruned.len(), 1);
     assert_eq!(report.pruned[0].path, "Library/link");
     assert_eq!(report.pruned[0].reason, SkipReason::Reparse);
-}
-
-#[test]
-fn real_scan_and_destinations_match_python() {
-    let Some(root) = env::var_os("KAGURA_LIBRARY") else {
-        return;
-    };
-    let report = scan_library(&PathBuf::from(root));
-    assert!(report.errors.is_empty(), "{:?}", report.errors);
-    let songs = song_map(&report.records).unwrap();
-    let mut actual = BTreeMap::new();
-    let mut counts = BTreeMap::new();
-    for record in &report.records {
-        let ty = record.value["type"].as_str().unwrap();
-        let id = record.value["id"].as_str().unwrap();
-        *counts.entry(ty.to_owned()).or_insert(0usize) += 1;
-        assert!(
-            actual
-                .insert(id.to_owned(), (ty.to_owned(), record.dir.clone()))
-                .is_none(),
-            "duplicate ID {id}"
-        );
-        assert_eq!(destination(&record.value, &songs).unwrap(), record.dir, "{id}");
-    }
-    let summary: Value = serde_json::from_str(include_str!("golden/scan_summary.json")).unwrap();
-    let expected = live_baseline::destinations();
-    assert_eq!(counts, live_baseline::counts(&expected));
-    let skipped: Vec<_> = report
-        .skipped
-        .iter()
-        .map(|s| {
-            let reason = match s.reason {
-                SkipReason::SourceJson => "source_json",
-                SkipReason::ForeignManifest => "foreign_manifest",
-                SkipReason::RuntimeConfig => "source_runtime_config",
-                other => panic!("额外跳过 {:?}：{}", other, s.path),
-            };
-            json!({"reason": reason, "path":s.path})
-        })
-        .collect();
-    assert_eq!(json!(skipped), summary["skipped"]);
-    let verified = expected.len();
-    assert_eq!(actual, expected);
-    let reserved = report
-        .pruned
-        .iter()
-        .filter(|r| r.reason == SkipReason::Reserved)
-        .count();
-    let reparse = report
-        .pruned
-        .iter()
-        .filter(|r| r.reason == SkipReason::Reparse)
-        .count();
-    println!("scan: {counts:?}; destinations={verified}, songs={}, skipped={}, reserved={reserved}, reparse={reparse}, errors={}", songs.len(), report.skipped.len(), report.errors.len());
 }

@@ -172,6 +172,33 @@ pub fn metadata_role(value: &Value) -> MetadataRole {
     }
 }
 
+/// 逐个返回资产引用的字段路径和目标 ID。路径供索引、校验和归档共用，
+/// 因此同一目标在不同位置出现时保留每一处引用及其原始下标。
+pub fn references(value: &Value) -> impl Iterator<Item = (String, &str)> {
+    fn entries(value: &Value) -> impl Iterator<Item = (usize, &Value)> {
+        value.as_array().into_iter().flatten().enumerate()
+    }
+
+    let direct = ["song", "derived_from"]
+        .into_iter()
+        .filter_map(move |field| value[field].as_str().map(|id| (field.to_owned(), id)));
+    let lists = ["related", "requires", "tested_with"]
+        .into_iter()
+        .flat_map(move |field| {
+            entries(&value[field])
+                .filter_map(move |(i, item)| item.as_str().map(|id| (format!("{field}[{i}]"), id)))
+        });
+    let sets = entries(&value["sets"]).flat_map(|(i, set)| {
+        let motions = entries(&set["motion"])
+            .filter_map(move |(j, item)| item.as_str().map(|id| (format!("sets[{i}].motion[{j}]"), id)));
+        let parts = ["face", "lip", "camera", "pack"]
+            .into_iter()
+            .filter_map(move |field| set[field].as_str().map(|id| (format!("sets[{i}].{field}"), id)));
+        motions.chain(parts)
+    });
+    direct.chain(lists).chain(sets)
+}
+
 /// 指向已校验资产的公共字段；不复制或改写 JSON。
 #[derive(Debug, Clone, Copy)]
 pub struct AssetView<'a> {

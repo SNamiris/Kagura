@@ -1,5 +1,4 @@
 //! Apply the audited migrations to the 2026-11-24 Python snapshot.
-#![allow(dead_code)] // Each integration-test crate uses a different part of the shared baseline.
 
 use std::collections::BTreeMap;
 

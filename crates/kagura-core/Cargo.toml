@@ -34,3 +34,7 @@ workspace = true
 [[example]]
 name = "apply_dup_merge"
 test = true
+
+[[example]]
+name = "normalize_newlines"
+test = true

@@ -9,9 +9,8 @@ use serde_json::Value;
 
 use super::{IndexChanges, IndexError};
 use crate::{
-    check::check_references,
     consts::MANIFEST,
-    layout,
+    layout, manifest,
     scan::{scan_for_update, FileStamp, Record, ScanReport, SkipReason},
 };
 
@@ -354,12 +353,8 @@ pub(super) fn write_asset(tx: &Transaction<'_>, record: &Record, id: &str, stamp
     for tag in tags {
         add_tag.execute(params![id, tag])?;
     }
-    let mut references = Vec::new();
-    check_references(record, |field, target| {
-        references.push((field.to_owned(), target.to_owned()))
-    });
     let mut add_ref = tx.prepare_cached("INSERT INTO refs(from_id,to_id,field) VALUES(?,?,?)")?;
-    for (field, target) in references {
+    for (field, target) in manifest::references(v) {
         add_ref.execute(params![id, target, field])?;
     }
     Ok(())
