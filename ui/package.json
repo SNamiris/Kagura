@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json && vite build",
     "lint": "eslint . --max-warnings=0",
+    "test:ui": "node --test tests/run.js",
     "types:generate": "cargo --config \"env.KAGURA_EXPORT_TYPES='1'\" test -p kagura --lib command_typescript",
     "preview": "vite preview"
   },

@@ -30,7 +30,8 @@ Kagura/
 │   │   │   ├── main.rs、journal.rs、tests.rs、plan.rs
 │   │   │   └── plan/
 │   │   │       ├── closeout.rs、subset.rs、reviewed.rs
-│   │   │       └── reviewed/tests.rs
+│   │   │       ├── reviewed/tests.rs
+│   │   │       └── closeout/recovery_tests.rs
 │   │   ├── normalize_newlines.rs
 │   │   ├── normalize_newlines/undo.py
 │   │   └── *.rs                        保留其余六个开发示例
@@ -44,18 +45,20 @@ Kagura/
 │   │   ├── commands/
 │   │   │   ├── mod.rs                  库操作、查询、编辑与调度
 │   │   │   └── duplicates.rs           哈希控制、重复报告与导出
-│   │   ├── desktop.rs                  应用状态、库连接、设置和报告缓存
+│   │   ├── desktop.rs                  应用状态、库连接和设置
+│   │   ├── desktop/reports.rs          报告缓存和分页
 │   │   ├── jobs/                       mod.rs、hash.rs、parse.rs
 │   │   ├── tests/                      mod.rs、bindings.rs、library.rs、jobs.rs、reconnect.rs
 │   │   ├── ipc.rs                      参数与错误协议
 │   │   └── lib.rs、main.rs
 │   ├── capabilities/、icons/
 │   └── Cargo.toml、build.rs、tauri.conf.json、windows.manifest
+├── ui/tests/                           离线交互测试与模拟桌面接口
 ├── ui/src/
 │   ├── catalog/                        Catalog、Sidebar、catalog.css、sidebar.css
 │   ├── details/                        Details、ParsedFiles、details.css、parsed-files.css
 │   │   └── SongSection.tsx             后续，随 M4.4 落地
-│   ├── editing/                        AssetEditor、EditHistory、DiscardDialog、editing.css
+│   ├── editing/                        AssetEditor、EditHistory、DiscardDialog、ReloadDialog、editing.css
 │   │   └── useEditGuard.ts             后续，待交互测试覆盖后提取
 │   ├── duplicates/                     Duplicates、DedupHashTask、DedupResults、duplicates.css
 │   ├── generated/                      ts-rs 生成的类型
@@ -115,7 +118,7 @@ Kagura/
 将 `src-tauri/src/tests.rs` 拆成 `src-tauri/src/tests/mod.rs` 和四个子模块，共用模拟窗口、IPC 调用和样本路径。四处 Box 清单引用合并为 `BOX_MANIFEST`，用 `include_bytes!` 在编译时嵌入。这里的 `CARGO_MANIFEST_DIR` 指向 `src-tauri/`，样本根相对路径为 `../crates/kagura-core/tests/fixtures/mini_library/`。
 
 - 保留 `#[cfg(test)] mod tests` 和 `command_typescript` 名称。[类型生成脚本](../../ui/package.json)依赖 `--lib command_typescript`，筛选结果应恰好有一项。
-- 保留原有十项桌面测试。新增歌曲子素材、库检查、哈希暂停和取消的 IPC 用例，以及报告缓存回填测试。暂停和取消用预设运行状态验证停止信号与命令优先级，后台哈希和续算另有测试。
+- 保留原有十项桌面测试。新增歌曲子素材、库检查、哈希暂停和取消的 IPC 用例，以及报告缓存回填测试。复查后将暂停和取消测试改为控制实际工作线程，核对停止信号、命令优先级和最终状态。
 
 ### 4. 整理核心库和桌面端依赖
 
@@ -123,7 +126,7 @@ Kagura/
 |---|---|
 | `active_root`、`IndexedEntry` 和 `indexed_path` 统一在 [index/paths.rs](../../crates/kagura-core/src/index/paths.rs) 中维护，解析和哈希任务直接使用路径校验。 | 保持 `Index` 对外方法、事务范围、文件归属和重解析点检查。 |
 | 在 `manifest.rs` 提供只读的资产 ID 遍历入口，供校验、索引写入和归档计划复用。引用规则扩展后再考虑拆出 `manifest/references.rs`。 | 保留 `sets[i].motion[j]` 等字段路径。归档还核对预览、特效和授权文件，保留各自的文件检查规则。 |
-| 将 `SavedReport` 和缓存命中判断交给 `Library`。输入和错误类型放到 `ipc.rs`，命令层保留线程调度和状态锁。 | 在锁外构建报告，回填前再次检查库根和修订号。核对前后端命令名、参数与返回类型。 |
+| 将 `SavedReport` 和缓存命中判断交给 `Library`，实现位于 [desktop/reports.rs](../../src-tauri/src/desktop/reports.rs)。输入和错误类型放到 `ipc.rs`，命令层保留线程调度和状态锁。 | 在锁外构建报告，回填前再次检查连接、库根和修订号。核对翻页、切换视图及导出使用同一份报告。 |
 | 将 `commands.rs` 和 `duplicates.rs` 归入 `commands/`，哈希与解析任务归入 `jobs/`。保留 `desktop.rs`，让打开和重连共用设置回滚、活动库及预览权限管理。 | 分别验证哈希暂停与取消、解析中断、切库、重连失败回滚及中断恢复。 |
 
 [lib.rs](../../src-tauri/src/lib.rs) 的 `tauri::generate_handler!` 直接注册定义模块的路径，如 `commands::duplicates::dedup_page`。`tests/bindings.rs` 从新路径导出 `ParseStatus`、`HashStatus`、`ExportedReport`。`open_library` 的 `restore` 仍可省略，类型错误时统一返回含 `code` 和 `message` 的 `invalid_argument` 错误。
@@ -135,7 +138,7 @@ Kagura/
 1. 将 `duplicates.css`、`editing.css` 的顶栏规则和 `parsed-files.css` 的底栏规则移回 `App.css`。把仅由 `Details` 使用的 `.edit-trigger` 放到详情样式旁。核对 740、700、650 像素断点的样式覆盖顺序。
 2. 先迁移 `duplicates/`，再整理 `catalog/`、`editing/`、`details/`。专属样式随组件迁入。`App.tsx` 继续在 `App.css` 之后导入 `editing/editing.css`，确保 `.history-dialog` 和 `.discard-dialog` 仍能覆盖 `.check-dialog` 的宽度。保留 `api.ts`、`presentation.ts` 的共享入口和 `ui/src/generated/` 输出位置。
 3. M4.4 增加 `details/SongSection.tsx`，承接歌曲素材分组和音频展示。解析进度刷新只更新技术信息，保留正在编辑的清单和 `base_hash`。
-4. [前端工程](../../ui/package.json)目前没有交互测试脚本。本轮保持 `App.tsx` 中的编辑保护逻辑，不增加测试依赖。后续接入交互测试并将测试命令写入验收流程后，用模拟 Tauri 调用覆盖丢弃草稿、保存中关窗、重扫和切库，再抽取 `editing/useEditGuard.ts`。
+4. [前端工程](../../ui/package.json)使用 Node 内置测试运行器和隔离的浏览器配置验证生产构建。模拟 Tauri 接口覆盖草稿冲突、重载、启动重试及报告分页。后续补齐保存中关窗、重扫和切库的交互用例，再抽取 `editing/useEditGuard.ts`。
 
 ## 验收方式
 
@@ -156,8 +159,19 @@ cargo test --locked -p kagura-core --example apply_dup_merge --example normalize
 cargo test --locked -p kagura --lib command_typescript
 ```
 
+前端构建完成后，运行 `npm.cmd --prefix ui run test:ui`。脚本在 Windows 上自动查找 Chrome 或 Edge，也可用 `BROWSER_BIN` 指定浏览器可执行文件。测试只加载本地构建和模拟接口，临时配置写在 `.local/tmp/`，结束后自动清理。
+
 ### 本轮验证记录
 
 - Rust 工作区测试 92 项通过、4 项真实库检查忽略。重构前报告 85 项通过、3 项忽略。原来缺少库根时直接返回的扫描用例改为忽略，两项换行测试纳入默认运行。另新增五项桌面测试和一项引用遍历测试。
 - 前端构建、lint、Rust 格式检查和 Clippy 全部通过。23 个前端调用与桌面注册的命令名一致，类型导出检查命中一项，生成文件保持不变。
 - 用模拟 Tauri 数据在 1280、741、740、701、700、651、650 像素宽度下核对了工具栏和底栏、弹窗宽度、报告翻页、暂停续算、取消和编辑草稿。未连接真实资产库或桌面索引。
+
+### 复查修复与回归验证
+
+- **切库与重定向**　[恢复用例](../../src-tauri/src/tests/reconnect.rs)覆盖普通切库中断、显式重定向中断、无有效操作记录和日志锁失败。切换到内容相同的副本后，原库仍能撤回原来的修改。[事务用例](../../crates/kagura-core/tests/edit_manifest.rs)验证扫描后读到损坏的待恢复记录时仍保留原库索引。
+- **归档撤回**　[收尾回归](../../crates/kagura-core/examples/apply_dup_merge/plan/closeout/recovery_tests.rs)用合成负载演练全部 97 步，日志摘要与交接记录一致。覆盖首次写回后和首次记账后中断、部分归档、日志异常，以及预检后新增文件。
+- **报告与后台任务**　[桌面测试](../../src-tauri/src/tests/jobs.rs)覆盖同路径重开后旧报告迟到、分页与导出、哈希失败后已提交进度、重扫清除错误、后台任务运行时尝试切库，以及暂停和取消的最终状态。
+- **界面**　[离线场景](../../ui/tests/scenarios.js)覆盖冲突读取失败、取消、放弃或保留草稿、合并标签、主动重载、后台解析、解析错误字号、启动重试和报告翻页。
+
+修复后 Rust 工作区 107 项通过，含 25 项桌面测试。桌面测试串行复跑通过。4 项真实库检查只列出名称。前端 11 项离线交互测试、构建、lint、Rust 格式检查和 Clippy 均通过。
