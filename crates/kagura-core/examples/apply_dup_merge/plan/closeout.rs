@@ -134,7 +134,7 @@ fn move_dir(root: &Path, view: &mut View, doc: &mut Document, target: &str) -> R
         return Ok(());
     }
     naming::check_rel(target)?;
-    inspect_tree(root, &doc.path, target)?;
+    inspect_tree(root, &view.disk_dir(root, &doc.path)?, target)?;
     view.parents(root, target)?;
     view.add(
         root,
@@ -148,8 +148,73 @@ fn move_dir(root: &Path, view: &mut View, doc: &mut Document, target: &str) -> R
     Ok(())
 }
 
-fn prepare(root: &Path, completed: bool) -> Result<Vec<Step>> {
-    let (batch, assets) = decisions()?;
+fn verify_song_entries(root: &Path, current: &str, child: Option<&str>) -> Result<()> {
+    let mut entries = fs::read_dir(root.join(current))?.collect::<std::io::Result<Vec<_>>>()?;
+    entries.retain(|e| e.file_name() != MANIFEST);
+    ensure(
+        match child {
+            Some(path) => entries.len() == 1 && entries[0].path() == root.join(path),
+            None => entries.is_empty(),
+        },
+        || format!("歌曲仍含其他内容 {current}"),
+    )
+}
+
+fn verify_retiring_song(
+    root: &Path,
+    lib: &Library,
+    assets: &BTreeMap<String, Asset>,
+    id: &str,
+    current: &str,
+) -> Result<()> {
+    // The child moves before its song, but its /song field changes only
+    // after all moves. These two facts must be checked independently.
+    let mut children = assets.values().filter(|a| a.manifest["song"] == id);
+    let child = children.next().ok_or("旧歌曲缺少子项")?;
+    ensure(children.next().is_none(), || format!("旧歌曲有多个子项 {id}"))?;
+    let record = lib.records.get(&child.id);
+    let has_child = record.is_some_and(|(path, _)| path == &child.rel_dir);
+    ensure(!lib.files.contains_key(id), || {
+        format!("旧歌曲包含附件 {current}")
+    })?;
+    verify_song_entries(root, current, has_child.then_some(&child.rel_dir))?;
+    let expected = record
+        .filter(|(_, value)| value["song"] == id)
+        .map(|_| BTreeSet::from([(Some(child.id.clone()), "/song".to_owned())]));
+    ensure(lib.refs.get(id) == expected.as_ref(), || {
+        format!("歌曲有额外引用 {current}")
+    })
+}
+
+fn verify_undo_move(
+    root: &Path,
+    batch: &Batch,
+    assets: &BTreeMap<String, Asset>,
+    from: &str,
+    to: &str,
+) -> Result<()> {
+    ensure(journal::kind(root, from)? == Some(Kind::Dir), || {
+        format!("撤回目录缺失 {from}")
+    })?;
+    if let Some(asset) = assets.values().find(|asset| asset.rel_dir == to) {
+        verify_files(root, from, asset)
+    } else {
+        ensure(batch.songs.iter().any(|song| song.directory == to), || {
+            format!("未知撤回目录 {to}")
+        })?;
+        verify_song_entries(root, from, None)
+    }
+}
+
+// Project the outstanding undo operations first. Read original manifests
+// through this view, but scan references and hash payloads where they are now.
+fn prepare(
+    root: &Path,
+    view: &mut View,
+    batch: &Batch,
+    assets: &BTreeMap<String, Asset>,
+) -> Result<Vec<Step>> {
+    let start = view.0.len();
     let lib = Library::read(root)?;
     let retired: BTreeSet<_> = batch.retired.keys().cloned().collect();
     let mut docs = BTreeMap::new();
@@ -181,10 +246,10 @@ fn prepare(root: &Path, completed: bool) -> Result<Vec<Step>> {
                 "归档路径越界".into()
             })?;
         }
-        let current = if completed { target } else { dir };
-        naming::check_rel(current)?;
-        let file = format!("{current}/{MANIFEST}");
-        let before = View::default().bytes(root, &file)?;
+        naming::check_rel(dir)?;
+        let current = view.disk_dir(root, dir)?;
+        let file = format!("{dir}/{MANIFEST}");
+        let before = view.bytes(root, &file)?;
         let mut updated = original.clone();
         if let Some(changes) = batch.fields.get(id) {
             ensure(!gone, || "不能修改归档清单".into())?;
@@ -209,52 +274,26 @@ fn prepare(root: &Path, completed: bool) -> Result<Vec<Step>> {
                 updated[k] = v.clone();
             }
         }
-        if !completed || gone {
-            ensure(format!("{:x}", Sha256::digest(&before)) == *hash, || {
-                format!("原清单变化 {file}")
-            })?;
-        }
-        let expected = if completed { &updated } else { original };
-        ensure(manifest::parse(&before)? == *expected, || {
+        ensure(format!("{:x}", Sha256::digest(&before)) == *hash, || {
+            format!("原清单变化 {file}")
+        })?;
+        ensure(manifest::parse(&before)? == *original, || {
             format!("清单内容不一致 {current}")
         })?;
-        if completed && gone {
-            ensure(
-                !lib.records.contains_key(id) && !lib.refs.contains_key(id),
-                || format!("退役记录仍在使用 {id}"),
-            )?;
+        if gone && current == *target {
+            ensure(!lib.records.contains_key(id), || format!("退役记录仍在库中 {id}"))?;
         } else {
             let (path, value) = lib.records.get(id).ok_or("索引缺少待复核记录")?;
-            ensure(path == current && value == expected, || {
+            let expected = if view.writes(&file) { &updated } else { original };
+            ensure(path == &current && value == expected, || {
                 format!("索引路径不一致 {id}")
             })?;
         }
         if let Some(asset) = assets.get(id) {
-            verify_files(root, current, asset)?;
+            verify_files(root, &current, asset)?;
             ensure(!lib.refs.contains_key(id), || format!("素材被引用 {id}"))?;
         } else if gone {
-            // A retiring parent must have exactly one known child and no attachments.
-            let mut entries = fs::read_dir(root.join(current))?.collect::<std::io::Result<Vec<_>>>()?;
-            entries.retain(|e| e.file_name() != MANIFEST);
-            if completed {
-                ensure(entries.is_empty(), || format!("旧歌曲归档出现新文件 {dir}"))?;
-            } else {
-                let children: Vec<_> = assets
-                    .values()
-                    .filter(|a| a.manifest["song"] == id.as_str())
-                    .collect();
-                ensure(
-                    children.len() == 1
-                        && entries.len() == 1
-                        && entries[0].path() == root.join(&children[0].rel_dir)
-                        && !lib.files.contains_key(id),
-                    || format!("歌曲仍含其他内容 {dir}"),
-                )?;
-                let only = BTreeSet::from([(Some(children[0].id.clone()), "/song".to_owned())]);
-                ensure(lib.refs.get(id) == Some(&only), || {
-                    format!("歌曲有额外引用 {dir}")
-                })?;
-            }
+            verify_retiring_song(root, &lib, assets, id, &current)?;
         }
         if !gone {
             ensure(
@@ -265,32 +304,23 @@ fn prepare(root: &Path, completed: bool) -> Result<Vec<Step>> {
         docs.insert(
             id.clone(),
             Document {
-                path: current.clone(),
+                path: dir.clone(),
                 before: String::from_utf8(before)?,
                 updated,
             },
         );
     }
-    if completed {
-        return Ok(Vec::new());
-    }
-    let mut view = View::default();
     // Move both packages before retiring their now-empty song, without moving sibling tracks.
     for item in &batch.items {
         for id in [&item.retire, &item.keep] {
-            move_dir(
-                root,
-                &mut view,
-                docs.get_mut(id).ok_or("素材缺失")?,
-                &destinations[id],
-            )?;
+            move_dir(root, view, docs.get_mut(id).ok_or("素材缺失")?, &destinations[id])?;
         }
     }
     for s in &batch.songs {
         if retired.contains(&s.id) {
             move_dir(
                 root,
-                &mut view,
+                view,
                 docs.get_mut(&s.id).ok_or("父歌缺失")?,
                 &destinations[&s.id],
             )?;
@@ -307,36 +337,46 @@ fn prepare(root: &Path, completed: bool) -> Result<Vec<Step>> {
             continue;
         }
         if batch.fields.contains_key(&id) {
-            add_edit(
-                root,
-                &lib,
-                &mut view,
-                doc,
-                CONFIRMED_DATE,
-                &retired,
-                &BTreeSet::new(),
-            )?;
+            add_edit(root, &lib, view, doc, CONFIRMED_DATE, &retired, &BTreeSet::new())?;
         } else {
-            validate_document(root, &lib, &view, &doc, &retired, &BTreeSet::new())?;
+            validate_document(root, &lib, view, &doc, &retired, &BTreeSet::new())?;
         }
     }
-    Ok(view.0)
+    Ok(view.0.split_off(start))
 }
 
 pub(crate) fn run(root: &Path, journal: &mut Journal, undo: bool, dry: bool) -> Result<()> {
+    let (batch, assets) = decisions()?;
+    run_batch(root, journal, undo, dry, &batch, &assets)
+}
+
+fn run_batch(
+    root: &Path,
+    journal: &mut Journal,
+    undo: bool,
+    dry: bool,
+    batch: &Batch,
+    assets: &BTreeMap<String, Asset>,
+) -> Result<()> {
     // All operations form a single dependency unit, including shared parent edits.
-    if undo {
-        if journal.completed().is_ok_and(|done| done.contains(&1)) {
-            prepare(root, true)?;
-        }
-        return journal.undo(root, dry);
+    let mut log = journal.single_group(root, 1, undo)?;
+    let steps = if undo && log.steps.is_empty() {
+        Vec::new()
+    } else {
+        prepare(root, &mut log.undo.view, batch, assets)?
+    };
+    if !log.steps.is_empty() {
+        ensure(
+            steps.starts_with(&log.steps) && (!log.committed || steps.len() == log.steps.len()),
+            || "归档日志与确认的操作顺序或内容不符".into(),
+        )?;
     }
-    let done = journal.completed()?;
-    ensure(done.is_empty() || done == BTreeSet::from([1]), || {
-        "归档日志批次不符".into()
-    })?;
-    let steps = prepare(root, !done.is_empty())?;
-    if !done.is_empty() {
+    if undo {
+        return journal.finish_undo(root, dry, log.undo, |from, to| {
+            verify_undo_move(root, batch, assets, from, to)
+        });
+    }
+    if !log.steps.is_empty() {
         println!("已完成，全部保留方与归档方复核通过，待执行 0 步");
         return Ok(());
     }
@@ -352,6 +392,9 @@ pub(crate) fn run(root: &Path, journal: &mut Journal, undo: bool, dry: bool) -> 
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod recovery_tests;
 
 #[cfg(test)]
 mod tests {

@@ -63,7 +63,7 @@ fn parent(path: &str) -> &str {
     path.rsplit_once('/').map(|(p, _)| p).unwrap_or("")
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "operation", rename_all = "snake_case")]
 pub enum Step {
     Mkdir {
@@ -282,6 +282,19 @@ impl View {
         Origin::Disk(name)
     }
 
+    // Resolve a directory in the projected tree without following a manifest
+    // write, which can exist only in memory.
+    pub fn disk_dir(&self, root: &Path, path: &str) -> Result<String> {
+        match self.origin(path) {
+            Origin::Disk(dir) if kind(root, &dir)? == Some(Kind::Dir) => Ok(dir),
+            _ => Err(format!("找不到原目录对应的磁盘路径：{path}").into()),
+        }
+    }
+
+    pub fn writes(&self, path: &str) -> bool {
+        matches!(self.origin(path), Origin::Bytes(_))
+    }
+
     pub fn kind(&self, root: &Path, path: &str) -> Result<Option<Kind>> {
         match self.origin(path) {
             Origin::Disk(path) => kind(root, &path),
@@ -357,6 +370,17 @@ pub struct Journal {
     events: Vec<Event>,
     log: Option<File>,
     _lock: Option<File>,
+}
+
+pub struct Undo {
+    pub view: View,
+    reverse: Vec<(usize, Option<Step>)>,
+}
+
+pub struct SingleGroup {
+    pub steps: Vec<Step>,
+    pub committed: bool,
+    pub undo: Undo,
 }
 
 impl Journal {
@@ -486,7 +510,54 @@ impl Journal {
         Ok(())
     }
 
-    pub fn undo(&mut self, root: &Path, dry_run: bool) -> Result<()> {
+    // The closeout batch can be repeated only after every intent from the
+    // preceding attempt was reverted. Intent numbers are absolute line indexes.
+    pub fn single_group(&self, root: &Path, number: u32, undo: bool) -> Result<SingleGroup> {
+        let mut begin = None;
+        let mut committed = false;
+        let mut steps = Vec::new();
+        let mut pending = 0;
+        for (i, event) in self.events.iter().enumerate() {
+            match event {
+                Event::Begin { group } if *group == number && pending == 0 => {
+                    begin = Some(i);
+                    committed = false;
+                    steps.clear();
+                }
+                Event::Intent { step } if begin.is_some() && !committed && pending == steps.len() => {
+                    steps.push(step.clone());
+                    pending += 1;
+                }
+                Event::Commit { group }
+                    if *group == number && !committed && pending > 0 && pending == steps.len() =>
+                {
+                    committed = true;
+                }
+                Event::Reverted { intent }
+                    if pending > 0 && begin.is_some_and(|b| b + pending == *intent) =>
+                {
+                    pending -= 1;
+                }
+                _ => return Err(format!("归档日志第 {} 行的批次或执行顺序不符", i + 1).into()),
+            }
+        }
+        if pending == 0 {
+            steps.clear();
+        } else if !undo {
+            ensure(committed && pending == steps.len(), || {
+                "归档或撤回尚未完成，先用 --undo 恢复".into()
+            })?;
+        }
+        // Only the last outstanding operation can straddle a log write.
+        let undo = self.plan_undo(root, usize::from(undo))?;
+        Ok(SingleGroup {
+            steps,
+            committed,
+            undo,
+        })
+    }
+
+    fn plan_undo(&self, root: &Path, max_unlogged: usize) -> Result<Undo> {
         let mut view = View::default();
         let mut reverse = Vec::new();
         let reverted = self.reverted();
@@ -498,13 +569,29 @@ impl Journal {
                     continue;
                 }
                 let step = step.reversed();
-                let needed = step.needed(root, &view, true)?;
+                let needed = step.needed(root, &view, reverse.len() < max_unlogged)?;
                 if needed {
                     view.0.push(step.clone());
                 }
                 reverse.push((i, needed.then_some(step)));
             }
         }
+        Ok(Undo { view, reverse })
+    }
+
+    pub fn undo(&mut self, root: &Path, dry_run: bool) -> Result<()> {
+        let undo = self.plan_undo(root, usize::MAX)?;
+        self.finish_undo(root, dry_run, undo, |_, _| Ok(()))
+    }
+
+    pub fn finish_undo(
+        &mut self,
+        root: &Path,
+        dry_run: bool,
+        undo: Undo,
+        before_move: impl Fn(&str, &str) -> Result<()>,
+    ) -> Result<()> {
+        let Undo { view, reverse } = undo;
         println!(
             "撤回预检通过：{} 步（移动 {}，写回 {}），已撤回或未落地 {} 步",
             view.0.len(),
@@ -515,6 +602,9 @@ impl Journal {
         if !dry_run {
             for (intent, step) in reverse {
                 if let Some(step) = step {
+                    if let Step::Move { from, to, .. } = &step {
+                        before_move(from, to)?;
+                    }
                     step.run(root)?;
                 }
                 self.append(Event::Reverted { intent })?;
