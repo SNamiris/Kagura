@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { CircleStop, Fingerprint, Pause, Play } from 'lucide-react'
-import { api, errorText } from './api'
-import type { DedupSummary } from './generated/DedupSummary'
-import type { HashStatus } from './generated/HashStatus'
-import { number, size } from './presentation'
+import { api, errorText } from '../api'
+import type { DedupSummary } from '../generated/DedupSummary'
+import type { HashStatus } from '../generated/HashStatus'
+import { number, size } from '../presentation'
 
 const phaseLabels: Record<HashStatus['phase'], string> = {
   idle: '待开始', running: '正在计算', pausing: '正在暂停', paused: '已暂停',

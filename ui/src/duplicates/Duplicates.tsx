@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Download, RefreshCw } from 'lucide-react'
-import { api, errorText } from './api'
+import { api, errorText } from '../api'
 import { DedupHashTask } from './DedupHashTask'
 import { DedupOverview, DedupResults } from './DedupResults'
-import type { DedupOptions } from './generated/DedupOptions'
-import type { DedupPage } from './generated/DedupPage'
-import type { DedupSection } from './generated/DedupSection'
-import { number } from './presentation'
+import type { DedupOptions } from '../generated/DedupOptions'
+import type { DedupPage } from '../generated/DedupPage'
+import type { DedupSection } from '../generated/DedupSection'
+import { number } from '../presentation'
 import './duplicates.css'
 
 type Tab = 'overview' | DedupSection

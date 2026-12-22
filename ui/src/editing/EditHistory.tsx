@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { History, RefreshCw, Undo2, X } from 'lucide-react'
-import { api, errorText, isConflict } from './api'
-import type { RecentEdits } from './generated/RecentEdits'
+import { api, errorText, isConflict } from '../api'
+import type { RecentEdits } from '../generated/RecentEdits'
 
 const fieldNames: Record<string, string> = { tags: '标签', rating: '评分', note: '简评', 'source.url': '来源链接', updated: '更新日期' }
 

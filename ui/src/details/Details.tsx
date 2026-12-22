@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ChevronRight, FileAudio, FolderOpen, Pencil, X } from 'lucide-react'
-import { api, errorText } from './api'
-import { assetName, kinds, number, partName, person, size, typeOf } from './presentation'
-import type { AssetDetail } from './generated/AssetDetail'
-import type { AssetRef } from './generated/AssetRef'
-import type { AssetSummary } from './generated/AssetSummary'
-import { AssetEditor, type EditStatus } from './AssetEditor'
+import { api, errorText } from '../api'
+import { assetName, kinds, number, partName, person, size, typeOf } from '../presentation'
+import type { AssetDetail } from '../generated/AssetDetail'
+import type { AssetRef } from '../generated/AssetRef'
+import type { AssetSummary } from '../generated/AssetSummary'
+import { AssetEditor, type EditStatus } from '../editing/AssetEditor'
 import { ParsedFiles } from './ParsedFiles'
+import './details.css'
 
 const labels: Record<string, string> = {
   author: '作者', name: '名称', name_original: '原名', title: '曲名', composer: '作曲者', edition: '版本', suffix: '后缀', part: '类别',

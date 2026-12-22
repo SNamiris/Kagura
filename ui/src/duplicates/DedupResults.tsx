@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { ChevronDown, FolderOpen, FolderSymlink } from 'lucide-react'
-import type { DedupPage } from './generated/DedupPage'
-import type { DedupSection } from './generated/DedupSection'
-import type { DedupSummary } from './generated/DedupSummary'
-import type { DuplicateAsset } from './generated/DuplicateAsset'
-import { number, size } from './presentation'
+import type { DedupPage } from '../generated/DedupPage'
+import type { DedupSection } from '../generated/DedupSection'
+import type { DedupSummary } from '../generated/DedupSummary'
+import type { DuplicateAsset } from '../generated/DuplicateAsset'
+import { number, size } from '../presentation'
 
 const perExpansion = 24
 const scopeNames = { cross: '跨资产重复', within: '同一资产内重复' } as const

@@ -43,9 +43,3 @@
 .parse-failure { display: flex; gap: 7px; align-items: baseline; color: var(--danger); font-size: 12px; }
 .parse-failure svg { align-self: flex-start; margin-top: 2px; }
 .parse-failure p { color: var(--muted); margin-top: 3px; font-size: 12px; }
-.parse-status progress { width: 54px; height: 5px; accent-color: var(--accent-fill); }
-.parse-status-error { color: var(--danger); }
-@media (max-width: 700px) {
-  .statusbar:has(.parse-status) .last-scan { display: none; }
-  .parse-status progress { display: none; }
-}

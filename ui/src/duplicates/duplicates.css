@@ -93,7 +93,6 @@
 .dedup-footer { flex: none; justify-content: space-between; min-height: 27px; font-size: 11px; }
 .dedup-footer span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 740px) {
-  .library-app .top-actions button[aria-label="重复"] > span { display: none; }
   .dedup-header { padding: 6px 8px; min-height: 48px; gap: 6px; }
   .dedup-header-start { gap: 5px; } .dedup-header h1 { font-size: 16px; } .dedup-header h1 svg { display: none; }
   .dedup-back { padding: 4px; } .dedup-sidebar { width: 174px; padding: 12px 10px; }

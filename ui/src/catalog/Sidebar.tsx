@@ -1,7 +1,8 @@
 import { FolderInput, FolderOpen, ListFilter, RotateCcw } from 'lucide-react'
-import type { UiFilters } from './generated/UiFilters'
-import type { LibraryStats } from './generated/LibraryStats'
-import { emptyFilters, kinds, number, toggle, types } from './presentation'
+import type { UiFilters } from '../generated/UiFilters'
+import type { LibraryStats } from '../generated/LibraryStats'
+import { emptyFilters, kinds, number, toggle, types } from '../presentation'
+import './sidebar.css'
 
 export function Sidebar({ filters, stats, onChange, choose, reconnect, busy }: {
   filters: UiFilters, stats: LibraryStats, onChange: (next: UiFilters) => void,

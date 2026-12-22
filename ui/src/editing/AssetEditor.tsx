@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Plus, RotateCcw, Star, X } from 'lucide-react'
-import { api, errorText, isConflict } from './api'
-import type { AssetDetail } from './generated/AssetDetail'
-import type { EditPatch } from './generated/EditPatch'
-import { assetName, typeOf } from './presentation'
+import { api, errorText, isConflict } from '../api'
+import type { AssetDetail } from '../generated/AssetDetail'
+import type { EditPatch } from '../generated/EditPatch'
+import { assetName, typeOf } from '../presentation'
 
 export type EditStatus = 'clean' | 'dirty' | 'saving'
 

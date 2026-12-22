@@ -1,12 +1,12 @@
 # Kagura 代码库重构计划
 
-2026-12-22 · 待实施 · [开发计划与里程碑](PLAN.md#6-里程碑) · [当前仓库结构](../core-design.md#2-仓库结构)
+2026-12-22 · 本轮目录重构已完成 · [开发计划与里程碑](PLAN.md#6-里程碑) · [当前仓库结构](../core-design.md#2-仓库结构)
 
-保留 `kagura-core`、`src-tauri` 和 `ui` 的边界。优先隔离真实库测试、归拢归档工具，再整理桌面测试和核心库依赖。前端结合 [M4.4 歌曲视图](PLAN.md#m4-进度)逐步调整。仓库目录调整不涉及[资产库目录](PLAN.md#2-目录结构资产库规范已按此迁移完成)或真实资产搬迁。
+保留 `kagura-core`、`src-tauri` 和 `ui` 的边界。第 1～4 步和第 5 步的组件、样式迁移已完成。歌曲组件留给 [M4.4 歌曲视图](PLAN.md#m4-进度)，编辑保护逻辑留到前端交互测试就绪后再提取。仓库目录调整不涉及[资产库目录](PLAN.md#2-目录结构资产库规范已按此迁移完成)或真实资产搬迁。
 
 ## 预期目录
 
-下图列出主要路径，省略部分同级文件。`SongSection.tsx` 随 M4.4 落地。前端交互测试就绪后再提取 `useEditGuard.ts`。MCP 和 3D 预览暂不创建空目录。
+下图列出主要路径，标为「后续」的文件尚未创建。MCP 和 3D 预览暂不创建空目录。
 
 ```text
 Kagura/
@@ -52,10 +52,11 @@ Kagura/
 │   ├── capabilities/、icons/
 │   └── Cargo.toml、build.rs、tauri.conf.json、windows.manifest
 ├── ui/src/
-│   ├── catalog/                        Catalog、Sidebar
-│   ├── details/                        Details、ParsedFiles、parsed-files.css、SongSection
+│   ├── catalog/                        Catalog、Sidebar、catalog.css、sidebar.css
+│   ├── details/                        Details、ParsedFiles、details.css、parsed-files.css
+│   │   └── SongSection.tsx             后续，随 M4.4 落地
 │   ├── editing/                        AssetEditor、EditHistory、DiscardDialog、editing.css
-│   │   └── useEditGuard.ts             待交互测试覆盖后提取
+│   │   └── useEditGuard.ts             后续，待交互测试覆盖后提取
 │   ├── duplicates/                     Duplicates、DedupHashTask、DedupResults、duplicates.css
 │   ├── generated/                      ts-rs 生成的类型
 │   ├── CheckDialog.tsx、ReconnectDialog.tsx、useParseStatus.ts
@@ -92,27 +93,20 @@ Kagura/
 
 ### 1. 隔离真实库测试
 
-将 `check_library.rs`、`manifest.rs`、`scan_layout.rs` 中的真实库用例与 `index_real.rs` 合入 `tests/index_real/main.rs`。把 `tests/common/live_baseline.rs` 移到同目录，仅由这一个目标编译。保留日常样本测试的入口。共用辅助函数放在 `tests/common/mod.rs`，由需要的测试通过 `mod common;` 引入，区分整树复制和按扫描清单复制。
+扫描、清单往返、一致性检查和索引检查集中在 [tests/index_real/main.rs](../../crates/kagura-core/tests/index_real/main.rs)。同目录的 `live_baseline.rs` 仅由这一个目标编译。日常测试保留原入口。[共用辅助函数](../../crates/kagura-core/tests/common/mod.rs)负责整树复制，按扫描清单复制的测试仍使用自己的逻辑。
 
-迁移扫描用例时，将原来相对于 `scan_layout.rs` 的摘要路径改为 `include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/scan_summary.json"))`。编译后核对基线引用的 `destination.jsonl` 和复核清单仍与原文件一致。
+扫描摘要通过 `include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/scan_summary.json"))` 嵌入。基线继续引用原有的 `destination.jsonl` 和复核清单。
 
-- 扫描测试目前缺少库根时直接返回，设置了库根就会扫描。统一把四项真实库检查标为 `#[ignore]`，显式运行时缺少非空 `KAGURA_LIBRARY` 应报错。
+- 四项真实库检查统一标为 `#[ignore]`。设置库根不会触发日常扫描，显式运行时缺少非空 `KAGURA_LIBRARY` 会报错。
 - 在 `tools/local.ps1` 中一并清空 `KAGURA_INDEX_HASH_SAMPLE`，避免会话沿用上次抽样设置。需要抽样时，按[交接记录](../handoff-20261222.md#复核真实库基线)在初始化后显式开启。
-- 保留 `--test index_real` 和四个测试函数名。更新[索引测试说明](../core-design.md#37-index)，注明单选索引需要 `--exact real_index`。日常验证只列出忽略项。
-- 为 `normalize_newlines` 示例启用 `test = true`，让工作区默认运行两个换行和防覆盖用例。将测试行为调整与文件搬移分开核对。
+- 保留 `--test index_real` 和四个测试函数名。单选索引需加 `--exact real_index`，见[索引测试说明](../core-design.md#37-index)。日常验证只列出忽略项。
+- 为 `normalize_newlines` 示例启用 `test = true`，工作区默认运行换行转换和防覆盖两个用例。
 
 ### 2. 归拢归档工具
 
-将 `examples/apply_dup_merge.rs` 和 `examples/dup_merge/` 收到同名 Cargo 示例目录，按上图移除七处 `#[path]`。保留 `--example apply_dup_merge`、`test = true`、参数、日志位置、批次选择及撤回语义。同步更新[交接记录](../handoff-20261222.md)、[子集归档说明](../reviews/subset-20261220-applied.md)和[收尾说明](../reviews/closeout-20261222-applied.md)中的源码路径。
+[归档入口](../../crates/kagura-core/examples/apply_dup_merge/main.rs)与子模块统一放在 `examples/apply_dup_merge/`，移除七处 `#[path]`。保留 `--example apply_dup_merge`、`test = true`、参数、日志位置、批次选择及撤回语义。对应说明见[交接记录](../handoff-20261222.md)、[子集归档说明](../reviews/subset-20261220-applied.md)和[收尾说明](../reviews/closeout-20261222-applied.md)。
 
-`closeout.rs`、`subset.rs`、`reviewed.rs` 和 `reviewed/tests.rs` 的目录深度会变。保留 `include_bytes!` 和 `include_str!` 的编译期嵌入方式，从包根拼接清单路径。归档程序校验原始字节的摘要，保留 JSON 路径、编码和换行。以收尾批次为例，编译后无需在运行时查找这份文件。
-
-```rust
-const DECISIONS: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../docs/reviews/closeout-20261222-decisions.json"
-));
-```
+`review_path!` 从 `CARGO_MANIFEST_DIR` 定位 `docs/reviews/`，由 `include_bytes!` 和 `include_str!` 在编译期嵌入清单。归档程序校验原始字节的摘要，保留 JSON 路径、编码和换行。
 
 旧批次可能默认写入真实库，目录迁移只用临时样本测试验证。若以后新增批次，再考虑把报告结构、临时索引读取和复核逻辑从 `plan.rs` 拆出。
 
@@ -121,18 +115,18 @@ const DECISIONS: &[u8] = include_bytes!(concat!(
 将 `src-tauri/src/tests.rs` 拆成 `src-tauri/src/tests/mod.rs` 和四个子模块，共用模拟窗口、IPC 调用和样本路径。四处 Box 清单引用合并为 `BOX_MANIFEST`，用 `include_bytes!` 在编译时嵌入。这里的 `CARGO_MANIFEST_DIR` 指向 `src-tauri/`，样本根相对路径为 `../crates/kagura-core/tests/fixtures/mini_library/`。
 
 - 保留 `#[cfg(test)] mod tests` 和 `command_typescript` 名称。[类型生成脚本](../../ui/package.json)依赖 `--lib command_typescript`，筛选结果应恰好有一项。
-- 先保证现有十项桌面测试全部可发现并通过，再补歌曲子素材、库检查、哈希暂停和取消的 IPC 用例。原生对话框与导出路径校验分开测试。
+- 保留原有十项桌面测试。新增歌曲子素材、库检查、哈希暂停和取消的 IPC 用例，以及报告缓存回填测试。暂停和取消用预设运行状态验证停止信号与命令优先级，后台哈希和续算另有测试。
 
 ### 4. 整理核心库和桌面端依赖
 
 | 调整 | 验收重点 |
 |---|---|
-| 把 `active_root` 从 `index/detail.rs` 移入 `index/paths.rs`，让解析和哈希任务直接使用路径校验。随后评估迁入 `IndexedEntry` 与 `indexed_path`。 | 保持 `Index` 对外方法、事务范围、文件归属和重解析点检查。 |
+| `active_root`、`IndexedEntry` 和 `indexed_path` 统一在 [index/paths.rs](../../crates/kagura-core/src/index/paths.rs) 中维护，解析和哈希任务直接使用路径校验。 | 保持 `Index` 对外方法、事务范围、文件归属和重解析点检查。 |
 | 在 `manifest.rs` 提供只读的资产 ID 遍历入口，供校验、索引写入和归档计划复用。引用规则扩展后再考虑拆出 `manifest/references.rs`。 | 保留 `sets[i].motion[j]` 等字段路径。归档还核对预览、特效和授权文件，保留各自的文件检查规则。 |
 | 将 `SavedReport` 和缓存命中判断交给 `Library`。输入和错误类型放到 `ipc.rs`，命令层保留线程调度和状态锁。 | 在锁外构建报告，回填前再次检查库根和修订号。核对前后端命令名、参数与返回类型。 |
 | 将 `commands.rs` 和 `duplicates.rs` 归入 `commands/`，哈希与解析任务归入 `jobs/`。保留 `desktop.rs`，让打开和重连共用设置回滚、活动库及预览权限管理。 | 分别验证哈希暂停与取消、解析中断、切库、重连失败回滚及中断恢复。 |
 
-移动命令时，在 [lib.rs](../../src-tauri/src/lib.rs) 的 `tauri::generate_handler!` 中直接注册定义模块的路径，如 `commands::duplicates::dedup_page`。同步更新 `tests/bindings.rs` 中 `ParseStatus`、`HashStatus`、`ExportedReport` 的导出路径和 `tests/jobs.rs` 对 `write_export` 的调用。用 IPC 测试核对移动前后的命令名和参数。
+[lib.rs](../../src-tauri/src/lib.rs) 的 `tauri::generate_handler!` 直接注册定义模块的路径，如 `commands::duplicates::dedup_page`。`tests/bindings.rs` 从新路径导出 `ParseStatus`、`HashStatus`、`ExportedReport`。`open_library` 的 `restore` 仍可省略，类型错误时统一返回含 `code` 和 `message` 的 `invalid_argument` 错误。
 
 核心库保持独立于 Tauri。保留 `parse/`、`index/formats/`、`index/dedup/` 的分工。`index/relocate.rs` 负责索引事务，`txn/journal/relocation.rs` 负责编辑历史映射，保留原有锁和提交顺序。
 
@@ -162,4 +156,8 @@ cargo test --locked -p kagura-core --example apply_dup_merge --example normalize
 cargo test --locked -p kagura --lib command_typescript
 ```
 
-2026-12-22 在独立副本试排过前两步。工作区基线为 85 项通过、3 项忽略。试排后 86 项通过、4 项忽略，原因是将一项静默返回的扫描测试改为忽略，同时纳入两项换行测试。归档示例的 8 项测试均通过。上述数字仅作为这次试排的对照，主工作区尚未应用这两项调整。
+### 本轮验证记录
+
+- Rust 工作区测试 92 项通过、4 项真实库检查忽略。重构前报告 85 项通过、3 项忽略。原来缺少库根时直接返回的扫描用例改为忽略，两项换行测试纳入默认运行。另新增五项桌面测试和一项引用遍历测试。
+- 前端构建、lint、Rust 格式检查和 Clippy 全部通过。23 个前端调用与桌面注册的命令名一致，类型导出检查命中一项，生成文件保持不变。
+- 用模拟 Tauri 数据在 1280、741、740、701、700、651、650 像素宽度下核对了工具栏和底栏、弹窗宽度、报告翻页、暂停续算、取消和编辑草稿。未连接真实资产库或桌面索引。

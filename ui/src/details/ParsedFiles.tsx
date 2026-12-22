@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { TriangleAlert } from 'lucide-react'
-import type { AssetDetail } from './generated/AssetDetail'
-import type { ModelFileInfo } from './generated/ModelFileInfo'
-import type { MotionFileInfo } from './generated/MotionFileInfo'
-import { number } from './presentation'
+import type { AssetDetail } from '../generated/AssetDetail'
+import type { ModelFileInfo } from '../generated/ModelFileInfo'
+import type { MotionFileInfo } from '../generated/MotionFileInfo'
+import { number } from '../presentation'
 import './parsed-files.css'
 
 function count(value: number | null) {
