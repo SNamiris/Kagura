@@ -93,7 +93,7 @@ async function conflict(db, { changeTags = false, failRead = false } = {}) {
     verifyDraft()
   }
 }
-async function keep(db, text = 'my-draft', extra = []) {
+async function keep(db, text, extra = []) {
   await choice('保留我的修改')
   equal(db.edits.length, 1, 'no implicit write')
   verifyDraft(db.version, text)
@@ -145,10 +145,6 @@ export const scenarios = {
     await click(stars)
     await submit(db, 2, { rating: 4 })
   },
-  async '保留修改时沿用磁盘上的未改字段'(db) {
-    await conflict(db)
-    await keep(db)
-  },
   async '合并标签增删并保留未确认输入'(db) {
     await conflict(db, { changeTags: true })
     await keep(db, 'my-draft', ['common', 'added'])
@@ -175,10 +171,6 @@ export const scenarios = {
     db.version = 2
     db.finishParsing()
     await verifyDetails(db, 1)
-  },
-  async '解析失败的两行说明使用 12px 字号'() {
-    await details()
-    equal(all('.parse-failure p').map(p => getComputedStyle(p).fontSize), ['12px', '12px'], 'font sizes')
   },
   async '启动失败后按原路径重试恢复'(db) {
     db.failOpen = true

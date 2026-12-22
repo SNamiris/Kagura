@@ -92,7 +92,7 @@ Kagura 会读取资产清单，核对 `Library` 内的相对文件路径和已�
 
 在仓库根目录按[日常验证](../README.md#日常验证)先构建前端，再运行 `npm.cmd --prefix ui run test:ui`。测试直接读取 `.local/dist/`，修改前端源码后需重新构建。运行器在 Windows 上自动查找 Chrome 或 Edge，也可用 `BROWSER_BIN` 指定浏览器可执行文件。
 
-[运行器](../ui/tests/run.js)在 `.local/tmp/` 下新建独立浏览器配置，结束后清理。[模拟接口](../ui/tests/desktop.js)提供测试数据，无需启动 Tauri 或切换桌面库。[交互场景](../ui/tests/scenarios.js)覆盖草稿冲突与重载、解析刷新、错误文字样式、启动重试、报告翻页和导出。
+[运行器](../ui/tests/run.js)在 `.local/tmp/` 下新建独立浏览器配置，结束后清理。[模拟接口](../ui/tests/desktop.js)提供测试数据，无需启动 Tauri 或切换桌面库。[交互场景](../ui/tests/scenarios.js)覆盖草稿冲突与重载、解析刷新、启动重试、报告翻页和导出。
 
 ## 当前限制
 
