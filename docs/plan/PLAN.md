@@ -253,7 +253,7 @@ M3 收尾时 workspace 共 52 项测试全部通过，覆盖 Tauri 命令、编�
 
 ## 9. 相关文件
 
-- [代码库重构计划与预期目录](refactoring.md)记录测试隔离、工具整理及桌面端和前端的模块划分。
+- [仓库结构](../repository-structure.md)列出当前模块与职责。[已归档的重构计划](../archive/refactoring.md)保留原计划、实施顺序与复查结果。
 - [核心库设计](../core-design.md) · [MCP 设计](../mcp-design.md) · [资产 schema](../../schemas/)
 - [资产归类与元数据复核](../classification-rules.md)供 M5 的 `kagura://rules` 和 M6 草稿使用。[Inbox 导入设计](../import-design.md)记录计划中的拆包、预检、验收与撤回流程。
 - [15 组同名歌复核](../reviews/song-dups-20261124.md)记录歌曲版本判断的依据和实际处理结果。

@@ -16,21 +16,11 @@
 
 ## 2. 仓库结构
 
-```
-E:\Repos\kagura\
-├── Cargo.toml                 (workspace)
-├── crates\kagura-core\        核心库（本文档的主体）
-│   ├── src\                   库实现
-│   ├── examples\              开发和归档工具
-│   └── tests\                 集成测试、golden 和 fixtures
-├── src-tauri\                 Tauri 命令、桌面状态和后台任务
-├── ui\                        前端
-├── schemas\                   JSON Schema（从 _design\schemas 复制，编译时嵌入）
-├── tools\export_golden.py     导出标准答案的脚本
-└── docs\
-```
+[仓库目录结构](repository-structure.md)列出实际目录、各功能的代码入口、测试与本地文件位置。核心库实现位于 [src/](../crates/kagura-core/src/)，开发示例和批次工具位于 [examples/](../crates/kagura-core/examples/)，集成测试位于 [tests/](../crates/kagura-core/tests/)。
 
-上图列出当前主要目录。后续调整见[代码库重构计划](plan/refactoring.md#预期目录)。M5 规划中的 [MCP 服务](mcp-design.md)将复用核心库。
+[前端调用](../ui/src/api.ts)对照[桌面命令注册表](../src-tauri/src/lib.rs)。命令层负责调度和状态锁，业务规则由[核心库](../crates/kagura-core/src/lib.rs)实现。M5 规划中的 [MCP 服务](mcp-design.md)将复用核心库。
+
+[现行开发计划](plan/PLAN.md)列出后续工作。[重构计划](archive/refactoring.md)已归档，其中的预期目录包含后续拟提取的组件。资产库的 `Library/` 结构另见[资产库目录规范](plan/PLAN.md#2-目录结构资产库规范已按此迁移完成)。
 
 ---
 
