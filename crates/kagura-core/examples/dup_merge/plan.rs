@@ -19,6 +19,8 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use unicase::UniCase;
 
+#[path = "closeout.rs"]
+pub(crate) mod closeout;
 #[path = "reviewed.rs"]
 mod reviewed;
 #[path = "subset.rs"]

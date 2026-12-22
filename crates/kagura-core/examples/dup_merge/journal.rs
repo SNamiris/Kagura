@@ -133,6 +133,7 @@ impl Step {
                 SUBSET_ARCHIVE,
                 crate::CONFIRMED_ARCHIVE,
                 crate::ALIAS_ARCHIVE,
+                crate::CLOSE_ARCHIVE,
             ]
             .iter()
             .any(|base| path == *base || path.starts_with(&format!("{base}/")));
@@ -378,6 +379,7 @@ impl Journal {
             SUBSET_RUN => SUBSET_ARCHIVE,
             crate::CONFIRMED_RUN => crate::CONFIRMED_ARCHIVE,
             crate::ALIAS_RUN => crate::ALIAS_ARCHIVE,
+            crate::CLOSE_RUN => crate::CLOSE_ARCHIVE,
             _ => ARCHIVE,
         };
         for event in &events {

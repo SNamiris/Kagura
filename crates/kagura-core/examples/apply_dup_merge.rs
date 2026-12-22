@@ -1,5 +1,5 @@
 //! December 22 batches require --root and explicit --apply, including for undo.
-//! Pick one of --confirmed-subset or --song-aliases. The prior --reviewed
+//! Pick one of --confirmed-subset, --song-aliases or --closeout. The prior --reviewed
 //! and --subset batches still require --dry-run for a preview.
 #[path = "dup_merge/journal.rs"]
 mod journal;
@@ -27,6 +27,8 @@ const CONFIRMED_RUN: &str = "_design/migration_runs/subset-20261222";
 const CONFIRMED_DATE: &str = "2026-12-22";
 const ALIAS_ARCHIVE: &str = "_Duplicates/song-aliases-20261222";
 const ALIAS_RUN: &str = "_design/migration_runs/song-aliases-20261222";
+const CLOSE_ARCHIVE: &str = "_Duplicates/closeout-20261222";
+const CLOSE_RUN: &str = "_design/migration_runs/closeout-20261222";
 
 fn ensure(condition: bool, message: impl FnOnce() -> String) -> Result<()> {
     if condition {
@@ -85,6 +87,7 @@ fn main() -> Result<()> {
     let mut subset = false;
     let mut confirmed = false;
     let mut aliases = false;
+    let mut closeout = false;
     let mut explicit_root = false;
     let mut apply = false;
     while let Some(arg) = args.next() {
@@ -95,6 +98,7 @@ fn main() -> Result<()> {
             }
             "--confirmed-subset" => confirmed = true,
             "--song-aliases" => aliases = true,
+            "--closeout" => closeout = true,
             "--apply" => apply = true,
             "--dry-run" => dry_run = true,
             "--undo" => undo = true,
@@ -109,8 +113,11 @@ fn main() -> Result<()> {
             _ => report = Some(PathBuf::from(arg)),
         }
     }
-    ensure(!(aliases && confirmed), || "不能同时指定两个确认批次".into())?;
-    confirmed |= aliases;
+    ensure(
+        [aliases, confirmed, closeout].into_iter().filter(|v| *v).count() <= 1,
+        || "不能同时指定两个确认批次".into(),
+    )?;
+    confirmed |= aliases || closeout;
     ensure(
         !(reviewed && subset) && (!confirmed || (!reviewed && !subset)),
         || "一次只能选择一个历史批次".into(),
@@ -122,14 +129,14 @@ fn main() -> Result<()> {
         ensure(
             explicit_root && root.is_absolute() && report.is_none() && only.is_empty(),
             || {
-                "用法：(--confirmed-subset | --song-aliases) --root <绝对库根> [--undo] [--dry-run | --apply]，只接受内置清单"
+                "用法：(--confirmed-subset | --song-aliases | --closeout) --root <绝对库根> [--undo] [--dry-run | --apply]，只接受内置清单"
                     .into()
             },
         )?;
         dry_run = !apply;
     }
     let usage = "用法：apply_dup_merge <报告 JSON> [--reviewed|--subset] [--root <库根>] [--dry-run] [--only <组号,...>]；撤回使用 --undo [--reviewed|--subset] [--dry-run]";
-    let report = if undo {
+    let report = if undo || closeout {
         ensure(only.is_empty(), || {
             "--undo 撤回整次迁移，不能与 --only 一起使用".into()
         })?;
@@ -151,7 +158,9 @@ fn main() -> Result<()> {
     let eligible = report.as_ref().map(|report| report.eligible(&only)).transpose()?;
     let root = dunce::canonicalize(root)?;
     let _desk = desktop_index_guard(&root)?;
-    let (run, archive) = if aliases {
+    let (run, archive) = if closeout {
+        (CLOSE_RUN, CLOSE_ARCHIVE)
+    } else if aliases {
         (ALIAS_RUN, ALIAS_ARCHIVE)
     } else if confirmed {
         (CONFIRMED_RUN, CONFIRMED_ARCHIVE)
@@ -173,6 +182,9 @@ fn main() -> Result<()> {
     } else {
         journal::Journal::open(&root, run)?
     };
+    if closeout {
+        return plan::closeout::run(&root, &mut journal, undo, dry_run);
+    }
     let Some(eligible) = eligible else {
         return journal.undo(&root, dry_run);
     };

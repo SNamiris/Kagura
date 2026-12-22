@@ -1,0 +1,705 @@
+{
+  "date": "2026-12-22",
+  "source_sha256": "517035c180d540cca54a100778f7ef07fb76aca08fbf8739793acd8c13dbec8a",
+  "items": [
+    {
+      "rank": 25,
+      "keep": "01M81TXM8YBQ2WP9YC4E1XVS9G",
+      "retire": "01M81TXGKX63W6PRBBFP9FA71A",
+      "to": "Library/Models/Characters/SAMSINK/TDA china dress young girl Luka"
+    },
+    {
+      "rank": 28,
+      "keep": "01M81TXN3182SKQQQ4H7C76MDW",
+      "retire": "01M81T6RJWZRVV5CBKEBRSKN7C",
+      "to": "Library/Models/Characters/一顾倾橙/Tda Hello Kitty Luo Tianyi"
+    },
+    {
+      "rank": 29,
+      "keep": "01M81TXMBPPP43V6ZJ3PSWDFWS",
+      "retire": "01M81TXGKPV4ADPQ44KVM0J37Z",
+      "to": "Library/Models/Characters/SAMSINK/TDA china dress young girl Haku"
+    },
+    {
+      "rank": 30,
+      "keep": "01M81TXN2RJS4429ZBFKP8KRP3",
+      "retire": "01M81TXGM5V8R6KA1R0NEZTQ7P",
+      "to": "Library/Models/Characters/SAMSINK/TDA china dress young girl Luotianyi"
+    },
+    {
+      "rank": 33,
+      "keep": "01M825AZ0KSV6GTH0T3FZR6329",
+      "retire": "01M81TXDC0GW1W9J4K09X57170",
+      "to": "Library/Models/Characters/coa/Tda式改変ハク・アペンドccv_oc1.03"
+    },
+    {
+      "rank": 35,
+      "keep": "01M81TXK0KNH056AF0A2H36G0S",
+      "retire": "01M81TXGMDNQDRY10G1WQ0BNX0",
+      "to": "Library/Models/Characters/SAMSINK/TDA china dress young girl Miku"
+    },
+    {
+      "rank": 61,
+      "keep": "01M81TXK15JTE20JGHYVCVDQ3D",
+      "retire": "01M81TXGQ6BXB2VF6JXFRNT0N1",
+      "to": "Library/Models/Characters/MMDFantasy1126/TDA Fluffy Miku"
+    },
+    {
+      "rank": 62,
+      "keep": "01M81TXQBWDNB082P2GPKDKJ5Q",
+      "retire": "01M81TXGQCKGX8NB2Q751PMZNV",
+      "to": "Library/Models/Characters/MMDFantasy1126/TDA Fluffy Rin"
+    },
+    {
+      "rank": 72,
+      "keep": "01M822G2R10EKE08XSFSA72K0A",
+      "retire": "01M81RK1YWZP0W8GANRYST8DQS",
+      "to": "Library/Models/Characters/Xoriu/TDA Electric Love Miku"
+    },
+    {
+      "rank": 93,
+      "keep": "01M822G2RRNCAT23P34DD6SXQ5",
+      "retire": "01M81T6S6REXT7SMFTXP0C45QV",
+      "to": "Library/Models/Characters/慕秋/TDA Racing Miku 2014 ver1.0"
+    },
+    {
+      "rank": 119,
+      "keep": "01M81TAG1KM97R0AF81BZ9N35B",
+      "retire": "01M81TATG8BHB6NXNNNC5REZ7J",
+      "to": "Library/Motions/今好きになる。__Unknown/pack_しろたび_V101"
+    },
+    {
+      "rank": 121,
+      "keep": "01M81T6QC5VQE07SEX1VDY9ZQG",
+      "retire": "01M81T6QC7GXFW1ZCQK07W9Y6J",
+      "to": "Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid teto"
+    },
+    {
+      "rank": 126,
+      "keep": "01M81RJTSEJWPR5FBZHW4VGDYG",
+      "retire": "01M81T0DBC6HZ958PA928PB0WQ",
+      "to": "Library/Stages/_Unknown/moon"
+    },
+    {
+      "rank": 128,
+      "keep": "01M81TA7T7H6K2JVP8QRETX1K0",
+      "retire": "01M81T987EJ488GJPS5SJ64MN1",
+      "to": "Library/Motions/Gee__Unknown/pack_Friends4Never"
+    },
+    {
+      "rank": 141,
+      "keep": "01M83T4KTV5M71MK5YNXDGVCVT",
+      "retire": "01M81TAJC3K81QZCXZA3KFTHT6",
+      "to": "Library/Motions/極楽浄土 合集__Unknown/pack_unze_身長差カメラ＋口形"
+    },
+    {
+      "rank": 154,
+      "keep": "01M81TA8Q98F2VXEK3KVGRSEQA",
+      "retire": "01M81T99KCSW43M3TFQFR4ZSB3",
+      "to": "Library/Motions/HYBRID__Unknown/pack__Unknown_ver1.01"
+    },
+    {
+      "rank": 155,
+      "keep": "01M81TA8R3QS9N0R3XQ0NWRM54",
+      "retire": "01M81T9AJ64N5B9S3PWS63E0F7",
+      "to": "Library/Motions/iMarine_MarineMirage_dance__Unknown/motion__Unknown"
+    },
+    {
+      "rank": 157,
+      "keep": "01M81TAHWQ76C5FW25W359FBAG",
+      "retire": "01M81T9GYGD7889ZC1RMC5XMC4",
+      "to": "Library/Motions/晓秋月明__Unknown/motion_呆喵挠琴_A字可用"
+    },
+    {
+      "rank": 158,
+      "keep": "01M83T4KV7HKD311FGAN4D1G7J",
+      "retire": "01M81TAJC66826C0YW6AFD2M9Q",
+      "to": "Library/Motions/極楽浄土 合集__Unknown/camera_矢野_前田と平野"
+    },
+    {
+      "rank": 162,
+      "keep": "01M81TACH3TVHKPDVQRW0JTQ8A",
+      "retire": "01M821ZDRF05YEGH00QZ3F4C02",
+      "to": "Library/Motions/Worth It__Unknown/motion_ねじめ"
+    },
+    {
+      "rank": 165,
+      "keep": "01M81T6SV94DETQ5CJGEWBG828",
+      "retire": "01M81TXFGJPPEP12CRS1J6YQ6Y",
+      "to": "Library/Models/Characters/_Unknown/TdaMikuNude"
+    },
+    {
+      "rank": 223,
+      "keep": "01M81T09CS6VREZQPDV4Z3M6YF",
+      "retire": "01M8200KJ7WDZ9N3E8KTEYQP76",
+      "to": "Library/Stages/怪獣対若大将P/スカイドーム_満月の夜V9_配布物"
+    }
+  ],
+  "songs": [
+    {
+      "id": "01M81T987E6WNHE5Z8QMBABFDY",
+      "directory": "Library/Motions/Gee__Unknown",
+      "sha256": "02a028b74bc3068b1cd37efba3a3942dc4d708ecf2a70732d176ce7df597eb58",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T987E6WNHE5Z8QMBABFDY",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "Gee",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81T99KC052JZ90F2BEPBTBF",
+      "directory": "Library/Motions/HYBRID__Unknown",
+      "sha256": "9781e45271defcca34f5fe9a5800078d263aa39bf62950d14ab4035d2496281d",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T99KC052JZ90F2BEPBTBF",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "HYBRID",
+          "composer": "_Unknown"
+        },
+        "audio": [
+          {
+            "file": "_audio/花たん - HYBRID.wav",
+            "label": "花たん - HYBRID",
+            "main": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M81T9AJ666CHMJHSSQFX2CTB",
+      "directory": "Library/Motions/MarineMirage__Unknown",
+      "sha256": "9fa15f3de7acc4788ef9f46bda555df00d172413c424468fbb2cd47503defae2",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T9AJ666CHMJHSSQFX2CTB",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "MarineMirage",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81T9GYGKXP1Q9T8TA7GJQJ3",
+      "directory": "Library/Motions/晓秋月明__Unknown",
+      "sha256": "149931bbba67dee9e0942a224e10f9c9c10ef400cc555d2a503b7748f52dfe30",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T9GYGKXP1Q9T8TA7GJQJ3",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "晓秋月明",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81T9HC3PP9ZXY5ARWP11WPK",
+      "directory": "Library/Motions/極楽浄土 合集__Unknown",
+      "sha256": "29954d597f361fc30e8fbffa3c85ce207a4bcfb834964db21f4c7a0db5c722ae",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T9HC3PP9ZXY5ARWP11WPK",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "極楽浄土 合集",
+          "composer": "_Unknown"
+        },
+        "audio": [
+          {
+            "file": "_audio/Maria - 极乐净土.ogg",
+            "label": "Maria - 极乐净土"
+          },
+          {
+            "file": "_audio/极乐净土.wav",
+            "label": "极乐净土"
+          }
+        ],
+        "note": "保留原歌曲 ID。旧人工动作合集已按配布及版本拆成各动作，未指明曲目版本的附属项目保留于歌曲附件。"
+      }
+    },
+    {
+      "id": "01M81T9XZ16NCJX04MSA04N0YR",
+      "directory": "Library/Motions/iMarine_MarineMirage_dance__Unknown",
+      "sha256": "ea284cea901681e4e6552de41ee4839812aa7b0d796eb5f1e94abe4579ef9588",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81T9XZ16NCJX04MSA04N0YR",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "iMarine_MarineMirage_dance",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81TA7T7EQ8HB17WSCPCX0AK",
+      "directory": "Library/Motions/Gee by Girl's Generation__Unknown",
+      "sha256": "b94af7653fd971d3877b66daafc4122fc3a3fef22f9d7b0bd0220f88268987a7",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81TA7T7EQ8HB17WSCPCX0AK",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "Gee by Girl's Generation",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81TA8Q98Q9T0ZCNSP7YDME8",
+      "directory": "Library/Motions/HYBRIDモーションver1.01__Unknown",
+      "sha256": "5e727eb982ad4253a6b0917334c0c0cbb017d18ca1dd669b6406df4941d88b27",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81TA8Q98Q9T0ZCNSP7YDME8",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "HYBRIDモーションver1.01",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81TACH0MEVBGQTVXJE2CYDX",
+      "directory": "Library/Motions/Worth It__Unknown",
+      "sha256": "4e010bc0920c104d780f105874e4fdb7feab1944d4c47c715187a1eac5316db0",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81TACH0MEVBGQTVXJE2CYDX",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "Worth It",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81TAG1G801Q3WHK9YYVXVCX",
+      "directory": "Library/Motions/今好きになる。__Unknown",
+      "sha256": "224a7ff3df67b3fe3d7febacbb7568483d27caa08a686f34d2b22b33cab9745d",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81TAG1G801Q3WHK9YYVXVCX",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "今好きになる。",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81TAG1KR3B8EG627Z3N3RWK",
+      "directory": "Library/Motions/今好きになる。モーション配布V101__Unknown",
+      "sha256": "cd36193fdca0a0e3b6ad8d9002f9204a6e84abb129a5a8e170c9cc5f320f26f8",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81TAG1KR3B8EG627Z3N3RWK",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "今好きになる。モーション配布V101",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81TAHWQ239V7QJW88YKSFTE",
+      "directory": "Library/Motions/晓秋月明A字可用__Unknown",
+      "sha256": "3154d920f24f4661821333b0980b126dc304c5667d1b7452bb345a8e81fd1e5b",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81TAHWQ239V7QJW88YKSFTE",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "晓秋月明A字可用",
+          "composer": "_Unknown"
+        }
+      }
+    },
+    {
+      "id": "01M81TAJBXSYWVGCDE8G8FXNRQ",
+      "directory": "Library/Motions/極楽浄土__Unknown",
+      "sha256": "92f23b17f5f55b757f529a6e98221fe0026a1cc05eaf5d064d992f2e6b6bac6e",
+      "manifest": {
+        "format": "kagura-asset-manifest",
+        "schema": 1,
+        "id": "01M81TAJBXSYWVGCDE8G8FXNRQ",
+        "classified_by": "llm",
+        "type": "song",
+        "key": {
+          "title": "極楽浄土",
+          "composer": "_Unknown"
+        },
+        "audio": [
+          {
+            "file": "_audio/極楽浄土.wav",
+            "label": "極楽浄土",
+            "main": false
+          },
+          {
+            "file": "_audio/Gokuraku Jodo.wav",
+            "label": "Gokuraku Jodo",
+            "main": false
+          }
+        ]
+      }
+    }
+  ],
+  "fields": {
+    "01M81RJTSEJWPR5FBZHW4VGDYG": {
+      "note": "别名「废墟moon」。保留简洁目录。另一套仅多系统缓存与桌面设置。两套均未附 ava.mtl。\n原目录 Stages/_Unknown/废墟moon\n2026-12-22 归档同内容包 01M81T0DBC6HZ958PA928PB0WQ",
+      "updated": "2026-12-22"
+    },
+    "01M81T09CS6VREZQPDV4Z3M6YF": {
+      "note": "原中文名「满月 夜」。按作者说明归入天空球，保留三种海面效果，每种都有 PMX 和 X 入口。\n原目录 Stages/_Unknown/满月 夜\n2026-12-22 归档同内容包 01M8200KJ7WDZ9N3E8KTEYQP76",
+      "updated": "2026-12-22"
+    },
+    "01M81T6QC5VQE07SEX1VDY9ZQG": {
+      "note": "归档子集原目录名为「Nendoroid Teto Version 2」，原入口 Nendoro_FT_Teto_3.pmd 与 teto.pmd 内容相同，PMD 注释标为贴图版 V1.02。\n旧路径 Library/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2/Nendoro_FT_Teto_3.pmd，对应当前 teto.pmd。\n原目录 Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2\n2026-12-22 归档同内容包 01M81T6QC7GXFW1ZCQK07W9Y6J",
+      "updated": "2026-12-22"
+    },
+    "01M81T6SV94DETQ5CJGEWBG828": {
+      "license": {
+        "redistribute": false,
+        "summary": "模型注释中的じーん署名属于原型 Ver1.06。衍生版改造者和额外授权未确认，不沿用原型的修改许可。"
+      },
+      "note": "原型由じーん改造。保留已展开的 22 个文件，含原始 RAR 的版本完整归档。原包备注「从原发行包「nude tda milu luka mmd」按确定的独立入口分出。保留其原目录结构及许可。」\n原目录 Models/Characters/じーん/Tda式ミク モリガン風 Ver1.06 Nude\n2026-12-22 归档同内容包 01M81TXFGJPPEP12CRS1J6YQ6Y",
+      "updated": "2026-12-22"
+    },
+    "01M81T987E6WNHE5Z8QMBABFDY": {
+      "title_alias": [
+        "Gee by Girl's Generation"
+      ],
+      "note": "合并同曲旧记录 01M81TA7T7EQ8HB17WSCPCX0AK，保留其曲名作为别名。",
+      "updated": "2026-12-22"
+    },
+    "01M81T99KC052JZ90F2BEPBTBF": {
+      "title_alias": [
+        "HYBRIDモーションver1.01"
+      ],
+      "note": "合并同曲旧记录 01M81TA8Q98Q9T0ZCNSP7YDME8，保留其曲名作为别名。",
+      "updated": "2026-12-22"
+    },
+    "01M81T9GYGKXP1Q9T8TA7GJQJ3": {
+      "title_alias": [
+        "晓秋月明A字可用"
+      ],
+      "note": "合并同曲旧记录 01M81TAHWQ239V7QJW88YKSFTE，保留其曲名作为别名。",
+      "updated": "2026-12-22"
+    },
+    "01M81T9HC3PP9ZXY5ARWP11WPK": {
+      "note": "保留原歌曲 ID。旧人工动作合集已按配布及版本拆成各动作，未指明曲目版本的附属项目保留于歌曲附件。\n与《極楽浄土》共用 unze 身長差カメラ＋口形包和矢野的双人相机。",
+      "related": [
+        "01M81TAJBXSYWVGCDE8G8FXNRQ"
+      ],
+      "updated": "2026-12-22"
+    },
+    "01M81T9XZ16NCJX04MSA04N0YR": {
+      "title_alias": [
+        "MarineMirage"
+      ],
+      "note": "合并同曲旧记录 01M81T9AJ666CHMJHSSQFX2CTB，保留其曲名作为别名。",
+      "updated": "2026-12-22"
+    },
+    "01M81TA7T7H6K2JVP8QRETX1K0": {
+      "key": {
+        "part": "pack",
+        "author": "Friends4Never"
+      },
+      "song": "01M81T987E6WNHE5Z8QMBABFDY",
+      "note": "保留 Friends4Never 九人动作与相机。原 Motion0 至 Motion8 的对应关系见文件摘要对照。\n原目录 Motions/Gee__Unknown/pack__Unknown\n原目录 Motions/Gee by Girl's Generation__Unknown/pack__Unknown\n2026-12-22 归档同内容包 01M81T987EJ488GJPS5SJ64MN1",
+      "updated": "2026-12-22"
+    },
+    "01M81TA8Q98F2VXEK3KVGRSEQA": {
+      "key": {
+        "part": "pack",
+        "author": "_Unknown",
+        "suffix": "ver1.01"
+      },
+      "song": "01M81T99KC052JZ90F2BEPBTBF",
+      "license": {
+        "readme": "Readme.txt"
+      },
+      "note": "双人动作参见根目录 Readme.txt。相机为 TsukiChanP，另见 HYBRID/READ-ME.txt。\n原目录 Motions/HYBRID__Unknown/pack__Unknown\n原目录 Motions/HYBRIDモーションver1.01__Unknown/pack__Unknown\n2026-12-22 归档同内容包 01M81T99KCSW43M3TFQFR4ZSB3",
+      "updated": "2026-12-22"
+    },
+    "01M81TA8R3QS9N0R3XQ0NWRM54": {
+      "note": "旧名 MarineMirage，保留 iMarine 原说明和另一份独立动作包，两种音频时长不同。\n原目录 Motions/MarineMirage__Unknown/motion__Unknown\n2026-12-22 归档同内容包 01M81T9AJ64N5B9S3PWS63E0F7",
+      "updated": "2026-12-22"
+    },
+    "01M81TACH3TVHKPDVQRW0JTQ8A": {
+      "key": {
+        "part": "motion",
+        "author": "ねじめ"
+      },
+      "license": {
+        "readme": "りーどみー.txt"
+      },
+      "tags": [
+        "通用动作",
+        "Motion0"
+      ],
+      "note": "原通用入口 _General/motion__Unknown_Motion0，动作从第 723 帧起。随包的日文 りーどみー.txt、英文 read me.txt 对平台和服饰有不同表述，使用前应并读。\n原目录 Motions/_General/motion__Unknown_Motion0\n原目录 Motions/Worth It__Unknown/motion__Unknown\n2026-12-22 归档同内容包 01M821ZDRF05YEGH00QZ3F4C02",
+      "updated": "2026-12-22"
+    },
+    "01M81TAG1G801Q3WHK9YYVXVCX": {
+      "title_alias": [
+        "今好きになる。モーション配布V101"
+      ],
+      "note": "合并同曲旧记录 01M81TAG1KR3B8EG627Z3N3RWK，保留其曲名作为别名。",
+      "updated": "2026-12-22"
+    },
+    "01M81TAG1KM97R0AF81BZ9N35B": {
+      "key": {
+        "part": "pack",
+        "author": "しろたび",
+        "suffix": "V101"
+      },
+      "song": "01M81TAG1G801Q3WHK9YYVXVCX",
+      "note": "保留 V101 原全套分轨与相机，made_for 沿用带说明包的 VMD 头部信息，截断处未推补。\n原目录 Motions/今好きになる。__Unknown/pack__Unknown_V101\n原目录 Motions/今好きになる。モーション配布V101__Unknown/pack__Unknown\n2026-12-22 归档同内容包 01M81TATG8BHB6NXNNNC5REZ7J",
+      "updated": "2026-12-22"
+    },
+    "01M81TAHWQ76C5FW25W359FBAG": {
+      "key": {
+        "part": "motion",
+        "author": "呆喵挠琴",
+        "suffix": "A字可用"
+      },
+      "song": "01M81T9GYGKXP1Q9T8TA7GJQJ3",
+      "license": {
+        "readme": "READ ME（一定要读）.docx"
+      },
+      "note": "原目录 Motions/晓秋月明__Unknown/motion__Unknown\n原目录 Motions/晓秋月明A字可用__Unknown/motion__Unknown\n2026-12-22 归档同内容包 01M81T9GYGD7889ZC1RMC5XMC4",
+      "updated": "2026-12-22"
+    },
+    "01M81TAJBXSYWVGCDE8G8FXNRQ": {
+      "related": [
+        "01M81T9HC3PP9ZXY5ARWP11WPK"
+      ],
+      "note": "unze 的高低机位与口形包、矢野的前田与平野相机见相关版本《極楽浄土 合集》。两首曲目各自的音频和其他素材保留原位。",
+      "updated": "2026-12-22"
+    },
+    "01M81TXK0KNH056AF0A2H36G0S": {
+      "key": {
+        "author": "SAMSINK",
+        "name": "TDA china dress young girl Miku"
+      },
+      "license": {
+        "readme": "=2014.4.10使用前读我=.txt",
+        "commercial": false,
+        "r18": false,
+        "summary": "成品说明限制改动范围和配布方式。另附基础模型、扇子等素材说明，须分别核对。"
+      },
+      "note": "原目录 Models/Characters/SAMSINK/TDA Miku\n原目录 Models/Characters/_Unknown/TDA china dress young girl Miku\n2026-12-22 归档同内容包 01M81TXGMDNQDRY10G1WQ0BNX0",
+      "updated": "2026-12-22"
+    },
+    "01M81TXK15JTE20JGHYVCVDQ3D": {
+      "key": {
+        "author": "MMDFantasy1126",
+        "name": "TDA Fluffy Miku"
+      },
+      "license": {
+        "readme": "Credit and rules, please read!!.txt",
+        "summary": "成品说明禁止编辑及原模型再配布，要求署名 TDA、MMDFantasy1126。",
+        "modify": false,
+        "redistribute": false,
+        "credit_required": true
+      },
+      "note": "原目录 Models/Characters/MMDFantasy1126/Miku\n原目录 Models/Characters/_Unknown/TDA Fluffy Miku\n2026-12-22 归档同内容包 01M81TXGQ6BXB2VF6JXFRNT0N1",
+      "updated": "2026-12-22"
+    },
+    "01M81TXM8YBQ2WP9YC4E1XVS9G": {
+      "key": {
+        "author": "SAMSINK",
+        "name": "TDA china dress young girl Luka"
+      },
+      "license": {
+        "readme": "=2014.4.10使用前读我=.txt",
+        "commercial": false,
+        "r18": false,
+        "summary": "成品说明限制改动范围和配布方式。另附基础模型、扇子等素材说明，须分别核对。"
+      },
+      "note": "原目录 Models/Characters/SAMSINK/TDA Luka\n原目录 Models/Characters/_Unknown/TDA china dress young girl Luka\n2026-12-22 归档同内容包 01M81TXGKX63W6PRBBFP9FA71A",
+      "updated": "2026-12-22"
+    },
+    "01M81TXMBPPP43V6ZJ3PSWDFWS": {
+      "key": {
+        "author": "SAMSINK",
+        "name": "TDA china dress young girl Haku"
+      },
+      "license": {
+        "readme": "=2014.4.10使用前读我=.txt",
+        "commercial": false,
+        "r18": false,
+        "summary": "成品说明限制改动范围和配布方式。另附基础模型、扇子等素材说明，须分别核对。"
+      },
+      "note": "原目录 Models/Characters/SAMSINK/TDA Haku\n原目录 Models/Characters/_Unknown/TDA china dress young girl Haku\n2026-12-22 归档同内容包 01M81TXGKPV4ADPQ44KVM0J37Z",
+      "updated": "2026-12-22"
+    },
+    "01M81TXN2RJS4429ZBFKP8KRP3": {
+      "key": {
+        "author": "SAMSINK",
+        "name": "TDA china dress young girl Luotianyi"
+      },
+      "license": {
+        "readme": "=2014.4.10使用前读我=.txt",
+        "commercial": false,
+        "r18": false,
+        "summary": "成品说明限制改动范围和配布方式。另附基础模型、扇子等素材说明，须分别核对。"
+      },
+      "author": [
+        "SAMSINK",
+        "NatsuYoru(kooooi)"
+      ],
+      "note": "两版均保留。Luotianyi(kooooi).pmx 的头发、饰物和服饰材质署 NatsuYoru(kooooi)，体型署 SAMSINK。\n原目录 Models/Characters/_Unknown/TDA Luotianyi\n原目录 Models/Characters/_Unknown/TDA china dress young girl Luotianyi\n2026-12-22 归档同内容包 01M81TXGM5V8R6KA1R0NEZTQ7P",
+      "updated": "2026-12-22"
+    },
+    "01M81TXN3182SKQQQ4H7C76MDW": {
+      "key": {
+        "author": "一顾倾橙",
+        "name": "Tda Hello Kitty Luo Tianyi"
+      },
+      "license": {
+        "readme": "read me by一顾倾橙.txt",
+        "summary": "一顾倾橙的中英文说明对修改的表述不同，涉及修改或再配布时须核实原作者条件。",
+        "credit_required": true,
+        "commercial": false
+      },
+      "note": "NatsuYoru(kooooi) 的附带说明涉及旗袍素材，成品署名见一顾倾橙说明。\n原目录 Models/Characters/NatsuYoru(kooooi)/Tda Hello Kitty Luo Tianyi - 副本\n原目录 Models/Characters/NatsuYoru(kooooi)/Tda Hello Kitty Luo Tianyi\n2026-12-22 归档同内容包 01M81T6RJWZRVV5CBKEBRSKN7C",
+      "updated": "2026-12-22"
+    },
+    "01M81TXQBWDNB082P2GPKDKJ5Q": {
+      "key": {
+        "author": "MMDFantasy1126",
+        "name": "TDA Fluffy Rin"
+      },
+      "license": {
+        "readme": "Credits and rules, please read!!.txt",
+        "summary": "成品说明禁止编辑及原模型再配布，要求列出 TDA、MMDFantasy1126、AkirinaF、Jiyurun。",
+        "modify": false,
+        "redistribute": false,
+        "credit_required": true
+      },
+      "note": "原目录 Models/Characters/MMDFantasy1126/Rin\n原目录 Models/Characters/_Unknown/TDA Fluffy Rin\n2026-12-22 归档同内容包 01M81TXGQCKGX8NB2Q751PMZNV",
+      "updated": "2026-12-22"
+    },
+    "01M822G2R10EKE08XSFSA72K0A": {
+      "key": {
+        "author": "Xoriu",
+        "name": "TDA Electric Love Miku"
+      },
+      "variants": [
+        {
+          "file": "TDA Electric Love Miku.pmx",
+          "label": "原版",
+          "main": true
+        }
+      ],
+      "license": {
+        "readme": "Readme (Xoriu).txt",
+        "summary": "成品说明列出 Xoriu 和 TDA，未明确修改许可。另见随附的基础素材说明。",
+        "credit_required": true
+      },
+      "note": "另一份目录名为『原画』，内容相同\n2026-12-12 合并同内容资产 01M81T6V2S287XP92TWBN93R7P\n原目录 Models/Characters/_Unknown/TDA Electric Love Miku (初音模型)\n2026-12-22 归档同内容包 01M81RK1YWZP0W8GANRYST8DQS",
+      "name_original": "TDA Electric Love Miku",
+      "updated": "2026-12-22"
+    },
+    "01M822G2RRNCAT23P34DD6SXQ5": {
+      "key": {
+        "author": "慕秋",
+        "name": "TDA Racing Miku 2014 ver1.0"
+      },
+      "license": {
+        "readme": "Readme/readme_Mzy0924.txt",
+        "summary": "说明禁止再配布，并限制最终版发布前的修改。尚未核实最终版状态。",
+        "redistribute": false
+      },
+      "note": "保留长短发两个入口。英文模型栏和说明中的署名分别为 Mxy0924 和 Mzy0924。\n原目录 Models/Characters/慕秋/TDA Racing Miku 2014 ver1 (初音模型)\n2026-12-22 归档同内容包 01M81T6S6REXT7SMFTXP0C45QV",
+      "updated": "2026-12-22"
+    },
+    "01M825AZ0KSV6GTH0T3FZR6329": {
+      "key": {
+        "author": "coa",
+        "name": "Tda式改変ハク・アペンドccv_oc1.03"
+      },
+      "note": "原目录 模型/弱音模型/Tda式改変ハク・アペンドccv_oc1.03\n旧包的两层目录各有一套相同的 47 个文件。保留标准、(k)、(u) 三个不同的模型入口，旧路径另存。\n原目录 Models/Characters/お遊戯Ｐ/Tda式改変ハク・アペンドccv_oc1.03\n2026-12-22 归档同内容包 01M81TXDC0GW1W9J4K09X57170",
+      "author": [
+        "coa",
+        "お遊戯Ｐ"
+      ],
+      "license": {
+        "redistribute": false,
+        "readme": "readme_かならずお読みください/かならずお読みください_ハク_oc1.03改訂版.txt",
+        "summary": "coa 改造，お遊戯Ｐ署名对应猫耳。成品说明禁止再配布。"
+      },
+      "updated": "2026-12-22"
+    },
+    "01M83T4KTV5M71MK5YNXDGVCVT": {
+      "note": "配布说明随两份高低身长相机和 1367~1496 口形，保持同作者整套。\n原目录 Motions/極楽浄土__Unknown/pack_unze\n2026-12-22 归档同内容包 01M81TAJC3K81QZCXZA3KFTHT6",
+      "updated": "2026-12-22"
+    },
+    "01M83T4KV7HKD311FGAN4D1G7J": {
+      "note": "说明署名矢野，并写明为前田与平野二人相机。\n原目录 Motions/極楽浄土__Unknown/camera__Unknown\n2026-12-22 归档同内容包 01M81TAJC66826C0YW6AFD2M9Q",
+      "updated": "2026-12-22"
+    }
+  },
+  "retired": {
+    "01M81TXGKX63W6PRBBFP9FA71A": "_Duplicates/closeout-20261222/assets/Models/Characters/SAMSINK/TDA Luka",
+    "01M81T6RJWZRVV5CBKEBRSKN7C": "_Duplicates/closeout-20261222/assets/Models/Characters/NatsuYoru(kooooi)/Tda Hello Kitty Luo Tianyi - 副本",
+    "01M81TXGKPV4ADPQ44KVM0J37Z": "_Duplicates/closeout-20261222/assets/Models/Characters/SAMSINK/TDA Haku",
+    "01M81TXGM5V8R6KA1R0NEZTQ7P": "_Duplicates/closeout-20261222/assets/Models/Characters/_Unknown/TDA Luotianyi",
+    "01M81TXDC0GW1W9J4K09X57170": "_Duplicates/closeout-20261222/assets/Models/Characters/coa/Tda式改変ハク・アペンドccv_oc1.03",
+    "01M81TXGMDNQDRY10G1WQ0BNX0": "_Duplicates/closeout-20261222/assets/Models/Characters/SAMSINK/TDA Miku",
+    "01M81TXGQ6BXB2VF6JXFRNT0N1": "_Duplicates/closeout-20261222/assets/Models/Characters/MMDFantasy1126/Miku",
+    "01M81TXGQCKGX8NB2Q751PMZNV": "_Duplicates/closeout-20261222/assets/Models/Characters/MMDFantasy1126/Rin",
+    "01M81RK1YWZP0W8GANRYST8DQS": "_Duplicates/closeout-20261222/assets/Models/Characters/Xoriu/TDA Electric Love Miku",
+    "01M81T6S6REXT7SMFTXP0C45QV": "_Duplicates/closeout-20261222/assets/Models/Characters/慕秋/TDA Racing Miku 2014 ver1.0",
+    "01M81TAG1KR3B8EG627Z3N3RWK": "_Duplicates/closeout-20261222/songs/Motions/今好きになる。モーション配布V101__Unknown",
+    "01M81TATG8BHB6NXNNNC5REZ7J": "_Duplicates/closeout-20261222/assets/Motions/今好きになる。__Unknown/pack__Unknown_V101",
+    "01M81T6QC7GXFW1ZCQK07W9Y6J": "_Duplicates/closeout-20261222/assets/Models/Characters/エナメル（ハッチ）さん/Nendoroid Teto Version 2",
+    "01M81T0DBC6HZ958PA928PB0WQ": "_Duplicates/closeout-20261222/assets/Stages/_Unknown/废墟moon",
+    "01M81TA7T7EQ8HB17WSCPCX0AK": "_Duplicates/closeout-20261222/songs/Motions/Gee by Girl's Generation__Unknown",
+    "01M81T987EJ488GJPS5SJ64MN1": "_Duplicates/closeout-20261222/assets/Motions/Gee__Unknown/pack__Unknown",
+    "01M81TAJC3K81QZCXZA3KFTHT6": "_Duplicates/closeout-20261222/assets/Motions/極楽浄土__Unknown/pack_unze",
+    "01M81TA8Q98Q9T0ZCNSP7YDME8": "_Duplicates/closeout-20261222/songs/Motions/HYBRIDモーションver1.01__Unknown",
+    "01M81T99KCSW43M3TFQFR4ZSB3": "_Duplicates/closeout-20261222/assets/Motions/HYBRID__Unknown/pack__Unknown",
+    "01M81T9AJ666CHMJHSSQFX2CTB": "_Duplicates/closeout-20261222/songs/Motions/MarineMirage__Unknown",
+    "01M81T9AJ64N5B9S3PWS63E0F7": "_Duplicates/closeout-20261222/assets/Motions/MarineMirage__Unknown/motion__Unknown",
+    "01M81TAHWQ239V7QJW88YKSFTE": "_Duplicates/closeout-20261222/songs/Motions/晓秋月明A字可用__Unknown",
+    "01M81T9GYGD7889ZC1RMC5XMC4": "_Duplicates/closeout-20261222/assets/Motions/晓秋月明__Unknown/motion__Unknown",
+    "01M81TAJC66826C0YW6AFD2M9Q": "_Duplicates/closeout-20261222/assets/Motions/極楽浄土__Unknown/camera__Unknown",
+    "01M821ZDRF05YEGH00QZ3F4C02": "_Duplicates/closeout-20261222/assets/Motions/_General/motion__Unknown_Motion0",
+    "01M81TXFGJPPEP12CRS1J6YQ6Y": "_Duplicates/closeout-20261222/assets/Models/Characters/じーん/Tda式ミク モリガン風 Ver1.06 Nude",
+    "01M8200KJ7WDZ9N3E8KTEYQP76": "_Duplicates/closeout-20261222/assets/Stages/_Unknown/满月 夜"
+  }
+}
